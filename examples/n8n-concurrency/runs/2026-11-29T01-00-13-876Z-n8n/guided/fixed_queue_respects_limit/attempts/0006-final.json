@@ -1,0 +1,52 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[\\\"propext\\\",\\\"Classical.choice\\\",\\\"Quot.sound\\\"],\\\"declaration\\\":\\\"fixed_queue_respects_limit\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"∀ {limit : Nat} {q : FormalVerify.Examples.ConcurrencyQueue.Queue},\\\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit q →\\\\n    LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) limit\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":37,\"line\":65},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/fixed_queue_respects_limit/attempts/0006-final.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":65},\"severity\":\"information\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 2334,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_AUDIT:{\"axioms\":[\"propext\",\"Classical.choice\",\"Quot.sound\"],\"declaration\":\"fixed_queue_respects_limit\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"∀ {limit : Nat} {q : FormalVerify.Examples.ConcurrencyQueue.Queue},\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit q →\\n    LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) limit\",\"universe_parameters\":[],\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/fixed_queue_respects_limit/attempts/0006-final.lean",
+      "start": {
+        "column": 0,
+        "line": 65
+      },
+      "end": {
+        "column": 37,
+        "line": 65
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "fixed_queue_respects_limit",
+      "kernel_checked": true,
+      "kind": "theorem",
+      "passed": true,
+      "type": "∀ {limit : Nat} {q : FormalVerify.Examples.ConcurrencyQueue.Queue},\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit q →\n    LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) limit",
+      "universe_parameters": [],
+      "version": 1
+    }
+  ],
+  "unparsed": [],
+  "sequence": 6,
+  "kind": "final",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/fixed_queue_respects_limit/attempts/0006-final.lean",
+  "sourceHash": "4cdf7257c3081641948aaf62f187d1f6c02112ef550e7c07da3482f57e7ff696",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_d5885c15d40d1ee47acb62acd7d2679a3a3424d2f4b32e062a9278cf03d5ec8a"
+}

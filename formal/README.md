@@ -91,7 +91,8 @@ with a `problems` array. For example:
 The statement contains the complete original theorem declaration through its
 result type, without `:= by` or a proof. The identifier must match the theorem
 name. Imports are restricted to pinned Mathlib, Std, and Init, plus the exact
-reviewed definitions module `FormalVerify.Examples.TokenModel`. Example proof
+reviewed definitions modules `FormalVerify.Examples.TokenModel` and
+`FormalVerify.Examples.ConcurrencyQueueModel`. Example proof
 modules and miniF2F answer modules are refused. The trusted observation bridge
 is added by the runtime. Optional
 `statementHash` or the benchmark provenance's `statementSha256` is checked

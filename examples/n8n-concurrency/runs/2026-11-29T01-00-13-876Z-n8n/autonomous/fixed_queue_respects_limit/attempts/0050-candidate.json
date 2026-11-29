@@ -1,0 +1,62 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"unknown tactic\",\"endPos\":null,\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0050-candidate.lean\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":5,\"line\":12},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unsolved goals\\ncase zero\\nq : Queue\\nreach : Reachable Variant.fixed 0 q\\n⊢ q.running ≤ 0\",\"endPos\":{\"column\":8,\"line\":12},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0050-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unsolved goals\\ncase succ\\nq : Queue\\nn✝ : ℕ\\na✝ : Reachable Variant.fixed n✝ q → q.running ≤ n✝\\nreach : Reachable Variant.fixed (n✝ + 1) q\\n⊢ q.running ≤ n✝ + 1\",\"endPos\":{\"column\":8,\"line\":12},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0050-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":63,\"line\":9},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1833,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "unknown tactic",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0050-candidate.lean",
+      "start": {
+        "column": 5,
+        "line": 12
+      },
+      "end": null,
+      "category": "unknown_tactic_or_identifier"
+    },
+    {
+      "severity": "error",
+      "message": "unsolved goals\ncase zero\nq : Queue\nreach : Reachable Variant.fixed 0 q\n⊢ q.running ≤ 0",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0050-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 11
+      },
+      "end": {
+        "column": 8,
+        "line": 12
+      },
+      "category": "unsolved_goals"
+    },
+    {
+      "severity": "error",
+      "message": "unsolved goals\ncase succ\nq : Queue\nn✝ : ℕ\na✝ : Reachable Variant.fixed n✝ q → q.running ≤ n✝\nreach : Reachable Variant.fixed (n✝ + 1) q\n⊢ q.running ≤ n✝ + 1",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0050-candidate.lean",
+      "start": {
+        "column": 63,
+        "line": 9
+      },
+      "end": {
+        "column": 8,
+        "line": 12
+      },
+      "category": "unsolved_goals"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 50,
+  "kind": "candidate",
+  "nodeId": "n1",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0050-candidate.lean",
+  "sourceHash": "f4fd737074306255017fa71d7d7fed73895a583b633e99e749d8a02848607c7a",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_d565a11f0aee4b3cf0f3ab34a7c8a26191c0f759d7286b4034b45e9624f3cd18"
+}

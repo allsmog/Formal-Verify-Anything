@@ -1,0 +1,27 @@
+{
+  "id": "p0",
+  "nodeId": "n0",
+  "stateHash": "cb478d7a1296a20f3cee7a835895f32997ba9e7b9b9749f0140b10b88ea90f69",
+  "round": 0,
+  "requestDigest": "3d967861ea45102a90f1f27a5a0c6d1a4841cf0c0e0dd2df82129f2308ce654e",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/fixed_queue_respects_limit/proposals/0001-context.json",
+  "modelTokens": 0,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "guided-n8n-concurrency-v1",
+  "provider": "static-guided-policy",
+  "metadata": {
+    "manualGuidance": true,
+    "benchmarkEligible": false
+  },
+  "proposals": [
+    {
+      "kind": "have",
+      "name": "safe",
+      "type": "∀ q : Queue, Reachable .fixed limit q →\n  q.capacity + q.running + q.waiting.length = limit ∧ q.running ≤ limit ∧\n    (q.waiting ≠ [] → q.running = limit)"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 0,
+  "evidenceId": "ev_9a64493e4020278083211fb7d83829abe8aa95d81a175f117e4c2305b5d8f178"
+}

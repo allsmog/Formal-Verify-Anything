@@ -7,6 +7,11 @@ export class GuardError extends Error {
 export const sha256 = text => createHash('sha256').update(text).digest('hex');
 const identifier = /^[A-Za-z_][A-Za-z0-9_']*$/;
 const prohibited = /\b(?:sorry|admit|sorryAx|axiom|unsafe|native_decide|ofReduceBool|ofReduceNat|trustCompiler|run_tac|run_elab|by_elab|elab|macro|macro_rules|syntax|initialize|builtin_initialize|set_option|attribute|import|export|namespace|section|end|opaque|constant|def|lemma|theorem|instance|deriving|termination_by|decreasing_by)\b/u;
+// Definition-only example modules. Each one is reviewed and contains no proofs.
+export const reviewedModelModules = Object.freeze([
+  'FormalVerify.Examples.TokenModel',
+  'FormalVerify.Examples.ConcurrencyQueueModel',
+]);
 const executableNamespace = /\b(?:IO|Lean|Meta|Elab|System)\s*\./u;
 
 function rejectCodeEscapes(text, kind) {
@@ -38,8 +43,8 @@ export function validateProblem(input) {
   if (remainder.includes(':=')) throw new GuardError('Supply a theorem type, without a proof or local definition');
   const imports = input.imports ?? ['Mathlib'];
   if (!Array.isArray(imports) || imports.some(x => typeof x !== 'string' ||
-      (!/^(?:Mathlib(?:\.[A-Za-z0-9_]+)*|Std(?:\.[A-Za-z0-9_]+)*|Init)$/.test(x) && x !== 'FormalVerify.Examples.TokenModel')))
-    throw new GuardError('Only pinned Mathlib, Std, Init, and the reviewed TokenModel definition module are admitted');
+      (!/^(?:Mathlib(?:\.[A-Za-z0-9_]+)*|Std(?:\.[A-Za-z0-9_]+)*|Init)$/.test(x) && !reviewedModelModules.includes(x))))
+    throw new GuardError('Only pinned Mathlib, Std, Init, and the reviewed example definition modules are admitted');
   const opens = input.opens ?? [];
   if (!Array.isArray(opens) || opens.some(x => typeof x !== 'string' || !/^[A-Za-z0-9_. ]+$/.test(x)))
     throw new GuardError('Invalid open namespaces');

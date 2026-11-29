@@ -1,0 +1,26 @@
+{
+  "id": "p0",
+  "nodeId": "n0",
+  "stateHash": "c47f274a806021c489a7e2a906eea260c17810d258cb6d3ac759247f60a5241b",
+  "round": 0,
+  "requestDigest": "331a1a6d7a932b7f6a7215c2302707bdbde8734000e76e6ffd6b8d9a3b297dde",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/current_queue_exceeds_limit/proposals/0001-context.json",
+  "modelTokens": 0,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "guided-n8n-concurrency-v1",
+  "provider": "static-guided-policy",
+  "metadata": {
+    "manualGuidance": true,
+    "benchmarkEligible": false
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "refine ⟨removeCurrent 2 (enqueue 3 (enqueue 2 (enqueue 1 (initial 1)))), ?_, by decide⟩\nexact .step (.step (.step (.step .initial (.enqueue _ 1)) (.enqueue _ 2)) (.enqueue _ 3)) (.remove _ 2)"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 0,
+  "evidenceId": "ev_48d18d0b8c22d8475c01918f9afed8c36a4b28538cf0c996d98cdcae87a7f6e8"
+}

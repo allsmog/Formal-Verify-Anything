@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `assumption` failed\\n\\nlimit : ℕ\\nq : Queue\\nreach : Reachable Variant.fixed limit q\\n⊢ q.running ≤ limit\",\"endPos\":{\"column\":12,\"line\":10},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":10},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1505,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `assumption` failed\n\nlimit : ℕ\nq : Queue\nreach : Reachable Variant.fixed limit q\n⊢ q.running ≤ limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0002-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 10
+      },
+      "end": {
+        "column": 12,
+        "line": 10
+      },
+      "category": "missing_hypothesis_or_instance"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 2,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0002-candidate.lean",
+  "sourceHash": "4c500b2fd42d4ab1cbcf8c2b2e6cda7cb5566da1da9aaf6c02ff21ae8f95eeef",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_a2fc15774e30d0e1214d9551b574071d96e1111fe3c7c8c79ebcce3af916edea"
+}

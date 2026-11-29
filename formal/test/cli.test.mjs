@@ -19,7 +19,9 @@ test('CLI refuses contradictory providers and invalid bounds before proving', as
 });
 test('reviewed security definitions are admitted; proof and answer modules are refused', () => {
   const problem = { id: 'security_check', statement: 'theorem security_check : True' };
-  assert.equal(validateProblem({ ...problem, imports: ['FormalVerify.Examples.TokenModel'] }).imports[0], 'FormalVerify.Examples.TokenModel');
-  for (const module of ['FormalVerify.Examples.AtomicToken', 'MiniF2F.Test', 'FormalVerify.Examples.TokenModel.Proofs'])
+  for (const module of ['FormalVerify.Examples.TokenModel', 'FormalVerify.Examples.ConcurrencyQueueModel'])
+    assert.equal(validateProblem({ ...problem, imports: [module] }).imports[0], module);
+  for (const module of ['FormalVerify.Examples.AtomicToken', 'MiniF2F.Test', 'FormalVerify.Examples.TokenModel.Proofs',
+    'FormalVerify.Examples.ConcurrencyQueueModel.Proofs', 'ConcurrencyQueue'])
     assert.throws(() => validateProblem({ ...problem, imports: [module] }), /imports|admitted/);
 });

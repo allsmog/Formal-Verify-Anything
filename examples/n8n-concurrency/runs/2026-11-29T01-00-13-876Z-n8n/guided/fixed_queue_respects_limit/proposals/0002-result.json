@@ -1,0 +1,26 @@
+{
+  "id": "p1",
+  "nodeId": "n1",
+  "stateHash": "06beeaac4cb51443895e946088f26c2bddff5f5bfa7004bafb499360279cf133",
+  "round": 0,
+  "requestDigest": "ff04ebab50e8077342a1d19c7151541f7a40017126aedc66a8961775c81b08c8",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/fixed_queue_respects_limit/proposals/0002-context.json",
+  "modelTokens": 0,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "guided-n8n-concurrency-v1",
+  "provider": "static-guided-policy",
+  "metadata": {
+    "manualGuidance": true,
+    "benchmarkEligible": false
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "intro q reach\nhave erased : ∀ (l : List Nat) (id : Nat), l.contains id = true →\n    ((l.erase id).length : Int) = l.length - 1 := by\n  intro l id h\n  have mem : id ∈ l := by simpa using h\n  have pos : 0 < l.length := List.length_pos_of_mem mem\n  rw [List.length_erase_of_mem mem]\n  omega\ninduction reach with\n| initial => simp [initial]\n| @step q _ _ step ih =>\n  obtain ⟨acct, le, full⟩ := ih\n  cases step with\n  | enqueue id =>\n    unfold enqueue\n    cases hw : q.waiting with\n    | nil =>\n      simp only [hw, List.length_nil, Nat.cast_zero, add_zero] at acct\n      split\n      · simp only [List.nil_append, List.length_singleton]\n        exact ⟨by push_cast; omega, le, fun _ => by omega⟩\n      · rename_i h\n        refine ⟨?_, ?_, fun h => (h rfl).elim⟩\n        · simp only [List.length_nil, Nat.cast_zero, add_zero]; push_cast; omega\n        · show q.running + 1 ≤ limit; omega\n    | cons head rest =>\n      have run_full : q.running = limit := full (by simp [hw])\n      simp only [hw, List.length_cons] at acct\n      have neg : q.capacity - 1 < 0 := by push_cast at acct; omega\n      simp only [neg, if_true, List.length_append, List.length_cons, List.length_nil]\n      exact ⟨by push_cast at acct ⊢; omega, le, fun _ => run_full⟩\n  | dequeue busy =>\n    unfold dequeue resolveNext\n    cases hw : q.waiting with\n    | nil =>\n      simp only [hw, List.length_nil, Nat.cast_zero, add_zero] at acct ⊢\n      exact ⟨by omega, by omega, fun h => (h rfl).elim⟩\n    | cons head rest =>\n      have run_full : q.running = limit := full (by simp [hw])\n      simp only [hw, List.length_cons] at acct ⊢\n      exact ⟨by push_cast at acct ⊢; omega, by omega, fun _ => by omega⟩\n  | remove id =>\n    simp only [remove, removeFixed]\n    split\n    · rename_i h\n      have := erased _ _ h\n      refine ⟨by simp only at this ⊢; omega, le, fun _ => full ?_⟩\n      intro hnil\n      simp [hnil] at h\n    · exact ⟨acct, le, full⟩"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 0,
+  "evidenceId": "ev_a136678b7a3087f9f0435c4e20c74478e25fdc2e27c5a415ae69e18c4d7ac313"
+}

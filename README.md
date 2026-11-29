@@ -207,6 +207,14 @@ reuse the example's completed proof module. The claims concern this abstract
 atomic model; they do not establish correctness of a Rust implementation or
 exactly-once network delivery.
 
+## n8n example
+
+[The n8n ConcurrencyQueue example](examples/n8n-concurrency/README.md) models the
+queue that caps concurrent production executions in the n8n workflow engine. The
+proofs show that the shipped `remove()` can run more executions than the limit.
+They also prove that a one-line fix keeps `running ≤ limit` in every reachable
+state, without stalling the queue.
+
 ## Scope and limits
 
 This is a working bounded proof-search system, not a guarantee that arbitrary
@@ -228,6 +236,7 @@ macOS; Windows process-family cleanup has not been validated.
 - [FormalVerify/Bridge.lean](FormalVerify/Bridge.lean): Lean goal observations and the kernel audit.
 - [benchmarks/](benchmarks/): the v1 and v2 suites, protocols, results and full run traces.
 - [examples/security/](examples/security/): the atomic-token model and its proof tasks.
+- [examples/n8n-concurrency/](examples/n8n-concurrency/): the n8n ConcurrencyQueue model, its proofs and proof tasks.
 - [site/](site/): sources for the [website](https://allsmog.github.io/Formal-Verify-Anything/); `node site/build.mjs` writes the published pages to `docs/`.
 - [i18n/](i18n/): translations of this README.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability and what the runner does not protect against.

@@ -1,0 +1,48 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[],\\\"declaration\\\":\\\"current_queue_exceeds_limit\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"∃ q,\\\\n  And (FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 q)\\\\n    (LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running q))\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":38,\"line\":13},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/current_queue_exceeds_limit/attempts/0004-recheck.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":13},\"severity\":\"information\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1612,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_AUDIT:{\"axioms\":[],\"declaration\":\"current_queue_exceeds_limit\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"∃ q,\\n  And (FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 q)\\n    (LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running q))\",\"universe_parameters\":[],\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/current_queue_exceeds_limit/attempts/0004-recheck.lean",
+      "start": {
+        "column": 0,
+        "line": 13
+      },
+      "end": {
+        "column": 38,
+        "line": 13
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [
+    {
+      "axioms": [],
+      "declaration": "current_queue_exceeds_limit",
+      "kernel_checked": true,
+      "kind": "theorem",
+      "passed": true,
+      "type": "∃ q,\n  And (FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 q)\n    (LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running q))",
+      "universe_parameters": [],
+      "version": 1
+    }
+  ],
+  "unparsed": [],
+  "sequence": 4,
+  "kind": "recheck",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/current_queue_exceeds_limit/attempts/0004-recheck.lean",
+  "sourceHash": "86a7ab6f92f549215a414999b79c14d91871f014a46bbcc5aca629d72029377c",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_0ff36dc09e3074ef52fa7e2c4f1d9987961ad92f8b89d3e8f1918eaa495918c3"
+}

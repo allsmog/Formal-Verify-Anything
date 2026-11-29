@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `rfl` failed: The left-hand side\\n  Queue\\nis not definitionally equal to the right-hand side\\n  fun q => Reachable Variant.current 1 q ∧ 1 < q.running\\n\\n⊢ ∃ q, Reachable Variant.current 1 q ∧ 1 < q.running\",\"endPos\":{\"column\":5,\"line\":10},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0003-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":10},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1605,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `rfl` failed: The left-hand side\n  Queue\nis not definitionally equal to the right-hand side\n  fun q => Reachable Variant.current 1 q ∧ 1 < q.running\n\n⊢ ∃ q, Reachable Variant.current 1 q ∧ 1 < q.running",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0003-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 10
+      },
+      "end": {
+        "column": 5,
+        "line": 10
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 3,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0003-candidate.lean",
+  "sourceHash": "4bc6617f10b8d791618faee36384c77da1ea591c2dfbb72c9508445f8d5b3354",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_7c5a4f7d0d7cf9ecb43640b768de254b0aca2ed60e689f2ee6fb27fae953c768"
+}

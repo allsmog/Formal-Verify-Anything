@@ -8,6 +8,7 @@ on:
       - 'FormalVerify/**'
       - 'benchmarks/**'
       - 'examples/security/**'
+      - 'examples/n8n-concurrency/**'
       - 'lean-toolchain'
       - 'lake*'
       - '.github/workflows/formal.yml'
@@ -55,3 +56,5 @@ jobs:
         run: node formal/scripts/recheck.mjs
       - name: Recheck the abstract security-model proofs
         run: node formal/scripts/check-security.mjs
+      - name: Recheck the n8n ConcurrencyQueue proofs
+        run: node formal/scripts/check-n8n-concurrency.mjs
