@@ -24,7 +24,7 @@ Usage:
       [--max-compiler-calls N] [--max-steps N] [--max-depth N]
       [--timeout-ms N] [--call-timeout-ms N] [--proposer-timeout-ms N]
       [--max-proposal-rounds N] [--heartbeats N]
-  node formal/src/cli.mjs verify <problem-or-dataset.json> <proof.lean> [--id ID]
+  node formal/src/cli.mjs verify <problem-or-dataset.json> <proof.lean> [--id ID] [--call-timeout-ms N]
 
 solve defaults to deterministic-v2 and fresh Lean processes. Model proposers are
 explicit: claude uses the Claude Code CLI (a Claude login or ANTHROPIC_API_KEY) and
@@ -62,7 +62,7 @@ function parseArguments(argv) {
     ? new Set(['--id', '--out', '--proposer', '--compiler', '--model', '--effort', '--proposer-command', '--model-token-budget',
       '--max-compiler-calls', '--max-steps', '--max-depth', '--timeout-ms', '--call-timeout-ms',
       '--proposer-timeout-ms', '--max-proposal-rounds', '--heartbeats'])
-    : command === 'verify' ? new Set(['--id']) : new Set(['--proposer']);
+    : command === 'verify' ? new Set(['--id', '--call-timeout-ms']) : new Set(['--proposer']);
   const parsed = { command, positional: [] };
   for (let i = 0; i < rest.length; i++) {
     const word = rest[i];
@@ -294,7 +294,9 @@ async function verify(args) {
   try {
     const snapshot = path.join(directory, `${problem.id}.lean`);
     await writeFile(snapshot, source, { flag: 'wx', mode: 0o444 });
-    result = await compileLean(PROJECT_ROOT, snapshot, { timeoutMs: DEFAULT_BUDGET.callTimeoutMs });
+    const timeoutMs = args['--call-timeout-ms'] === undefined ? DEFAULT_BUDGET.callTimeoutMs : Number(args['--call-timeout-ms']);
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw new CliError('--call-timeout-ms must be a positive integer');
+    result = await compileLean(PROJECT_ROOT, snapshot, { timeoutMs });
   } finally { await rm(directory, { recursive: true, force: true }); }
   const unchanged = await readFile(proofFile, 'utf8').then(text => text === source, () => false);
   const assessment = assessFinal(result, problem.id);
