@@ -28,7 +28,8 @@
 State a theorem in Lean. Let an AI agent search for the proof. Keep only what the
 Lean kernel accepts.
 
-An agent (through the Codex CLI) or a deterministic tactic policy proposes proof
+An agent (Claude through the Claude Code CLI, or Codex through the Codex CLI) or a
+deterministic tactic policy proposes proof
 steps. Lean compiles every step and reports the new goals, failed branches roll
 back to the exact parent plan, and a proof is accepted only after two fresh
 compilations and a kernel dependency audit. Every attempt, goal state and
@@ -39,7 +40,7 @@ deterministic baseline **11/24**. Every accepted proof passed a kernel audit and
 an independent recompile. See [Results](#results).
 
 **The default solver is a deterministic tactic-search baseline.** It makes no
-model calls. An explicit Codex CLI adapter or a trusted local command can supply
+model calls. An explicit Claude or Codex CLI adapter, or a trusted local command, can supply
 model-generated proposals with scoped goal context and compiler feedback; those
 proposals receive the same validation. Deterministic scores and fixture tests
 are never presented as measured model performance.
@@ -73,12 +74,13 @@ repository and ask:
 
 ```text
 Write my lemma as a Formal Verify Anything problem manifest, run
-`node formal/src/cli.mjs solve` on it with `--proposer codex`, and show me the
+`node formal/src/cli.mjs solve` on it with `--proposer claude`, and show me the
 accepted proof, the attempts it pruned, and the kernel audit.
 ```
 
-To use an agent as the proposer inside the search loop, authenticate the Codex
-CLI (a ChatGPT login or an API key) and pass `--proposer codex`. Any other model
+To use an agent as the proposer inside the search loop, pass `--proposer claude`
+(a Claude Code login or `ANTHROPIC_API_KEY`) or `--proposer codex` (a ChatGPT
+login or an OpenAI API key). Any other model
 can plug in through `--proposer-command`, a local program that reads one JSON
 request on stdin and returns proposals; see [formal/README.md](formal/README.md).
 Whatever proposes the steps, only proofs that pass Lean and the kernel audit are
@@ -172,7 +174,12 @@ node formal/scripts/recheck.mjs
 ## Select a proposer or compiler
 
 ```sh
-# Existing Codex authentication (ChatGPT login or API key) is required
+# Claude: an existing Claude Code login or ANTHROPIC_API_KEY is required
+node formal/src/cli.mjs doctor --proposer claude
+node formal/src/cli.mjs solve benchmarks/tier1.json \
+  --id conjunction_commutation --proposer claude --compiler worker
+
+# Codex: existing Codex authentication (ChatGPT login or API key) is required
 node formal/src/cli.mjs doctor --proposer codex
 node formal/src/cli.mjs solve benchmarks/tier1.json \
   --id conjunction_commutation --proposer codex --compiler worker \
@@ -186,7 +193,8 @@ The CLI supports a trusted local command that receives one scoped JSON request
 on stdin and returns proposals plus measured token usage. It is launched with an
 argument vector, without a shell. See [formal/README.md](formal/README.md) for the
 protocol, command-line options, and independent proof verification.
-The [Codex adapter](formal/docs/codex-proposer.md) records actual provider usage,
+The [Claude adapter](formal/docs/claude-proposer.md) and the
+[Codex adapter](formal/docs/codex-proposer.md) record actual provider usage,
 malformed responses and unavailable usage without inventing zero-cost requests.
 The token allowance is an admission threshold, not a provider billing cap.
 The [worker guide](formal/docs/persistent-worker.md) documents cache isolation,

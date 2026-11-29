@@ -4,8 +4,9 @@ Formal Verify Anything runs a bounded proof search against Lean 4. **The default
 policy is deterministic and makes no model calls.** It proposes structural
 steps and standard tactics; Lean determines whether those steps work. The
 recorded deterministic results are not measurements of LLM performance. An
-explicit Codex CLI proposer is available with existing authentication; see
-[the provider contract and validation status](docs/codex-proposer.md).
+explicit Claude proposer ([Claude Code CLI](docs/claude-proposer.md)) and an
+explicit Codex proposer ([Codex CLI](docs/codex-proposer.md)) use existing
+authentication.
 
 The runtime is plain JavaScript with no npm dependencies. It contains the proof
 tree, the Lean compiler adapter, the proposal interface, input guards, and the
@@ -117,8 +118,9 @@ also records the actual limits used.
 
 The CLI exposes `--max-compiler-calls`, `--max-steps`, `--max-depth`,
 `--max-proposal-rounds`, `--timeout-ms`, `--call-timeout-ms`, and `--heartbeats`.
-Every result records the effective values. The explicit Codex proposer defaults
-to a 50,000-token response-admission allowance, adjustable with
+Every result records the effective values. The explicit Claude proposer defaults
+to a 200,000-token and the Codex proposer to a 50,000-token response-admission
+allowance, adjustable with
 `--model-token-budget`; this does not impose a provider billing cap on a request
 already in flight.
 
@@ -167,6 +169,23 @@ Exit codes are `0` for complete success, `1` for a failed proof attempt,
 verification, or doctor check, and `2` for malformed input or invocation errors.
 
 ## Connect an explicit proposer
+
+### Claude Code CLI
+
+```sh
+claude auth login            # or: export ANTHROPIC_API_KEY=...
+node formal/src/cli.mjs doctor --proposer claude
+node formal/src/cli.mjs solve benchmarks/tier1.json \
+  --id conjunction_commutation --proposer claude --compiler worker \
+  --out .fva/examples/claude-conjunction
+```
+
+`--model` (for example `claude-opus-5-5`) and `--effort` (`low` to `max`) are
+optional. Each proposal runs in a fresh `claude --print` process in an empty
+temporary directory, with no tools, MCP servers, settings files, skills or saved
+session. The adapter refuses any reply whose transcript shows another tool. Only
+the token usage that the CLI reports is counted. See
+[Claude proposer](docs/claude-proposer.md).
 
 ### Codex CLI
 

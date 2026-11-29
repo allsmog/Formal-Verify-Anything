@@ -15,26 +15,28 @@ const MATHLIB_URL = 'https://github.com/leanprover-community/mathlib4.git';
 const HELP = `Formal Verify Anything
 
 Usage:
-  node formal/src/cli.mjs doctor [--proposer codex]
+  node formal/src/cli.mjs doctor [--proposer claude|codex]
   node formal/src/cli.mjs solve <problem-or-dataset.json> [--id ID] [--out DIRECTORY]
-      [--proposer deterministic|codex|command] [--compiler process|worker]
-      [--model ID] [--proposer-command JSON_ARGV] [--model-token-budget N]
+      [--proposer deterministic|claude|codex|command] [--compiler process|worker]
+      [--model ID] [--effort LEVEL] [--proposer-command JSON_ARGV] [--model-token-budget N]
       [--max-compiler-calls N] [--max-steps N] [--max-depth N]
       [--timeout-ms N] [--call-timeout-ms N] [--proposer-timeout-ms N]
       [--max-proposal-rounds N] [--heartbeats N]
   node formal/src/cli.mjs verify <problem-or-dataset.json> <proof.lean> [--id ID]
 
-solve defaults to deterministic-v2 and fresh Lean processes. Codex is explicit
-and uses existing CLI authentication; it never silently falls back to another policy.
+solve defaults to deterministic-v2 and fresh Lean processes. Model proposers are
+explicit: claude uses the Claude Code CLI (a Claude login or ANTHROPIC_API_KEY) and
+codex uses the Codex CLI. Neither silently falls back to another policy.
+--effort (claude only) is low, medium, high, xhigh or max.
 The worker caches imports for exploration; both final checks remain fresh processes.
 A dataset without --id runs all its entries sequentially with a fresh budget each.
 --out names a new or empty output directory; complete evidence is retained there.
 verify matches the original manifest, validates the exact scaffold, and compiles
 an immutable snapshot with the mandatory kernel-dependency audit.
 doctor checks command versions and pinned local configuration; it installs nothing.
-With --proposer codex it also checks CLI authentication and runtime writability,
-without making a model request. Actual token usage is recorded when supplied by
-Codex; the token allowance is an admission threshold, not a provider billing cap.
+With --proposer claude or codex it also checks that CLI and its authentication,
+without making a model request. Actual token usage is recorded from the provider
+CLI; the token allowance is an admission threshold, not a provider billing cap.
 
 Exit codes: 0 = all solved/verified or doctor checks pass; 1 = unsolved/rejected or
 failed environment check; 2 = malformed input, configuration, or invocation error.
@@ -50,7 +52,7 @@ function parseArguments(argv) {
   const [command, ...rest] = argv;
   if (!['doctor', 'solve', 'verify'].includes(command)) throw new CliError(`Unknown command: ${command}`);
   const permitted = command === 'solve'
-    ? new Set(['--id', '--out', '--proposer', '--compiler', '--model', '--proposer-command', '--model-token-budget',
+    ? new Set(['--id', '--out', '--proposer', '--compiler', '--model', '--effort', '--proposer-command', '--model-token-budget',
       '--max-compiler-calls', '--max-steps', '--max-depth', '--timeout-ms', '--call-timeout-ms',
       '--proposer-timeout-ms', '--max-proposal-rounds', '--heartbeats'])
     : command === 'verify' ? new Set(['--id']) : new Set(['--proposer']);
@@ -96,8 +98,8 @@ async function runtimeModule(name) {
 }
 
 async function doctor(args) {
-  if (args['--proposer'] !== undefined && args['--proposer'] !== 'codex')
-    throw new CliError('doctor supports only the optional --proposer codex check');
+  if (args['--proposer'] !== undefined && !['claude', 'codex'].includes(args['--proposer']))
+    throw new CliError('doctor supports only the optional --proposer claude or --proposer codex check');
   const { runProcess } = await runtimeModule('compiler');
   const checks = [];
   for (const command of ['lean', 'lake']) {
@@ -119,6 +121,20 @@ async function doctor(args) {
     checks.push({ name: 'mathlib manifest pin', ok: entries.length === 1 && value.rev === EXPECTED_MATHLIB &&
       value.url === MATHLIB_URL, expected: EXPECTED_MATHLIB, observed: value?.rev ?? null, repository: value?.url ?? null });
   } catch (error) { checks.push({ name: 'mathlib manifest pin', ok: false, error: error.message }); }
+  if (args['--proposer'] === 'claude') {
+    const version = await runProcess('claude', ['--version'], { cwd: PROJECT_ROOT, timeoutMs: 10000, maxOutputBytes: 4096 });
+    checks.push({ name: 'Claude Code CLI', ok: version.exitCode === 0 && !version.timedOut && !version.truncated,
+      observed: version.stdout.trim() || version.launchError,
+      remedy: version.exitCode === 0 ? null : 'Install Claude Code: https://code.claude.com/docs' });
+    const auth = await runProcess('claude', ['auth', 'status'], { cwd: PROJECT_ROOT, timeoutMs: 10000, maxOutputBytes: 65536 });
+    let status = null;
+    try { status = JSON.parse(auth.stdout); } catch { status = null; }
+    const signedIn = auth.exitCode === 0 && status?.loggedIn === true;
+    const hasKey = typeof process.env.ANTHROPIC_API_KEY === 'string' && process.env.ANTHROPIC_API_KEY.length > 0;
+    checks.push({ name: 'Claude authentication', ok: signedIn || hasKey,
+      observed: signedIn ? `signed in (${status.authMethod ?? 'unknown method'})` : hasKey ? 'ANTHROPIC_API_KEY is set' : 'not signed in',
+      remedy: signedIn || hasKey ? null : 'Run claude auth login, or set ANTHROPIC_API_KEY.' });
+  }
   if (args['--proposer'] === 'codex') {
     const version = await runProcess('codex', ['--version'], { cwd: PROJECT_ROOT, timeoutMs: 10000, maxOutputBytes: 4096 });
     checks.push({ name: 'Codex CLI', ok: version.exitCode === 0 && !version.timedOut && !version.truncated,
@@ -165,16 +181,28 @@ async function solve(args) {
   for (const [flag, [key, minimum]] of Object.entries(numeric))
     if (args[flag] !== undefined) options[key] = numberOption(flag, minimum);
   const provider = args['--proposer'] ?? (args['--proposer-command'] ? 'command' : 'deterministic');
-  if (!['deterministic', 'codex', 'command'].includes(provider)) throw new CliError('Unknown proposer; choose deterministic, codex, or command');
-  if (args['--model'] !== undefined && provider !== 'codex') throw new CliError('--model requires --proposer codex');
+  if (!['deterministic', 'claude', 'codex', 'command'].includes(provider))
+    throw new CliError('Unknown proposer; choose deterministic, claude, codex, or command');
+  if (args['--model'] !== undefined && !['claude', 'codex'].includes(provider)) throw new CliError('--model requires --proposer claude or codex');
+  if (args['--effort'] !== undefined && provider !== 'claude') throw new CliError('--effort requires --proposer claude');
+  if (args['--effort'] !== undefined && !['low', 'medium', 'high', 'xhigh', 'max'].includes(args['--effort']))
+    throw new CliError('--effort must be low, medium, high, xhigh, or max');
   if (args['--proposer-command'] !== undefined && provider !== 'command') throw new CliError('--proposer-command requires the command proposer');
   if (provider === 'command' && args['--proposer-command'] === undefined) throw new CliError('The command proposer requires --proposer-command JSON_ARGV');
   const compiler = args['--compiler'] ?? 'process';
   if (!['process', 'worker'].includes(compiler)) throw new CliError('Unknown compiler; choose process or worker');
   if (compiler === 'worker') options.explorationSessionFactory = (await runtimeModule('lean-session')).createLeanSession;
-  const proposerTimeoutMs = args['--proposer-timeout-ms'] === undefined ? 60000 : numberOption('--proposer-timeout-ms', 1);
+  // A Claude turn on a hard goal can think for longer than a Codex turn; both stay bounded.
+  const proposerTimeoutMs = args['--proposer-timeout-ms'] === undefined ? (provider === 'claude' ? 120000 : 60000)
+    : numberOption('--proposer-timeout-ms', 1);
   if (args['--model-token-budget'] !== undefined) {
     options.maxModelTokens = numberOption('--model-token-budget');
+  }
+  if (provider === 'claude') {
+    options.maxModelTokens ??= 200000;
+    if (!options.maxModelTokens) throw new CliError('Claude requires a positive --model-token-budget');
+    options.proposer = (await runtimeModule('claude-proposer')).makeClaudeProposer({
+      model: args['--model'], effort: args['--effort'], timeoutMs: proposerTimeoutMs });
   }
   if (provider === 'codex') {
     options.maxModelTokens ??= 50000;

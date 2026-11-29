@@ -11,6 +11,9 @@ test('CLI refuses contradictory providers and invalid bounds before proving', as
     ['--proposer', 'unknown'], ['--proposer', 'codex', '--model-token-budget', '0'],
     ['--model', 'any'], ['--compiler', 'unknown'], ['--max-compiler-calls', '2'], ['--max-depth', '-1'],
     ['--proposer', 'command'], ['--proposer', 'codex', '--proposer-command', '["node"]'],
+    ['--proposer', 'claude', '--model-token-budget', '0'], ['--effort', 'high'],
+    ['--proposer', 'codex', '--effort', 'high'], ['--proposer', 'claude', '--effort', 'extreme'],
+    ['--proposer', 'claude', '--proposer-command', '["node"]'],
   ]) {
     const result = await runProcess(process.execPath, [cli, 'solve', problems, ...flags]);
     assert.equal(result.exitCode, 2, flags.join(' '));
