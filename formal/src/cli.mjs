@@ -15,6 +15,8 @@ const MATHLIB_URL = 'https://github.com/leanprover-community/mathlib4.git';
 const HELP = `Formal Verify Anything
 
 Usage:
+  node formal/src/cli.mjs setup [--agent claude|codex|other] [--apply]
+  node formal/src/cli.mjs mcp
   node formal/src/cli.mjs doctor [--proposer claude|codex]
   node formal/src/cli.mjs solve <problem-or-dataset.json> [--id ID] [--out DIRECTORY]
       [--proposer deterministic|claude|codex|command] [--compiler process|worker]
@@ -37,6 +39,11 @@ doctor checks command versions and pinned local configuration; it installs nothi
 With --proposer claude or codex it also checks that CLI and its authentication,
 without making a model request. Actual token usage is recorded from the provider
 CLI; the token allowance is an admission threshold, not a provider billing cap.
+
+setup connects FVA to your agent: it registers the MCP server and installs the
+formal-verify-anything skill. Without --apply it only prints the plan.
+mcp serves the FVA tools over stdio for an MCP client. The agent writes models and
+proofs; fva_verify is the only tool that can call a proof VERIFIED.
 
 Exit codes: 0 = all solved/verified or doctor checks pass; 1 = unsolved/rejected or
 failed environment check; 2 = malformed input, configuration, or invocation error.
@@ -163,6 +170,11 @@ async function ensureEmpty(directory) {
 async function solve(args) {
   const { solveTheorem, DEFAULT_BUDGET } = await runtimeModule('engine');
   const problems = selectProblems(await loadProblems(args.positional[0]), args['--id']);
+  const { assertModelImports } = await runtimeModule('models');
+  for (const problem of problems) {
+    try { await assertModelImports(PROJECT_ROOT, problem.imports ?? []); }
+    catch (error) { throw new CliError(error.message); }
+  }
   const root = path.resolve(args['--out'] ?? path.join(PROJECT_ROOT, '.fva', 'runs',
     `${problems.length === 1 ? problems[0].id : 'batch'}-${randomUUID()}`));
   await ensureEmpty(root);
@@ -270,6 +282,7 @@ async function verify(args) {
       throw new CliError('The proof must contain one positive, safe heartbeat budget in its fixed scaffold');
     heartbeats = Number(budgetLines[0][1]);
     guard = validateStandalone(problem, source, heartbeats);
+    guard.models = await (await runtimeModule('models')).assertModelImports(PROJECT_ROOT, problem.imports ?? []);
   } catch (error) {
     if (error.code !== 'guard_rejected' && !(error instanceof CliError)) throw error;
     console.log(JSON.stringify({ status: 'REJECTED', id: problem.id, proofFile,
@@ -295,6 +308,24 @@ async function verify(args) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  if (argv[0] === 'mcp') {
+    if (argv.length !== 1) throw new CliError('mcp takes no options');
+    (await runtimeModule('mcp-server')).serve();
+    return new Promise(() => {});
+  }
+  if (argv[0] === 'setup') {
+    const rest = argv.slice(1);
+    let agent = 'claude', apply = false;
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '--apply') apply = true;
+      else if (rest[i] === '--agent' && rest[i + 1]) agent = rest[++i];
+      else throw new CliError(`Unknown setup option: ${rest[i]}`);
+    }
+    if (!['claude', 'codex', 'other'].includes(agent)) throw new CliError('--agent must be claude, codex, or other');
+    const report = await (await runtimeModule('setup')).setup({ agent, apply });
+    console.log(JSON.stringify(report, null, 2));
+    return ['PLANNED', 'APPLIED'].includes(report.status) ? 0 : 1;
+  }
   const args = parseArguments(argv);
   if (args.command === 'help') { process.stdout.write(HELP); return 0; }
   if (args.command === 'doctor') return doctor(args);

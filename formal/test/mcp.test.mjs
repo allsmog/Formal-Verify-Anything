@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkModelSource } from '../src/models.mjs';
+
+const server = fileURLToPath(new URL('../src/mcp-server.mjs', import.meta.url));
+const integration = process.env.FVA_INTEGRATION === '1';
+const model = `import Init
+namespace FormalVerify.Models.FvaTestCounter
+/-- A bounded counter. -/
+structure Counter where
+  value : Nat
+  limit : Nat
+  deriving DecidableEq, Repr
+@[simp] def inc (c : Counter) : Counter := if c.value < c.limit then { c with value := c.value + 1 } else c
+end FormalVerify.Models.FvaTestCounter
+`;
+
+function connect(env = {}) {
+  const child = spawn(process.execPath, [server], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ...env } });
+  let buffer = '', id = 0;
+  const waiting = new Map();
+  child.stdout.on('data', chunk => {
+    buffer += chunk;
+    for (let i; (i = buffer.indexOf('\n')) >= 0;) {
+      const message = JSON.parse(buffer.slice(0, i)); buffer = buffer.slice(i + 1);
+      waiting.get(message.id)?.(message); waiting.delete(message.id);
+    }
+  });
+  const call = (method, params) => new Promise(resolve => {
+    const n = ++id; waiting.set(n, resolve);
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n');
+  });
+  const tool = async (name, args) => {
+    const reply = await call('tools/call', { name, arguments: args });
+    return { ...JSON.parse(reply.result.content[0].text), isError: reply.result.isError };
+  };
+  return { call, tool, close: () => child.stdin.end() };
+}
+
+test('the model guard admits definitions and refuses proofs, axioms and build-time code', () => {
+  assert.equal(checkModelSource(model, 'FvaTestCounter').module, 'FormalVerify.Models.FvaTestCounter');
+  assert.ok(checkModelSource('import Init\n/-- a theorem in prose -/\ndef x : Nat := 1\n-- sorry\n', 'X'));
+  for (const [source, pattern] of [
+    ['import Init\ntheorem t : True := trivial\n', /theorem/], ['import Init\naxiom a : False\n', /axiom/],
+    ['import Init\ndef x : Nat := sorry\n', /sorry/], ['import Init\n#eval IO.println 1\n', /#/],
+    ['import Init\nset_option maxHeartbeats 0\n', /set_option/], ['import Init\nmacro "x" : term => `(1)\n', /macro/],
+    ['import Init\n@[implemented_by y] def x : Nat := 1\n', /implemented_by/], ['import Init\n@[csimp] def x : Nat := 1\n', /attribute/],
+    ['import FormalVerify.Examples.TokenModel\ndef x : Nat := 1\n', /imports/], ['def x : Nat := 1\n', /import/],
+    ['import Init\ndef x : IO Unit := IO.println 1\n', /executable/], ['import FormalVerify.Models.X\ndef x : Nat := 1\n', /imports/],
+  ]) assert.throws(() => checkModelSource(source, 'X'), pattern, source);
+  assert.throws(() => checkModelSource(model, 'lowercase'), /capitalized/);
+});
+
+test('the MCP server answers initialize and tools/list, and refuses bad input as a tool result', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'fva-mcp-'));
+  const client = connect({ FVA_ROOT: root });
+  try {
+    const init = await client.call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '0' } });
+    assert.equal(init.result.protocolVersion, '2025-06-18');
+    assert.equal(init.result.serverInfo.name, 'formal-verify-anything');
+    assert.match(init.result.instructions, /fva_verify/);
+    const tools = (await client.call('tools/list', {})).result.tools.map(t => t.name);
+    assert.deepEqual(tools, ['fva_doctor', 'fva_write_model', 'fva_read_model', 'fva_check', 'fva_solve', 'fva_verify']);
+    assert.equal((await client.call('tools/call', { name: 'nope', arguments: {} })).error.code, -32602);
+    assert.equal((await client.call('unknown/method', {})).error.code, -32601);
+    const refused = await client.tool('fva_write_model', { name: 'Bad', source: 'import Init\ntheorem t : False := sorry\n' });
+    assert.equal(refused.status, 'REFUSED'); assert.equal(refused.isError, true);
+    const missing = await client.tool('fva_check', { problem: { id: 't', statement: 'theorem t : True',
+      imports: ['FormalVerify.Models.Missing'] } });
+    assert.match(missing.reason, /does not exist/);
+    const escape = await client.tool('fva_verify', { problem: { id: 't', statement: 'theorem t : True' }, proof: 'sorry' });
+    assert.equal(escape.status, 'REFUSED');
+  } finally { client.close(); await rm(root, { recursive: true, force: true }); }
+});
+
+test('an agent can write a model, check a partial proof, and verify a proof with real Lean', { skip: !integration, timeout: 600000 }, async () => {
+  const client = connect();
+  const exportDir = await mkdtemp(path.join(os.tmpdir(), 'fva-export-'));
+  const problem = { id: 'fva_test_inc_le_limit', statement: 'theorem fva_test_inc_le_limit (c : Counter) (h : c.value ≤ c.limit) : (inc c).value ≤ c.limit',
+    imports: ['FormalVerify.Models.FvaTestCounter'], opens: ['FormalVerify.Models.FvaTestCounter'] };
+  try {
+    assert.equal((await client.tool('fva_write_model', { name: 'FvaTestCounter', source: model })).status, 'BUILT');
+    const first = await client.tool('fva_check', { problem, proof: '' });
+    assert.equal(first.status, 'OPEN'); assert.match(first.goals[0], /⊢ \(inc c\)\.value ≤ c\.limit/);
+    const split = await client.tool('fva_check', { problem, proof: 'unfold inc\nsplit' });
+    assert.equal(split.status, 'OPEN'); assert.equal(split.goals.length, 2);
+    const typo = await client.tool('fva_check', { problem, proof: 'unfold inc\nsplitt' });
+    assert.equal(typo.status, 'ERROR'); assert.equal(typo.errors[0].proofLine, 2);
+    const proof = 'unfold inc\nsplit <;> simp_all <;> omega';
+    assert.equal((await client.tool('fva_check', { problem, proof })).status, 'CLOSED');
+    const verified = await client.tool('fva_verify', { problem, proof, exportDir });
+    assert.equal(verified.status, 'VERIFIED');
+    assert.deepEqual(verified.checks.map(c => c.kind), ['final', 'recheck']);
+    assert.ok(verified.checks.every(c => c.audit.axioms.every(a => ['propext', 'Classical.choice', 'Quot.sound'].includes(a))));
+    assert.equal(verified.models[0].reviewed, false);
+    const wrong = await client.tool('fva_verify', { problem, proof: 'simp' });
+    assert.equal(wrong.status, 'REJECTED');
+  } finally {
+    client.close();
+    await rm(exportDir, { recursive: true, force: true });
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    await rm(path.join(root, 'FormalVerify/Models/FvaTestCounter.lean'), { force: true });
+  }
+});

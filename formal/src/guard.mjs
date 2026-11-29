@@ -43,8 +43,8 @@ export function validateProblem(input) {
   if (remainder.includes(':=')) throw new GuardError('Supply a theorem type, without a proof or local definition');
   const imports = input.imports ?? ['Mathlib'];
   if (!Array.isArray(imports) || imports.some(x => typeof x !== 'string' ||
-      (!/^(?:Mathlib(?:\.[A-Za-z0-9_]+)*|Std(?:\.[A-Za-z0-9_]+)*|Init)$/.test(x) && !reviewedModelModules.includes(x))))
-    throw new GuardError('Only pinned Mathlib, Std, Init, and the reviewed example definition modules are admitted');
+      (!/^(?:Mathlib(?:\.[A-Za-z0-9_]+)*|Std(?:\.[A-Za-z0-9_]+)*|Init)$/.test(x) && !reviewedModelModules.includes(x) && !/^FormalVerify\.Models\.[A-Z][A-Za-z0-9]*$/.test(x))))
+    throw new GuardError('Only pinned Mathlib, Std, Init, the reviewed example definition modules, and FormalVerify.Models modules are admitted');
   const opens = input.opens ?? [];
   if (!Array.isArray(opens) || opens.some(x => typeof x !== 'string' || !/^[A-Za-z0-9_. ]+$/.test(x)))
     throw new GuardError('Invalid open namespaces');
