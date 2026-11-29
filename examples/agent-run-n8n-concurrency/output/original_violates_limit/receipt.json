@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "original_violates_limit",
+  "statement": "theorem original_violates_limit (limit : Nat) : ∃ q, Reachable .original limit q ∧ limit < q.running",
+  "statementHash": "bc24b7a5d912aa9d4bc319aca9ce9f89f07985bc705ef4da1316182f968351c4",
+  "sourceHash": "2ac4ed6ee7efaa57a7a1e2b76b8fc3bf2fcde23849a1d35c27b5e09b56332627",
+  "imports": [
+    "FormalVerify.Models.ConcurrencyQueue"
+  ],
+  "opens": [
+    "FormalVerify.Models.ConcurrencyQueue"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "original_violates_limit",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (limit : Nat),\n  ∃ q,\n    And (FormalVerify.Models.ConcurrencyQueue.Reachable FormalVerify.Models.ConcurrencyQueue.Variant.original limit q)\n      (LT.lt.{0} limit (FormalVerify.Models.ConcurrencyQueue.Queue.running q))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "original_violates_limit",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (limit : Nat),\n  ∃ q,\n    And (FormalVerify.Models.ConcurrencyQueue.Reachable FormalVerify.Models.ConcurrencyQueue.Variant.original limit q)\n      (LT.lt.{0} limit (FormalVerify.Models.ConcurrencyQueue.Queue.running q))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.ConcurrencyQueue",
+      "path": "FormalVerify/Models/ConcurrencyQueue.lean",
+      "sha256": "d62795f530876ef0b2630bc6891c3d1926fc0061b6b0c4d2f14aa0032be159de",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T01:56:00.982Z"
+}

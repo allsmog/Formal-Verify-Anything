@@ -251,7 +251,13 @@ exactly-once network delivery.
 
 ## n8n example
 
-[The n8n ConcurrencyQueue example](examples/n8n-concurrency/README.md) models the
+**[An agent run](examples/agent-run-n8n-concurrency/README.md):** Claude Code with
+only the FVA tools and skill got the unfixed n8n queue code and a one-line
+question. In 8 minutes and for $1.39 it found the bug, proved it for every limit,
+proved the fix, and confirmed the bug against the real TypeScript. All five
+proofs pass an independent recheck.
+
+[The hand-written n8n ConcurrencyQueue example](examples/n8n-concurrency/README.md) models the
 queue that caps concurrent production executions in the n8n workflow engine. The
 proofs show that the shipped `remove()` can run more executions than the limit.
 They also prove that a one-line fix keeps `running ≤ limit` in every reachable

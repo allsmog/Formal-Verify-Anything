@@ -1,0 +1,1 @@
+{"id": "fixed_invariant", "statement": "theorem fixed_invariant {limit : Nat} {q : Queue} (reach : Reachable .fixed limit q) : q.capacity = (limit : Int) - q.running - q.queue.length \u2227 q.running \u2264 limit \u2227 (q.queue \u2260 [] \u2192 q.running = limit)", "imports": ["FormalVerify.Models.ConcurrencyQueue"], "opens": ["FormalVerify.Models.ConcurrencyQueue"]}

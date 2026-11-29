@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "fixed_invariant",
+  "statement": "theorem fixed_invariant {limit : Nat} {q : Queue} (reach : Reachable .fixed limit q) : q.capacity = (limit : Int) - q.running - q.queue.length ∧ q.running ≤ limit ∧ (q.queue ≠ [] → q.running = limit)",
+  "statementHash": "d734ab4ce7c154cf94ae4b2047159864d91bc1e363a4baa327bf7119e7801919",
+  "sourceHash": "e8f7d6fb5698e458962ab688ba5cf5fc057515695ca4fa77c707e6b765881b78",
+  "imports": [
+    "FormalVerify.Models.ConcurrencyQueue"
+  ],
+  "opens": [
+    "FormalVerify.Models.ConcurrencyQueue"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "fixed_invariant",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ {limit : Nat} {q : FormalVerify.Models.ConcurrencyQueue.Queue},\n  FormalVerify.Models.ConcurrencyQueue.Reachable FormalVerify.Models.ConcurrencyQueue.Variant.fixed limit q →\n    And\n      (Eq.{1} (FormalVerify.Models.ConcurrencyQueue.Queue.capacity q)\n        (HSub.hSub.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑limit ↑(FormalVerify.Models.ConcurrencyQueue.Queue.running q))\n          ↑(List.length.{0} (FormalVerify.Models.ConcurrencyQueue.Queue.queue q))))\n      (And (LE.le.{0} (FormalVerify.Models.ConcurrencyQueue.Queue.running q) limit)\n        (Ne.{1} (FormalVerify.Models.ConcurrencyQueue.Queue.queue q) List.nil.{0} →\n          Eq.{1} (FormalVerify.Models.ConcurrencyQueue.Queue.running q) limit))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "fixed_invariant",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ {limit : Nat} {q : FormalVerify.Models.ConcurrencyQueue.Queue},\n  FormalVerify.Models.ConcurrencyQueue.Reachable FormalVerify.Models.ConcurrencyQueue.Variant.fixed limit q →\n    And\n      (Eq.{1} (FormalVerify.Models.ConcurrencyQueue.Queue.capacity q)\n        (HSub.hSub.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑limit ↑(FormalVerify.Models.ConcurrencyQueue.Queue.running q))\n          ↑(List.length.{0} (FormalVerify.Models.ConcurrencyQueue.Queue.queue q))))\n      (And (LE.le.{0} (FormalVerify.Models.ConcurrencyQueue.Queue.running q) limit)\n        (Ne.{1} (FormalVerify.Models.ConcurrencyQueue.Queue.queue q) List.nil.{0} →\n          Eq.{1} (FormalVerify.Models.ConcurrencyQueue.Queue.running q) limit))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.ConcurrencyQueue",
+      "path": "FormalVerify/Models/ConcurrencyQueue.lean",
+      "sha256": "d62795f530876ef0b2630bc6891c3d1926fc0061b6b0c4d2f14aa0032be159de",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T01:56:12.591Z"
+}

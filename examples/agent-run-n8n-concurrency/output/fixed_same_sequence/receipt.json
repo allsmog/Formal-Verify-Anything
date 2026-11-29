@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "fixed_same_sequence",
+  "statement": "theorem fixed_same_sequence : runCalls .fixed [.enqueue 1, .enqueue 2, .enqueue 3, .remove 3] (initial 1) = (⟨-1, [2], 1⟩ : Queue) ∧ runCalls .fixed [.enqueue 1, .enqueue 2, .enqueue 3, .remove 3, .dequeue] (initial 1) = (⟨0, [], 1⟩ : Queue)",
+  "statementHash": "dbf9d3cac314e6282a5f8308e6805d45eb605fcb255e46a31e243b9c4e85c112",
+  "sourceHash": "08bb7385899f4e3da06e3b6aa7f6dc38d00babd7d41e754a9311e147e4e21141",
+  "imports": [
+    "FormalVerify.Models.ConcurrencyQueue"
+  ],
+  "opens": [
+    "FormalVerify.Models.ConcurrencyQueue"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "declaration": "fixed_same_sequence",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "And\n  (Eq.{1}\n    (FormalVerify.Models.ConcurrencyQueue.runCalls FormalVerify.Models.ConcurrencyQueue.Variant.fixed\n      (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.remove 3) List.nil.{0}))))\n      (FormalVerify.Models.ConcurrencyQueue.initial 1))\n    { capacity := -1, queue := List.cons.{0} 2 List.nil.{0}, running := 1 })\n  (Eq.{1}\n    (FormalVerify.Models.ConcurrencyQueue.runCalls FormalVerify.Models.ConcurrencyQueue.Variant.fixed\n      (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.remove 3)\n              (List.cons.{0} FormalVerify.Models.ConcurrencyQueue.Call.dequeue List.nil.{0})))))\n      (FormalVerify.Models.ConcurrencyQueue.initial 1))\n    { capacity := 0, queue := List.nil.{0}, running := 1 })",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "declaration": "fixed_same_sequence",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "And\n  (Eq.{1}\n    (FormalVerify.Models.ConcurrencyQueue.runCalls FormalVerify.Models.ConcurrencyQueue.Variant.fixed\n      (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.remove 3) List.nil.{0}))))\n      (FormalVerify.Models.ConcurrencyQueue.initial 1))\n    { capacity := -1, queue := List.cons.{0} 2 List.nil.{0}, running := 1 })\n  (Eq.{1}\n    (FormalVerify.Models.ConcurrencyQueue.runCalls FormalVerify.Models.ConcurrencyQueue.Variant.fixed\n      (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Models.ConcurrencyQueue.Call.remove 3)\n              (List.cons.{0} FormalVerify.Models.ConcurrencyQueue.Call.dequeue List.nil.{0})))))\n      (FormalVerify.Models.ConcurrencyQueue.initial 1))\n    { capacity := 0, queue := List.nil.{0}, running := 1 })",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.ConcurrencyQueue",
+      "path": "FormalVerify/Models/ConcurrencyQueue.lean",
+      "sha256": "d62795f530876ef0b2630bc6891c3d1926fc0061b6b0c4d2f14aa0032be159de",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T01:56:33.025Z"
+}
