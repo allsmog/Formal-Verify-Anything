@@ -1,0 +1,11 @@
+{
+  "id": "pathSegmentsBetween_correct",
+  "statement": "theorem pathSegmentsBetween_correct : ∀ cwd ancestor descendant : RawPath, (∀ segs, pathSegmentsBetween cwd ancestor descendant = some segs → resolveSegs cwd ancestor ++ segs = resolveSegs cwd descendant ∧ ∀ s ∈ segs, GoodSeg s) ∧ (resolveSegs cwd ancestor ≠ [] → Contained cwd ancestor descendant → pathSegmentsBetween cwd ancestor descendant = some ((resolveSegs cwd descendant).drop (resolveSegs cwd ancestor).length))",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "statementSha256": "116bdfa3df8d4f2670db0cb00a51fba4fb97ec15fa3c424d4e64b9fae8dc91fe"
+}

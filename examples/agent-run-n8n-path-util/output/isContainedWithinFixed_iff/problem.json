@@ -1,0 +1,11 @@
+{
+  "id": "isContainedWithinFixed_iff",
+  "statement": "theorem isContainedWithinFixed_iff : ∀ cwd parent child : RawPath, isContainedWithinFixed cwd parent child = true ↔ Contained cwd parent child",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "statementSha256": "f92ac1be71b5a1ebd9f6ebe7317028772dccc8fe84532498ed8c22eafd61977e"
+}

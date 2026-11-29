@@ -1,0 +1,11 @@
+{
+  "id": "root_parent_false_negative",
+  "statement": "theorem root_parent_false_negative : (Contained ['/', 'w'] ['/'] ['/', 'e', 't', 'c'] ∧ isContainedWithin ['/', 'w'] ['/'] ['/', 'e', 't', 'c'] = false) ∧ (Contained ['/', 'w'] ['/', '/'] ['/', 'a', '/', 'b'] ∧ isContainedWithin ['/', 'w'] ['/', '/'] ['/', 'a', '/', 'b'] = false) ∧ safeJoinPath joinRaw ['/', 'w'] ['/'] [['e', 't', 'c']] = none ∧ pathSegmentsBetween ['/', 'w'] ['/'] ['/', 'a', '/', 'b'] = none ∧ isContainedWithinFixed ['/', 'w'] ['/'] ['/', 'e', 't', 'c'] = true",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "statementSha256": "8873378a54fb274f8d0556d85330ff7c0c91722617e19ce30e52be569a15a360"
+}

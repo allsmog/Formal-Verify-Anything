@@ -257,6 +257,11 @@ question. In 8 minutes and for $1.39 it found the bug, proved it for every limit
 proved the fix, and confirmed the bug against the real TypeScript. All five
 proofs pass an independent recheck.
 
+**[A defensive run](examples/agent-run-n8n-path-util/README.md):** an agent proved
+that n8n's path-containment check, which its file-access restrictions use, is
+sound for every path and working directory. It also proved that an allowed path
+of `/` blocks every file, and proved a one-line change exact for all inputs.
+
 [The hand-written n8n ConcurrencyQueue example](examples/n8n-concurrency/README.md) models the
 queue that caps concurrent production executions in the n8n workflow engine. The
 proofs show that the shipped `remove()` can run more executions than the limit.

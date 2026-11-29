@@ -1,0 +1,11 @@
+{
+  "id": "safeJoinPath_sound",
+  "statement": "theorem safeJoinPath_sound : ∀ (join : RawPath → List RawPath → RawPath) (cwd parent : RawPath) (paths : List RawPath) (r : RawPath), safeJoinPath join cwd parent paths = some r → r = join parent paths ∧ Contained cwd parent r",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "statementSha256": "4b0c754bc718636cf340651de625264706fbe913c6d7cc7f498ed45637b71c75"
+}

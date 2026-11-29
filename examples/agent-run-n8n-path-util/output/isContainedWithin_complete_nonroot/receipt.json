@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "isContainedWithin_complete_nonroot",
+  "statement": "theorem isContainedWithin_complete_nonroot : ∀ cwd parent child : RawPath, resolveSegs cwd parent ≠ [] → Contained cwd parent child → isContainedWithin cwd parent child = true",
+  "statementHash": "cc79ea1fd9000b08abb5150f6ddea815a3272ef3f7425f7b642ffc8d7e84005f",
+  "sourceHash": "e920ead465a60ad962365a82f01a1c1230f35f59d96b884d7fb19397536baf75",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "isContainedWithin_complete_nonroot",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd parent child : FormalVerify.Models.PathUtil.RawPath),\n  Ne.{1} (FormalVerify.Models.PathUtil.resolveSegs cwd parent) List.nil.{0} →\n    FormalVerify.Models.PathUtil.Contained cwd parent child →\n      Eq.{1} (FormalVerify.Models.PathUtil.isContainedWithin cwd parent child) Bool.true",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "isContainedWithin_complete_nonroot",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd parent child : FormalVerify.Models.PathUtil.RawPath),\n  Ne.{1} (FormalVerify.Models.PathUtil.resolveSegs cwd parent) List.nil.{0} →\n    FormalVerify.Models.PathUtil.Contained cwd parent child →\n      Eq.{1} (FormalVerify.Models.PathUtil.isContainedWithin cwd parent child) Bool.true",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.PathUtil",
+      "path": "FormalVerify/Models/PathUtil.lean",
+      "sha256": "ae01927b371220be5b1f97598e6f2a2a2021aadbcaadb7e26efcee4b88b0eea5",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T05:24:11.475Z"
+}

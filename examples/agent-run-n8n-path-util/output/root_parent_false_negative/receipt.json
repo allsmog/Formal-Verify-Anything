@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "root_parent_false_negative",
+  "statement": "theorem root_parent_false_negative : (Contained ['/', 'w'] ['/'] ['/', 'e', 't', 'c'] ∧ isContainedWithin ['/', 'w'] ['/'] ['/', 'e', 't', 'c'] = false) ∧ (Contained ['/', 'w'] ['/', '/'] ['/', 'a', '/', 'b'] ∧ isContainedWithin ['/', 'w'] ['/', '/'] ['/', 'a', '/', 'b'] = false) ∧ safeJoinPath joinRaw ['/', 'w'] ['/'] [['e', 't', 'c']] = none ∧ pathSegmentsBetween ['/', 'w'] ['/'] ['/', 'a', '/', 'b'] = none ∧ isContainedWithinFixed ['/', 'w'] ['/'] ['/', 'e', 't', 'c'] = true",
+  "statementHash": "8873378a54fb274f8d0556d85330ff7c0c91722617e19ce30e52be569a15a360",
+  "sourceHash": "7fd229a436e26ba1dce4c1e4633b79d11afef1527337b37bd2bf722535276389",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "declaration": "root_parent_false_negative",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "And\n  (And\n    (FormalVerify.Models.PathUtil.Contained (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n      (List.cons.{0} '/' List.nil.{0})\n      (List.cons.{0} '/' (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0})))))\n    (Eq.{1}\n      (FormalVerify.Models.PathUtil.isContainedWithin (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n        (List.cons.{0} '/' List.nil.{0})\n        (List.cons.{0} '/' (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0})))))\n      Bool.false))\n  (And\n    (And\n      (FormalVerify.Models.PathUtil.Contained (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n        (List.cons.{0} '/' (List.cons.{0} '/' List.nil.{0}))\n        (List.cons.{0} '/' (List.cons.{0} 'a' (List.cons.{0} '/' (List.cons.{0} 'b' List.nil.{0})))))\n      (Eq.{1}\n        (FormalVerify.Models.PathUtil.isContainedWithin (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n          (List.cons.{0} '/' (List.cons.{0} '/' List.nil.{0}))\n          (List.cons.{0} '/' (List.cons.{0} 'a' (List.cons.{0} '/' (List.cons.{0} 'b' List.nil.{0})))))\n        Bool.false))\n    (And\n      (Eq.{1}\n        (FormalVerify.Models.PathUtil.safeJoinPath FormalVerify.Models.PathUtil.joinRaw\n          (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0})) (List.cons.{0} '/' List.nil.{0})\n          (List.cons.{0} (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0}))) List.nil.{0}))\n        Option.none.{0})\n      (And\n        (Eq.{1}\n          (FormalVerify.Models.PathUtil.pathSegmentsBetween (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n            (List.cons.{0} '/' List.nil.{0})\n            (List.cons.{0} '/' (List.cons.{0} 'a' (List.cons.{0} '/' (List.cons.{0} 'b' List.nil.{0})))))\n          Option.none.{0})\n        (Eq.{1}\n          (FormalVerify.Models.PathUtil.isContainedWithinFixed (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n            (List.cons.{0} '/' List.nil.{0})\n            (List.cons.{0} '/' (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0})))))\n          Bool.true))))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "declaration": "root_parent_false_negative",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "And\n  (And\n    (FormalVerify.Models.PathUtil.Contained (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n      (List.cons.{0} '/' List.nil.{0})\n      (List.cons.{0} '/' (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0})))))\n    (Eq.{1}\n      (FormalVerify.Models.PathUtil.isContainedWithin (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n        (List.cons.{0} '/' List.nil.{0})\n        (List.cons.{0} '/' (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0})))))\n      Bool.false))\n  (And\n    (And\n      (FormalVerify.Models.PathUtil.Contained (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n        (List.cons.{0} '/' (List.cons.{0} '/' List.nil.{0}))\n        (List.cons.{0} '/' (List.cons.{0} 'a' (List.cons.{0} '/' (List.cons.{0} 'b' List.nil.{0})))))\n      (Eq.{1}\n        (FormalVerify.Models.PathUtil.isContainedWithin (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n          (List.cons.{0} '/' (List.cons.{0} '/' List.nil.{0}))\n          (List.cons.{0} '/' (List.cons.{0} 'a' (List.cons.{0} '/' (List.cons.{0} 'b' List.nil.{0})))))\n        Bool.false))\n    (And\n      (Eq.{1}\n        (FormalVerify.Models.PathUtil.safeJoinPath FormalVerify.Models.PathUtil.joinRaw\n          (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0})) (List.cons.{0} '/' List.nil.{0})\n          (List.cons.{0} (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0}))) List.nil.{0}))\n        Option.none.{0})\n      (And\n        (Eq.{1}\n          (FormalVerify.Models.PathUtil.pathSegmentsBetween (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n            (List.cons.{0} '/' List.nil.{0})\n            (List.cons.{0} '/' (List.cons.{0} 'a' (List.cons.{0} '/' (List.cons.{0} 'b' List.nil.{0})))))\n          Option.none.{0})\n        (Eq.{1}\n          (FormalVerify.Models.PathUtil.isContainedWithinFixed (List.cons.{0} '/' (List.cons.{0} 'w' List.nil.{0}))\n            (List.cons.{0} '/' List.nil.{0})\n            (List.cons.{0} '/' (List.cons.{0} 'e' (List.cons.{0} 't' (List.cons.{0} 'c' List.nil.{0})))))\n          Bool.true))))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.PathUtil",
+      "path": "FormalVerify/Models/PathUtil.lean",
+      "sha256": "ae01927b371220be5b1f97598e6f2a2a2021aadbcaadb7e26efcee4b88b0eea5",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T05:23:38.465Z"
+}
