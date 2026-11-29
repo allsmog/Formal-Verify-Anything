@@ -68,23 +68,57 @@ The `formal/` runtime is plain JavaScript with no npm dependencies.
 
 ## Use it with your agent
 
-The CLI takes a JSON problem manifest and prints a JSON result, so any coding
-agent that can run terminal commands can drive it. Point your agent at this
-repository and ask:
+FVA plugs into the agent you already use, as an MCP server plus a skill. Your
+agent is the prover: it reads your code, writes a Lean model of it, states the
+properties, and builds the proofs. FVA's tools let Lean check each step, and
+only the final gate can call a proof verified. No extra model account is needed.
+
+**Claude Code plugin:**
 
 ```text
-Write my lemma as a Formal Verify Anything problem manifest, run
-`node formal/src/cli.mjs solve` on it with `--proposer claude`, and show me the
-accepted proof, the attempts it pruned, and the kernel audit.
+/plugin marketplace add allsmog/Formal-Verify-Anything
+/plugin install formal-verify-anything --marketplace allsmog/Formal-Verify-Anything
 ```
 
-To use an agent as the proposer inside the search loop, pass `--proposer claude`
+**Or from a checkout** (Claude Code, Codex, or any MCP client), after the
+[Quick start](#quick-start) build:
+
+```sh
+node formal/src/cli.mjs setup --agent claude          # prints the plan
+node formal/src/cli.mjs setup --agent claude --apply  # registers the server and installs the skill
+```
+
+Then restart your agent and ask, from your own project:
+
+```text
+Use Formal Verify Anything to check that src/queue.ts never runs more jobs than
+its limit. Prove it, or find a counterexample and confirm it against the real code.
+```
+
+The server gives your agent six tools:
+
+| Tool | What it does |
+| --- | --- |
+| `fva_doctor` | Checks that Lean, Mathlib and the bridge are ready. |
+| `fva_write_model` | Writes and builds a definitions-only Lean model of your code. Theorems, axioms, `sorry`, `#` commands and macros are refused. |
+| `fva_read_model` | Reads a model back with its hash. |
+| `fva_check` | Elaborates a partial proof and returns the open goals, or the errors by proof line. |
+| `fva_solve` | Runs the built-in bounded search on easy goals. |
+| `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. Writes a receipt and can export it into your project. |
+
+The [skill](skills/formal-verify-anything/SKILL.md) teaches the workflow: model
+each method faithfully, state safety and counterexample theorems, prove them,
+confirm a counterexample against the real code, prove the fix, and write a
+report. The [MCP guide](formal/docs/mcp-server.md) covers manual registration.
+
+### Model proposers inside the search loop
+
+The bounded search can also ask a model for each step. Pass `--proposer claude`
 (a Claude Code login or `ANTHROPIC_API_KEY`) or `--proposer codex` (a ChatGPT
-login or an OpenAI API key). Any other model
-can plug in through `--proposer-command`, a local program that reads one JSON
-request on stdin and returns proposals; see [formal/README.md](formal/README.md).
-Whatever proposes the steps, only proofs that pass Lean and the kernel audit are
-accepted.
+login or an OpenAI API key). Any other model can plug in through
+`--proposer-command`, a local program that reads one JSON request on stdin and
+returns proposals; see [formal/README.md](formal/README.md). Whatever proposes
+the steps, only proofs that pass Lean and the kernel audit are accepted.
 
 ## How it works
 

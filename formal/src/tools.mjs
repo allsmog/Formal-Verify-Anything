@@ -160,6 +160,9 @@ export async function verify({ problem: input, proof, heartbeats, exportDir }, {
     verifiedAt: new Date().toISOString(),
   };
   await writeFile(path.join(receiptDir, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
+  // The manifest lets anyone recheck the proof later with: node formal/src/cli.mjs verify problem.json <id>.lean
+  await writeFile(path.join(receiptDir, 'problem.json'), JSON.stringify({ id: problem.id, statement: problem.statement,
+    imports: problem.imports, opens: problem.opens, statementSha256: guard.statementHash }, null, 2) + '\n');
   let exported = null;
   if (exportDir !== undefined) {
     if (typeof exportDir !== 'string' || !path.isAbsolute(exportDir)) throw new GuardError('exportDir must be an absolute path');
