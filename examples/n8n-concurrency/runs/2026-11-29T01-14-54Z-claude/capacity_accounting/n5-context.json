@@ -1,0 +1,123 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.242",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.243",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.271",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "before._@.FVAExploration.531535028._hygCtx._hyg.23",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.271",
+          "_uniq.242"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.275",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "ih",
+        "type": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝)\n      ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n  ↑limit",
+        "typeHead": "Eq",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.242",
+          "_uniq.271"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.487",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "hr",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit before✝",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.742",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "id._@.FVAExploration.531535028._hygCtx._hyg.96",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.271",
+          "_uniq.742"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.33008",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "h._@.FVAExploration.531535028._hygCtx._hyg.238",
+        "type": "Membership.mem.{0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝) id✝",
+        "typeHead": "Membership.mem",
+        "value": null
+      }
+    ],
+    "id": "_uniq.33011",
+    "omitted_implementation_details": 1,
+    "pretty": "case step.fixed.remove.isTrue\nlimit : Nat\nq before✝ : FormalVerify.Examples.ConcurrencyQueue.Queue\nih :\n  Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝)\n        ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n    ↑limit\nhr : FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit before✝\nid✝ : Nat\nh✝ : Membership.mem.{0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝) id✝\n⊢ Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝) 1)\n        ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n      ↑(HSub.hSub.{0, 0, 0} (List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)) 1))\n    ↑limit",
+    "target": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝) 1)\n      ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n    ↑(HSub.hSub.{0, 0, 0} (List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)) 1))\n  ↑limit",
+    "targetArgs": [
+      "Int",
+      "HAdd.hAdd.{0, 0, 0}\n  (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝) 1)\n    ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n  ↑(HSub.hSub.{0, 0, 0} (List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)) 1)",
+      "↑limit"
+    ],
+    "targetHead": "Eq",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 37,
+    "maxDepth": 8,
+    "depth": 2,
+    "modelTokensRemaining": 152168,
+    "remainingMs": 806614
+  }
+}

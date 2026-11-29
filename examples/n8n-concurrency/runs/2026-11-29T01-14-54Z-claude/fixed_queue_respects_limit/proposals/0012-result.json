@@ -1,0 +1,86 @@
+{
+  "id": "p11",
+  "nodeId": "n13",
+  "stateHash": "8edf2730ce86041aa36b8b7380c0a8adc46c30d5512523202496fe64e3d7fa0d",
+  "round": 0,
+  "requestDigest": "8e33d3fc4e16d4e17edd92dfe3ea4c456f128b47dbc03693181c19018b69a171",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/proposals/0012-context.json",
+  "modelTokens": 6344,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5101,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 549
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "2c87f1321b2e22688060dd7c772ab80041675039c1f0a48782912920d3644727",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "2c32cea63661392c924c368369a6daf2858eb7964315cc9f54fdcb5656413dd1",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.0519344,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 6584,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "2c32cea63661392c924c368369a6daf2858eb7964315cc9f54fdcb5656413dd1",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hreach hstep hih\ncases hstep <;> simp_all <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hreach hstep hih\ncases hstep <;> simp_all [FormalVerify.Examples.ConcurrencyQueue.Queue.running, FormalVerify.Examples.ConcurrencyQueue.Queue.capacity, FormalVerify.Examples.ConcurrencyQueue.Queue.waiting] <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hreach hstep hih\ncases hstep <;> (simp only [List.length_cons, List.length_append, List.length_nil] at * ; push_cast at * ; omega)"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hreach hstep hih\ncases hstep <;> simp_all <;> push_cast at * <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hreach hstep hih\ncases hstep <;> grind"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 6586,
+  "evidenceId": "ev_599185a001ab9fbafd56daef1636e4d711f0301ff88d78a8ad381946a1e6298d"
+}

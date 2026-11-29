@@ -1,0 +1,436 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.241",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "v",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Variant",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Variant",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.242",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.243",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.271",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "before._@.FVAExploration.531535028._hygCtx._hyg.23",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.272",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "after._@.FVAExploration.531535028._hygCtx._hyg.24",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.241",
+          "_uniq.242",
+          "_uniq.271"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.273",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a._@._internal.0.FVAExploration.531535028._hygCtx._hyg.25",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable v limit before✝",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.241",
+          "_uniq.271",
+          "_uniq.272"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.274",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a._@._internal.0.FVAExploration.531535028._hygCtx._hyg.26",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Step v before✝ after✝",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Step",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.271",
+          "_uniq.242"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.275",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a_ih._@._internal.0.FVAExploration.531535028._hygCtx._hyg.27",
+        "type": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝)\n      ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n  ↑limit",
+        "typeHead": "Eq",
+        "value": null
+      }
+    ],
+    "id": "_uniq.278",
+    "omitted_implementation_details": 1,
+    "pretty": "case step\nv : FormalVerify.Examples.ConcurrencyQueue.Variant\nlimit : Nat\nq before✝ after✝ : FormalVerify.Examples.ConcurrencyQueue.Queue\na✝¹ : FormalVerify.Examples.ConcurrencyQueue.Reachable v limit before✝\na✝ : FormalVerify.Examples.ConcurrencyQueue.Step v before✝ after✝\na_ih✝ :\n  Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝)\n        ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n    ↑limit\n⊢ Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝)\n        ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝)))\n    ↑limit",
+    "target": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝)\n      ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝)))\n  ↑limit",
+    "targetArgs": [
+      "Int",
+      "HAdd.hAdd.{0, 0, 0}\n  (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝)\n    ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n  ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝))",
+      "↑limit"
+    ],
+    "targetHead": "Eq",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 49,
+    "maxDepth": 8,
+    "depth": 1,
+    "modelTokensRemaining": 186022,
+    "remainingMs": 873579
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0009-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0009-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0009-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp_all [FormalVerify.Examples.ConcurrencyQueue.Queue.capacity] <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0010-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 81,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0010-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 81,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0010-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 81,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp only [] at * <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c - d - e - f ≥ 1\n  b ≥ 0\n  a ≥ 0\nwhere\n a := ↑before✝.running\n b := ↑before✝.waiting.length\n c := ↑limit\n d := (enqueue id✝ before✝).capacity\n e := ↑(enqueue id✝ before✝).running\n f := ↑(enqueue id✝ before✝).waiting.length",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean",
+          "start": {
+            "column": 39,
+            "line": 16
+          },
+          "end": {
+            "column": 44,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c - d - e - f ≥ 1\n  b ≥ 0\n  a ≥ 1\nwhere\n a := ↑before✝.running\n b := ↑before✝.waiting.length\n c := ↑limit\n d := (dequeue before✝).capacity\n e := ↑(dequeue before✝).running\n f := ↑(dequeue before✝).waiting.length",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean",
+          "start": {
+            "column": 39,
+            "line": 16
+          },
+          "end": {
+            "column": 44,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c - d - e - f ≥ 1\n  b ≥ 0\n  a ≥ 0\nwhere\n a := ↑before✝.running\n b := ↑before✝.waiting.length\n c := ↑limit\n d := (remove v id✝ before✝).capacity\n e := ↑(remove v id✝ before✝).running\n f := ↑(remove v id✝ before✝).waiting.length",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean",
+          "start": {
+            "column": 39,
+            "line": 16
+          },
+          "end": {
+            "column": 44,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp_all <;> push_cast at * <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0012-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0012-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0012-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases v <;> cases hs <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    }
+  ]
+}

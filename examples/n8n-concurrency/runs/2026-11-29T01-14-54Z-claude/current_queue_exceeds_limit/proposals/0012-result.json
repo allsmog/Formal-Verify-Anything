@@ -1,0 +1,90 @@
+{
+  "id": "p11",
+  "nodeId": "n10",
+  "stateHash": "6fcb834de8b3f90ed2ee0a875ce9d5e14a688595041f866f27bd337d23769cfd",
+  "round": 0,
+  "requestDigest": "0dc6fc7994b93a73d5049cbbb9c3480cc3a354785aa8924076fe135b106ea758",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/proposals/0012-context.json",
+  "modelTokens": 3456,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2319,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 443
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "4fe8fdb4477489a11c79fd5d2efda481debcf70f86dd5e7fb2aa7f2442881418",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "f6d9589c7106a660f6c061508a57752bae7ffabcd88ab36cc44ee754ed402178",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.027558399999999997,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 9930,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "f6d9589c7106a660f6c061508a57752bae7ffabcd88ab36cc44ee754ed402178",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "constructor"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "econstructor"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "repeat (first | assumption | econstructor)"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "unfold FormalVerify.Examples.ConcurrencyQueue.Reachable"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.Reachable]"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "decide"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 9931,
+  "evidenceId": "ev_f632cc57c5e40ee84722bee7efb909abd427a0f652137498117239221b62e87e"
+}

@@ -1,0 +1,290 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Invalid `⟨...⟩` notation: The expected type\\n  Reachable Variant.current 1 ?h.left.before\\nhas more than one constructor\\n\\nNote: This notation can only be used when the expected type is an inductive type with a single constructor\",\"endPos\":{\"column\":22,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":14,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[],\\\"node_id\\\":\\\"n5\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":21,\"line\":17},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":17},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_CLOSED:{\\\"node_id\\\":\\\"n5\\\"}\",\"endPos\":{\"column\":21,\"line\":17},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":17},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n5\",\"endPos\":{\"column\":21,\"line\":17},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":17},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":true,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.87\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case h.left.a\\\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.current ?h.left.before ?w\\\",\\\"target\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.current ?h.left.before ?w\\\",\\\"targetArgs\\\":[\\\"FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\",\\\"?h.left.before\\\",\\\"?w\\\"],\\\"targetHead\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Step\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n6\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":22,\"line\":19},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":19},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n6\",\"endPos\":{\"column\":22,\"line\":19},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":19},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.84\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case h.left.before\\\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"target\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"targetArgs\\\":[],\\\"targetHead\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n7\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":22,\"line\":21},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":21},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n7\",\"endPos\":{\"column\":22,\"line\":21},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":21},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":true,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.75\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case h.right\\\\n⊢ LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\\\",\\\"target\\\":\\\"LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\\\",\\\"targetArgs\\\":[\\\"Nat\\\",\\\"instLTNat\\\",\\\"1\\\",\\\"FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w\\\"],\\\"targetHead\\\":\\\"LT.lt\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n4\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":20,\"line\":23},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":6,\"line\":23},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n4\",\"endPos\":{\"column\":20,\"line\":23},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":6,\"line\":23},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.64\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case w\\\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"target\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"targetArgs\\\":[],\\\"targetHead\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n2\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":18,\"line\":25},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":25},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n2\",\"endPos\":{\"column\":18,\"line\":25},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":25},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Invalid `⟨...⟩` notation: The expected type\n  Reachable Variant.current 1 ?h.left.before\nhas more than one constructor\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 14,
+        "line": 16
+      },
+      "end": {
+        "column": 22,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[],\"node_id\":\"n5\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 8,
+        "line": 17
+      },
+      "end": {
+        "column": 21,
+        "line": 17
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_CLOSED:{\"node_id\":\"n5\"}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 8,
+        "line": 17
+      },
+      "end": {
+        "column": 21,
+        "line": 17
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n5",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 8,
+        "line": 17
+      },
+      "end": {
+        "column": 21,
+        "line": 17
+      },
+      "category": "probe_stop"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":true,\"hypotheses\":[],\"id\":\"_uniq.87\",\"omitted_implementation_details\":1,\"pretty\":\"case h.left.a\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.current ?h.left.before ?w\",\"target\":\"FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.current ?h.left.before ?w\",\"targetArgs\":[\"FormalVerify.Examples.ConcurrencyQueue.Variant.current\",\"?h.left.before\",\"?w\"],\"targetHead\":\"FormalVerify.Examples.ConcurrencyQueue.Step\",\"universe_parameters\":[]}],\"node_id\":\"n6\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 8,
+        "line": 19
+      },
+      "end": {
+        "column": 22,
+        "line": 19
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n6",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 8,
+        "line": 19
+      },
+      "end": {
+        "column": 22,
+        "line": 19
+      },
+      "category": "probe_stop"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[],\"id\":\"_uniq.84\",\"omitted_implementation_details\":1,\"pretty\":\"case h.left.before\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue\",\"target\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"targetArgs\":[],\"targetHead\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"universe_parameters\":[]}],\"node_id\":\"n7\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 8,
+        "line": 21
+      },
+      "end": {
+        "column": 22,
+        "line": 21
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n7",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 8,
+        "line": 21
+      },
+      "end": {
+        "column": 22,
+        "line": 21
+      },
+      "category": "probe_stop"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":true,\"hypotheses\":[],\"id\":\"_uniq.75\",\"omitted_implementation_details\":1,\"pretty\":\"case h.right\\n⊢ LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\",\"target\":\"LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\",\"targetArgs\":[\"Nat\",\"instLTNat\",\"1\",\"FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w\"],\"targetHead\":\"LT.lt\",\"universe_parameters\":[]}],\"node_id\":\"n4\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 6,
+        "line": 23
+      },
+      "end": {
+        "column": 20,
+        "line": 23
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n4",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 6,
+        "line": 23
+      },
+      "end": {
+        "column": 20,
+        "line": 23
+      },
+      "category": "probe_stop"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[],\"id\":\"_uniq.64\",\"omitted_implementation_details\":1,\"pretty\":\"case w\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue\",\"target\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"targetArgs\":[],\"targetHead\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"universe_parameters\":[]}],\"node_id\":\"n2\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 4,
+        "line": 25
+      },
+      "end": {
+        "column": 18,
+        "line": 25
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n2",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+      "start": {
+        "column": 4,
+        "line": 25
+      },
+      "end": {
+        "column": 18,
+        "line": 25
+      },
+      "category": "probe_stop"
+    }
+  ],
+  "states": [
+    {
+      "goals": [],
+      "node_id": "n5",
+      "version": 1
+    },
+    {
+      "goals": [
+        {
+          "has_metavariables": true,
+          "hypotheses": [],
+          "id": "_uniq.87",
+          "omitted_implementation_details": 1,
+          "pretty": "case h.left.a\n⊢ FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.current ?h.left.before ?w",
+          "target": "FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.current ?h.left.before ?w",
+          "targetArgs": [
+            "FormalVerify.Examples.ConcurrencyQueue.Variant.current",
+            "?h.left.before",
+            "?w"
+          ],
+          "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Step",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n6",
+      "version": 1
+    },
+    {
+      "goals": [
+        {
+          "has_metavariables": false,
+          "hypotheses": [],
+          "id": "_uniq.84",
+          "omitted_implementation_details": 1,
+          "pretty": "case h.left.before\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "target": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "targetArgs": [],
+          "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n7",
+      "version": 1
+    },
+    {
+      "goals": [
+        {
+          "has_metavariables": true,
+          "hypotheses": [],
+          "id": "_uniq.75",
+          "omitted_implementation_details": 1,
+          "pretty": "case h.right\n⊢ LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)",
+          "target": "LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)",
+          "targetArgs": [
+            "Nat",
+            "instLTNat",
+            "1",
+            "FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w"
+          ],
+          "targetHead": "LT.lt",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n4",
+      "version": 1
+    },
+    {
+      "goals": [
+        {
+          "has_metavariables": false,
+          "hypotheses": [],
+          "id": "_uniq.64",
+          "omitted_implementation_details": 1,
+          "pretty": "case w\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "target": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "targetArgs": [],
+          "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n2",
+      "version": 1
+    }
+  ],
+  "closed": [
+    {
+      "node_id": "n5"
+    }
+  ],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 20,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "32e177e946fce5cc06374f6fb36f80bda885cf2e5199e0d26eb4b474770a7363",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 38,
+    "elaborationMs": 21,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 62,
+  "sequence": 20,
+  "kind": "candidate",
+  "nodeId": "n5",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+  "sourceHash": "d3bc51cae60ea836f03b373e811d6eb889b97d660d02329326484cc47126ad5f",
+  "evidenceId": "ev_df3e92d778de282282bccc7925da0064cc27efdf7626fb2767e465b6fbe96d88"
+}

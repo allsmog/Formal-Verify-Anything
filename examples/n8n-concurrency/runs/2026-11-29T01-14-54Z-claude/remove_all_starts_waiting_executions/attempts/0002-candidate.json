@@ -1,0 +1,87 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[],\\\"node_id\\\":\\\"n0\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_CLOSED:{\\\"node_id\\\":\\\"n0\\\"}\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n0\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[],\"node_id\":\"n0\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0002-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 13
+      },
+      "end": {
+        "column": 15,
+        "line": 13
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_CLOSED:{\"node_id\":\"n0\"}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0002-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 13
+      },
+      "end": {
+        "column": 15,
+        "line": 13
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n0",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0002-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 13
+      },
+      "end": {
+        "column": 15,
+        "line": 13
+      },
+      "category": "probe_stop"
+    }
+  ],
+  "states": [
+    {
+      "goals": [],
+      "node_id": "n0",
+      "version": 1
+    }
+  ],
+  "closed": [
+    {
+      "node_id": "n0"
+    }
+  ],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 2,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "c19b1fc331186ae0e6a41e00b87f6026b47930f4575cbad57586d5438e56da04",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 38,
+    "elaborationMs": 27,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 67,
+  "sequence": 2,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0002-candidate.lean",
+  "sourceHash": "7ed1c248654c03c888094d69208ffca0b2ea01a017881b45d18a0b2bdc8230d0",
+  "evidenceId": "ev_aacd4a4941b16eed5c3d9eaf39c330226cf5af5820fd5c61d4699e9487c01764"
+}

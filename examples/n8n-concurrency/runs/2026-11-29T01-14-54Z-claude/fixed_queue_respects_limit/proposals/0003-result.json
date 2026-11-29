@@ -1,0 +1,90 @@
+{
+  "id": "p2",
+  "nodeId": "n2",
+  "stateHash": "7689ee76c9a53e536419940e3f45a9c10bcbc091340281e3910a4440c7e15d58",
+  "round": 0,
+  "requestDigest": "9b86ca7148d65fb6aff646a93876a5ab80158b69e2d6c5f4f963736d31680d6a",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/proposals/0003-context.json",
+  "modelTokens": 4971,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3576,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 701
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "4f5014abd26515a7b954c9dcbd5a9965dde965bcaf6eb184d58a03d617a835b2",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "01d6793399fc78a5086c440b0baf5799760f15549707762de69f569a5a2324b2",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.042774400000000004,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 11047,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "01d6793399fc78a5086c440b0baf5799760f15549707762de69f569a5a2324b2",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b a hr hs ih\ncases hs <;> simp_all <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b a hr hs ih\ncases hs <;> simp_all [FormalVerify.Examples.ConcurrencyQueue.Queue.running] <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b a hr hs ih\ncases hs <;> simp_all"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b a hr hs ih\ncases hs <;> (try simp_all) <;> (try omega)"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b a hr hs ih\ncases hs <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b a hr hs ih\ncases hs\nall_goals (first | omega | (simp_all; done) | (simp_all; omega) | (split_ifs <;> simp_all <;> omega))"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 11049,
+  "evidenceId": "ev_d6a2de07473fb8321148e63c02191bd2f3873c8eb5e9d739f4808042441fff28"
+}

@@ -1,0 +1,226 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.18",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.19",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.47",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "b",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.18",
+          "_uniq.47"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.49",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "hr",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.47",
+          "_uniq.18"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.51",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "ih",
+        "type": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit",
+        "typeHead": "LE.le",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.238",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "id._@.FVAExploration.1845062802._hygCtx._hyg.43",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      }
+    ],
+    "id": "_uniq.272",
+    "omitted_implementation_details": 1,
+    "pretty": "case step.enqueue\nlimit : Nat\nq b : FormalVerify.Examples.ConcurrencyQueue.Queue\nhr : FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b\nih : LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit\nid✝ : Nat\n⊢ LE.le.{0}\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.enqueue id✝ b)) limit",
+    "target": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.enqueue id✝ b))\n  limit",
+    "targetArgs": [
+      "Nat",
+      "instLENat",
+      "FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.enqueue id✝ b)",
+      "limit"
+    ],
+    "targetHead": "LE.le",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 44,
+    "maxDepth": 8,
+    "depth": 2,
+    "modelTokensRemaining": 183171,
+    "remainingMs": 857454
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "simpa [FormalVerify.Examples.ConcurrencyQueue.enqueue] using ih"
+      },
+      "failure": "type_mismatch",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Type mismatch: After simplification, term\n  ih\n has type\n  b.running ≤ limit\nbut is expected to have type\n  (if b.capacity < 1 then { capacity := b.capacity - 1, waiting := b.waiting ++ [id✝], running := b.running }\n      else { capacity := b.capacity - 1, waiting := b.waiting, running := b.running + 1 }).running ≤\n    limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0014-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 17
+          },
+          "end": {
+            "column": 69,
+            "line": 17
+          },
+          "category": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.enqueue]; omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  d ≥ 0\n  c ≥ 0\n  a ≥ 0\n  a - c ≥ 0\n  a - d ≤ -1\nwhere\n a := ↑limit\n c := ↑b.running\n d := ↑(if b.capacity < 1 then { capacity := b.capacity - 1, waiting := b.waiting ++ [id✝], running := b.running }\n    else { capacity := b.capacity - 1, waiting := b.waiting, running := b.running + 1 }).running",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0015-candidate.lean",
+          "start": {
+            "column": 61,
+            "line": 17
+          },
+          "end": {
+            "column": 66,
+            "line": 17
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "exact ih"
+      },
+      "failure": "type_mismatch",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Type mismatch\n  ih\nhas type\n  b.running ≤ limit\nbut is expected to have type\n  (enqueue id✝ b).running ≤ limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0016-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 17
+          },
+          "end": {
+            "column": 14,
+            "line": 17
+          },
+          "category": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "unfold FormalVerify.Examples.ConcurrencyQueue.enqueue; simpa using ih"
+      },
+      "failure": "type_mismatch",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Type mismatch: After simplification, term\n  ih\n has type\n  b.running ≤ limit\nbut is expected to have type\n  (if b.capacity < 1 then { capacity := b.capacity - 1, waiting := b.waiting ++ [id✝], running := b.running }\n      else { capacity := b.capacity - 1, waiting := b.waiting, running := b.running + 1 }).running ≤\n    limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0017-candidate.lean",
+          "start": {
+            "column": 61,
+            "line": 17
+          },
+          "end": {
+            "column": 75,
+            "line": 17
+          },
+          "category": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "simp only [FormalVerify.Examples.ConcurrencyQueue.enqueue]; split <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  c ≥ 1\n  a ≥ 0\nwhere\n a := ↑b.running\n c := b.capacity",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0018-candidate.lean",
+          "start": {
+            "column": 89,
+            "line": 17
+          },
+          "end": {
+            "column": 94,
+            "line": 17
+          },
+          "category": "compiler_error"
+        }
+      ]
+    }
+  ]
+}

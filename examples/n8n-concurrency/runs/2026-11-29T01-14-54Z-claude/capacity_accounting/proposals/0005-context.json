@@ -1,0 +1,603 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.241",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "v",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Variant",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Variant",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.242",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.243",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.271",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "before._@.FVAExploration.531535028._hygCtx._hyg.23",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.272",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "after._@.FVAExploration.531535028._hygCtx._hyg.24",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.241",
+          "_uniq.242",
+          "_uniq.271"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.273",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a._@._internal.0.FVAExploration.531535028._hygCtx._hyg.25",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable v limit before✝",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.241",
+          "_uniq.271",
+          "_uniq.272"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.274",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a._@._internal.0.FVAExploration.531535028._hygCtx._hyg.26",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Step v before✝ after✝",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Step",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.271",
+          "_uniq.242"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.275",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a_ih._@._internal.0.FVAExploration.531535028._hygCtx._hyg.27",
+        "type": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝)\n      ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n  ↑limit",
+        "typeHead": "Eq",
+        "value": null
+      }
+    ],
+    "id": "_uniq.278",
+    "omitted_implementation_details": 1,
+    "pretty": "case step\nv : FormalVerify.Examples.ConcurrencyQueue.Variant\nlimit : Nat\nq before✝ after✝ : FormalVerify.Examples.ConcurrencyQueue.Queue\na✝¹ : FormalVerify.Examples.ConcurrencyQueue.Reachable v limit before✝\na✝ : FormalVerify.Examples.ConcurrencyQueue.Step v before✝ after✝\na_ih✝ :\n  Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝)\n        ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n    ↑limit\n⊢ Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝)\n        ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝)))\n    ↑limit",
+    "target": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝)\n      ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝)))\n  ↑limit",
+    "targetArgs": [
+      "Int",
+      "HAdd.hAdd.{0, 0, 0}\n  (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝)\n    ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n  ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝))",
+      "↑limit"
+    ],
+    "targetHead": "Eq",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 43,
+    "maxDepth": 8,
+    "depth": 1,
+    "modelTokensRemaining": 177496,
+    "remainingMs": 855347
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp_all <;> push_cast at * <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0012-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0012-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0012-candidate.lean",
+          "start": {
+            "column": 17,
+            "line": 16
+          },
+          "end": {
+            "column": 25,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases v <;> cases hs <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0013-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 16
+          },
+          "end": {
+            "column": 37,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp only [FormalVerify.Examples.ConcurrencyQueue.enqueue, FormalVerify.Examples.ConcurrencyQueue.dequeue, FormalVerify.Examples.ConcurrencyQueue.remove] at * <;> split_ifs at * <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `split_ifs` failed: no if-then-else conditions to split\n\ncase step.dequeue\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nbusy✝ : 0 < before✝.running\n⊢ (resolveNext\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\n        ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).running +\n      ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0014-candidate.lean",
+          "start": {
+            "column": 180,
+            "line": 16
+          },
+          "end": {
+            "column": 194,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `split_ifs` failed: no if-then-else conditions to split\n\ncase step.remove\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nid✝ : ℕ\n⊢ ((match (motive := Variant → ℕ → Queue → Queue) v with\n            | Variant.current => removeCurrent\n            | Variant.fixed => removeFixed)\n            id✝ before✝).capacity +\n        ↑((match (motive := Variant → ℕ → Queue → Queue) v with\n              | Variant.current => removeCurrent\n              | Variant.fixed => removeFixed)\n              id✝ before✝).running +\n      ↑((match (motive := Variant → ℕ → Queue → Queue) v with\n              | Variant.current => removeCurrent\n              | Variant.fixed => removeFixed)\n              id✝ before✝).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0014-candidate.lean",
+          "start": {
+            "column": 180,
+            "line": 16
+          },
+          "end": {
+            "column": 194,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> unfold FormalVerify.Examples.ConcurrencyQueue.enqueue FormalVerify.Examples.ConcurrencyQueue.dequeue FormalVerify.Examples.ConcurrencyQueue.remove at * <;> (try split) <;> (try split) <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed: did not unfold 'FormalVerify.Examples.ConcurrencyQueue.dequeue'\n\ncase step.enqueue\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nid✝ : ℕ\n⊢ (if before✝.capacity - 1 < 0 then\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n          else\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\n        ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).running +\n      ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0015-candidate.lean",
+          "start": {
+            "column": 71,
+            "line": 16
+          },
+          "end": {
+            "column": 117,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed: did not unfold 'FormalVerify.Examples.ConcurrencyQueue.remove'\n\ncase step.dequeue\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nbusy✝ : 0 < before✝.running\n⊢ (resolveNext\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\n        ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).running +\n      ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0015-candidate.lean",
+          "start": {
+            "column": 118,
+            "line": 16
+          },
+          "end": {
+            "column": 163,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed: did not unfold 'FormalVerify.Examples.ConcurrencyQueue.dequeue'\n\ncase step.remove\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nid✝ : ℕ\n⊢ (remove v id✝ before✝).capacity + ↑(remove v id✝ before✝).running + ↑(remove v id✝ before✝).waiting.length = ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0015-candidate.lean",
+          "start": {
+            "column": 71,
+            "line": 16
+          },
+          "end": {
+            "column": 117,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases v <;> cases hs <;> simp [FormalVerify.Examples.ConcurrencyQueue.enqueue, FormalVerify.Examples.ConcurrencyQueue.dequeue, FormalVerify.Examples.ConcurrencyQueue.remove] at * <;> (try split_ifs) <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0016-candidate.lean",
+          "start": {
+            "column": 207,
+            "line": 16
+          },
+          "end": {
+            "column": 215,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0016-candidate.lean",
+          "start": {
+            "column": 207,
+            "line": 16
+          },
+          "end": {
+            "column": 215,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0016-candidate.lean",
+          "start": {
+            "column": 207,
+            "line": 16
+          },
+          "end": {
+            "column": 215,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0016-candidate.lean",
+          "start": {
+            "column": 207,
+            "line": 16
+          },
+          "end": {
+            "column": 215,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp [FormalVerify.Examples.ConcurrencyQueue.enqueue, FormalVerify.Examples.ConcurrencyQueue.dequeue, FormalVerify.Examples.ConcurrencyQueue.remove] <;> (try split) <;> (try split) <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0017-candidate.lean",
+          "start": {
+            "column": 202,
+            "line": 16
+          },
+          "end": {
+            "column": 210,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0017-candidate.lean",
+          "start": {
+            "column": 202,
+            "line": 16
+          },
+          "end": {
+            "column": 210,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0017-candidate.lean",
+          "start": {
+            "column": 202,
+            "line": 16
+          },
+          "end": {
+            "column": 210,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases hs <;> simp only [FormalVerify.Examples.ConcurrencyQueue.enqueue, FormalVerify.Examples.ConcurrencyQueue.dequeue, FormalVerify.Examples.ConcurrencyQueue.remove] <;> split <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `split` failed: Could not split an `if` or `match` expression in the goal\n\nHint: Use `set_option trace.split.failure true` to display additional diagnostic information\n\ncase step.dequeue\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nbusy✝ : 0 < before✝.running\n⊢ (resolveNext\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\n        ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).running +\n      ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0018-candidate.lean",
+          "start": {
+            "column": 175,
+            "line": 16
+          },
+          "end": {
+            "column": 180,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hr hs ih\ncases v <;> cases hs <;> unfold FormalVerify.Examples.ConcurrencyQueue.enqueue FormalVerify.Examples.ConcurrencyQueue.dequeue FormalVerify.Examples.ConcurrencyQueue.remove <;> (repeat' split) <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed to unfold `dequeue` in\n  (if before✝.capacity - 1 < 0 then\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n          else\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\n        ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).running +\n      ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+          "start": {
+            "column": 83,
+            "line": 16
+          },
+          "end": {
+            "column": 129,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (dequeue before✝).capacity + ↑(dequeue before✝).running + ↑(dequeue before✝).waiting.length = ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+          "start": {
+            "column": 36,
+            "line": 16
+          },
+          "end": {
+            "column": 82,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (remove Variant.current id✝ before✝).capacity + ↑(remove Variant.current id✝ before✝).running +\n      ↑(remove Variant.current id✝ before✝).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+          "start": {
+            "column": 36,
+            "line": 16
+          },
+          "end": {
+            "column": 82,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed to unfold `dequeue` in\n  (if before✝.capacity - 1 < 0 then\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n          else\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\n        ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).running +\n      ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+          "start": {
+            "column": 83,
+            "line": 16
+          },
+          "end": {
+            "column": 129,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (dequeue before✝).capacity + ↑(dequeue before✝).running + ↑(dequeue before✝).waiting.length = ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+          "start": {
+            "column": 36,
+            "line": 16
+          },
+          "end": {
+            "column": 82,
+            "line": 16
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (remove Variant.fixed id✝ before✝).capacity + ↑(remove Variant.fixed id✝ before✝).running +\n      ↑(remove Variant.fixed id✝ before✝).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+          "start": {
+            "column": 36,
+            "line": 16
+          },
+          "end": {
+            "column": 82,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    }
+  ]
+}

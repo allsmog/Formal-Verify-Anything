@@ -1,0 +1,86 @@
+{
+  "id": "p3",
+  "nodeId": "n3",
+  "stateHash": "10e8f90d0172a4742b38024536ef2b256bd6adb5172f15c8a38c16e9522e5e6b",
+  "round": 0,
+  "requestDigest": "f169650542e270757303603ad59824980b896de0a6f4144f3b59c93a7ebfdbbc",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/proposals/0004-context.json",
+  "modelTokens": 4260,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3251,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 315
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "865a1d09f6868b90383023c22b29f254e4d709caeaad5bff29134befc07bf00f",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "448d772df68421459700eaafaa0b775e40b34f71169dc74665ddd3b986e1cc8c",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.0324544,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 6461,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "448d772df68421459700eaafaa0b775e40b34f71169dc74665ddd3b986e1cc8c",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "simpa [FormalVerify.Examples.ConcurrencyQueue.enqueue] using ih"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.enqueue]; omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "exact ih"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "unfold FormalVerify.Examples.ConcurrencyQueue.enqueue; simpa using ih"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "simp only [FormalVerify.Examples.ConcurrencyQueue.enqueue]; split <;> simp_all <;> omega"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 6462,
+  "evidenceId": "ev_7a906fc43c7fa68cf93404b486bbf9ff906695583597411df89063fc3e66439a"
+}

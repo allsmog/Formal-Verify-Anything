@@ -1,0 +1,77 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"omega could not prove the goal:\\na possible counterexample may satisfy the constraints\\n  f ≥ 0\\n  e ≥ 0\\n  c ≥ 0\\n  c - d - e - f ≥ 1\\n  b ≥ 0\\n  a ≥ 0\\nwhere\\n a := ↑before✝.running\\n b := ↑before✝.waiting.length\\n c := ↑limit\\n d := (enqueue id✝ before✝).capacity\\n e := ↑(enqueue id✝ before✝).running\\n f := ↑(enqueue id✝ before✝).waiting.length\",\"endPos\":{\"column\":44,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":39,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"omega could not prove the goal:\\na possible counterexample may satisfy the constraints\\n  f ≥ 0\\n  e ≥ 0\\n  c ≥ 0\\n  c - d - e - f ≥ 1\\n  b ≥ 0\\n  a ≥ 1\\nwhere\\n a := ↑before✝.running\\n b := ↑before✝.waiting.length\\n c := ↑limit\\n d := (dequeue before✝).capacity\\n e := ↑(dequeue before✝).running\\n f := ↑(dequeue before✝).waiting.length\",\"endPos\":{\"column\":44,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":39,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"omega could not prove the goal:\\na possible counterexample may satisfy the constraints\\n  f ≥ 0\\n  e ≥ 0\\n  c ≥ 0\\n  c - d - e - f ≥ 1\\n  b ≥ 0\\n  a ≥ 0\\nwhere\\n a := ↑before✝.running\\n b := ↑before✝.waiting.length\\n c := ↑limit\\n d := (remove v id✝ before✝).capacity\\n e := ↑(remove v id✝ before✝).running\\n f := ↑(remove v id✝ before✝).waiting.length\",\"endPos\":{\"column\":44,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":39,\"line\":16},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c - d - e - f ≥ 1\n  b ≥ 0\n  a ≥ 0\nwhere\n a := ↑before✝.running\n b := ↑before✝.waiting.length\n c := ↑limit\n d := (enqueue id✝ before✝).capacity\n e := ↑(enqueue id✝ before✝).running\n f := ↑(enqueue id✝ before✝).waiting.length",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean",
+      "start": {
+        "column": 39,
+        "line": 16
+      },
+      "end": {
+        "column": 44,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c - d - e - f ≥ 1\n  b ≥ 0\n  a ≥ 1\nwhere\n a := ↑before✝.running\n b := ↑before✝.waiting.length\n c := ↑limit\n d := (dequeue before✝).capacity\n e := ↑(dequeue before✝).running\n f := ↑(dequeue before✝).waiting.length",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean",
+      "start": {
+        "column": 39,
+        "line": 16
+      },
+      "end": {
+        "column": 44,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c - d - e - f ≥ 1\n  b ≥ 0\n  a ≥ 0\nwhere\n a := ↑before✝.running\n b := ↑before✝.waiting.length\n c := ↑limit\n d := (remove v id✝ before✝).capacity\n e := ↑(remove v id✝ before✝).running\n f := ↑(remove v id✝ before✝).waiting.length",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean",
+      "start": {
+        "column": 39,
+        "line": 16
+      },
+      "end": {
+        "column": 44,
+        "line": 16
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 11,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "a541e901ead0ff5843498c6311d9ec8a4dab637044db60e1cfcd7804082ee362",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 39,
+    "elaborationMs": 45,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 90,
+  "sequence": 11,
+  "kind": "candidate",
+  "nodeId": "n2",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0011-candidate.lean",
+  "sourceHash": "484d581ee7d055261dc7aa796f3f22d683597f1c45bb3b45a9348d591c1c04f3",
+  "evidenceId": "ev_8ab1d1915c61c9bd0dc0b82a9925e22a583da3546dbab7cbbbbbd20404b45510"
+}

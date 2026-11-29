@@ -1,0 +1,70 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.18",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.19",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.18",
+          "_uniq.19"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.20",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "reach",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit q",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      }
+    ],
+    "id": "_uniq.21",
+    "omitted_implementation_details": 1,
+    "pretty": "limit : Nat\nq : FormalVerify.Examples.ConcurrencyQueue.Queue\nreach : FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit q\n⊢ LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) limit",
+    "target": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) limit",
+    "targetArgs": [
+      "Nat",
+      "instLENat",
+      "FormalVerify.Examples.ConcurrencyQueue.Queue.running q",
+      "limit"
+    ],
+    "targetHead": "LE.le",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 61,
+    "maxDepth": 8,
+    "depth": 0,
+    "modelTokensRemaining": 200000,
+    "remainingMs": 895181
+  }
+}

@@ -97,8 +97,33 @@ The [recorded run](runs/2026-11-29T01-00-13-876Z-n8n/results.md) gave these resu
 The deterministic policy found the three counterexample computations without
 guidance. It ran out of compiler budget on the three tasks that need a witness
 or an induction invariant. The guided rows show that the supplied proofs pass
-the final gate. They do not measure autonomous discovery. To try a model, run
-the same manifest with `--proposer codex`.
+the final gate. They do not measure autonomous discovery.
+
+### With Claude as the proposer
+
+[This run](runs/2026-11-29T01-14-54Z-claude/summary.json) used `--proposer claude` (Claude Opus 5.5
+through the Claude Code CLI, no tools, no guidance) with the default budget of
+64 compiler calls per task:
+
+```sh
+node formal/src/cli.mjs solve examples/n8n-concurrency/problems.json \
+  --proposer claude --compiler worker --heartbeats 400000 --timeout-ms 900000
+```
+
+| Task | Result | Compiler calls | Depth | Model tokens |
+| --- | --- | ---: | ---: | ---: |
+| `n8n_unit_test_runs_two_with_limit_one` | solved, first proposal | 4 | 0 | 4,565 |
+| `remove_all_starts_waiting_executions` | solved, first proposal | 4 | 0 | 4,785 |
+| `n8n_unit_test_fixed_runs_one` | solved, first proposal | 4 | 0 | 4,616 |
+| `capacity_accounting` | **solved** | 28 | 2 | 53,672 |
+| `current_queue_exceeds_limit` | compiler budget exhausted | 62 | 3 | 50,493 |
+| `fixed_queue_respects_limit` | compiler budget exhausted | 62 | 7 | 111,934 |
+
+Claude proved `capacity_accounting`, an induction over every reachable state,
+without guidance. The deterministic policy cannot. The two failures have one
+main cause: the proposer sees the goal but not the model's source. It guessed
+constructor names such as `Reachable.init` and `Reachable.refl`, which do not
+exist, and spent its budget on generic `simp_all` and `omega` attempts.
 
 ## Limits
 

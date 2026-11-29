@@ -1,0 +1,49 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `split` failed: Could not split an `if` or `match` expression in the goal\\n\\nHint: Use `set_option trace.split.failure true` to display additional diagnostic information\\n\\ncase step.dequeue\\nv : Variant\\nlimit : ℕ\\nq before✝ : Queue\\nhr : Reachable v limit before✝\\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\\nbusy✝ : 0 < before✝.running\\n⊢ (resolveNext\\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\\n        ↑(resolveNext\\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\\n                running := before✝.running - 1 }).running +\\n      ↑(resolveNext\\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\\n                running := before✝.running - 1 }).waiting.length =\\n    ↑limit\",\"endPos\":{\"column\":180,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0018-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":175,\"line\":16},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `split` failed: Could not split an `if` or `match` expression in the goal\n\nHint: Use `set_option trace.split.failure true` to display additional diagnostic information\n\ncase step.dequeue\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nbusy✝ : 0 < before✝.running\n⊢ (resolveNext\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\n        ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).running +\n      ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).waiting.length =\n    ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0018-candidate.lean",
+      "start": {
+        "column": 175,
+        "line": 16
+      },
+      "end": {
+        "column": 180,
+        "line": 16
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 18,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "85328d534aafc28e53d9ec5685e192b1c1991778bec61f1c0b1ff07c9ca7b484",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 39,
+    "elaborationMs": 55,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 100,
+  "sequence": 18,
+  "kind": "candidate",
+  "nodeId": "n2",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0018-candidate.lean",
+  "sourceHash": "5eda3d971d09ea9c213ba74734075612527ad5ded5ecf8bd43836ba697391746",
+  "evidenceId": "ev_a3ee3c434ffc3e7e050e0f474e302af0406fd615d86193ee6e4cf1f37c60a883"
+}

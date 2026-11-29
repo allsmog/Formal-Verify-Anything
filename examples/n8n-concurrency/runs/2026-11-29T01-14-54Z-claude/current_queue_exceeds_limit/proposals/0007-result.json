@@ -1,0 +1,90 @@
+{
+  "id": "p6",
+  "nodeId": "n3",
+  "stateHash": "16300c4b01caff2c3d97979dccd6d4703596ec969488eb50719150f28f59807c",
+  "round": 1,
+  "requestDigest": "7e559d03813121c53d37fe94033ac079ae76a393c60880512e22fa490a21f248",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/proposals/0007-context.json",
+  "modelTokens": 4652,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3031,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 927
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "eb0d38e98a53e3d521ecc47c5b1ba9a7cdae5428d9d5ab260ca19a31b5250bed",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "1a6f4e1e976e1ddcb5b4cc095568f76ad443957831c6d799e11f710e7d974bcb",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.0429344,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 15880,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "1a6f4e1e976e1ddcb5b4cc095568f76ad443957831c6d799e11f710e7d974bcb",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "exact ⟨_, rfl⟩"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "first | rfl | trivial"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.Reachable]"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "constructor <;> simp"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "repeat constructor"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "decide"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 15883,
+  "evidenceId": "ev_ea3fce314b06aa55dd02f698afd468596cfee60f51d55d4d90e8913356881693"
+}

@@ -1,0 +1,200 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": true,
+    "hypotheses": [],
+    "id": "_uniq.86",
+    "omitted_implementation_details": 1,
+    "pretty": "case h.left.a\n⊢ FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1\n    ?h.left.before",
+    "target": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?h.left.before",
+    "targetArgs": [
+      "FormalVerify.Examples.ConcurrencyQueue.Variant.current",
+      "1",
+      "?h.left.before"
+    ],
+    "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 37,
+    "maxDepth": 8,
+    "depth": 3,
+    "modelTokensRemaining": 181166,
+    "remainingMs": 844621
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.Reachable]"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "`simp` made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0018-candidate.lean",
+          "start": {
+            "column": 8,
+            "line": 16
+          },
+          "end": {
+            "column": 63,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "repeat' constructor"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0019-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 20
+          },
+          "end": {
+            "column": 22,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "exact ⟨_, rfl⟩"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Invalid `⟨...⟩` notation: The expected type\n  Reachable Variant.current 1 ?h.left.before\nhas more than one constructor\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0020-candidate.lean",
+          "start": {
+            "column": 14,
+            "line": 16
+          },
+          "end": {
+            "column": 22,
+            "line": 16
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "econstructor"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0021-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 20
+          },
+          "end": {
+            "column": 22,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "solve_by_elim"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0022-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 20
+          },
+          "end": {
+            "column": 22,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "constructor <;> simp"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0023-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 20
+          },
+          "end": {
+            "column": 22,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "first | (constructor; done) | (econstructor <;> rfl)"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0024-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 20
+          },
+          "end": {
+            "column": 22,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "apply_rules [FormalVerify.Examples.ConcurrencyQueue.Reachable.rec]"
+      },
+      "failure": "no_progress",
+      "diagnostics": []
+    }
+  ]
+}

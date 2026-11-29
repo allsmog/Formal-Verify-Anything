@@ -1,0 +1,49 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"failed to synthesize\\n  Decidable (∃ q, Reachable Variant.current 1 q ∧ 1 < q.running)\\n\\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\",\"endPos\":{\"column\":8,\"line\":10},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0005-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":10},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "failed to synthesize\n  Decidable (∃ q, Reachable Variant.current 1 q ∧ 1 < q.running)\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0005-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 10
+      },
+      "end": {
+        "column": 8,
+        "line": 10
+      },
+      "category": "missing_hypothesis_or_instance"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 5,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "1b84d2ef6d34054fbd34ed37fe71cb08a0af7168eaa4b9f388909fb073283018",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 37,
+    "elaborationMs": 22,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 63,
+  "sequence": 5,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0005-candidate.lean",
+  "sourceHash": "369ada407733c1e910afaac2cc93fc762920e330cd79de03abbf0d94e7d98d3f",
+  "evidenceId": "ev_477f62d548f3a9dfdef8702e23e0785e3721960f15b30242802369be792d43d1"
+}

@@ -1,0 +1,49 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `unfold` failed to unfold `Reachable` in\\n  ∃ q, Reachable Variant.current 1 q ∧ 1 < q.running\",\"endPos\":{\"column\":57,\"line\":10},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":9,\"line\":10},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `unfold` failed to unfold `Reachable` in\n  ∃ q, Reachable Variant.current 1 q ∧ 1 < q.running",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0002-candidate.lean",
+      "start": {
+        "column": 9,
+        "line": 10
+      },
+      "end": {
+        "column": 57,
+        "line": 10
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 2,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "11bcb10b96f40579500fd7c9c7080d0833f4b742c8c2c09ef40728c4ada2a06e",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 60,
+    "elaborationMs": 13,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 78,
+  "sequence": 2,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0002-candidate.lean",
+  "sourceHash": "613cd5b1f82b3c3ab3e6b2042661b7e726c8b583faaf0cd1a28266cdbd8c1e11",
+  "evidenceId": "ev_91d82bfe77589e5ee72973fc772e78acb17a41cc81026cd5687ef492074d6c2f"
+}

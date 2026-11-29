@@ -1,0 +1,63 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"unsolved goals\\ncase h.refine_2\\n⊢ 1 < (initial 1).running\",\"endPos\":{\"column\":17,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0056-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unexpected token '('; expected command\",\"endPos\":{\"column\":19,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0056-candidate.lean\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":18,\"line\":14},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "unsolved goals\ncase h.refine_2\n⊢ 1 < (initial 1).running",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0056-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 11
+      },
+      "end": {
+        "column": 17,
+        "line": 14
+      },
+      "category": "unsolved_goals"
+    },
+    {
+      "severity": "error",
+      "message": "unexpected token '('; expected command",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0056-candidate.lean",
+      "start": {
+        "column": 18,
+        "line": 14
+      },
+      "end": {
+        "column": 19,
+        "line": 14
+      },
+      "category": "unknown_tactic_or_identifier"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 56,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "cf4561f72d03d419367e7bed22bdf679d2a399e68901c9d1142d8e5f29123f27",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 38,
+    "elaborationMs": 14,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 55,
+  "sequence": 56,
+  "kind": "candidate",
+  "nodeId": "n8",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0056-candidate.lean",
+  "sourceHash": "45f1722d7ca29872893ec174e45e7aa047b446139d321cbcc5be3772c8948230",
+  "evidenceId": "ev_e77d1e9da6861d075e9007a556a1e246dadda30c801895b6016f5e43c992bef7"
+}

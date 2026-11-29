@@ -1,0 +1,82 @@
+{
+  "id": "p5",
+  "nodeId": "n3",
+  "stateHash": "90b6967a94e868e6a405339267dd3a55cdc116d2e1b19656ec2e9972782ea661",
+  "round": 0,
+  "requestDigest": "adbd7eb67d7677f3195edaae1cab5fa99ded1152d54dfe5802f957a769c7b880",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/proposals/0006-context.json",
+  "modelTokens": 6323,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4776,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 853
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "43b7c64f08e0b10cb7ca33a0b242e69a9e23d2f6aa17063f36061a4e9a5cbccb",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "c72db6d54d4e112c5f0d93e232d672efaa7c4802fa8c1eaad2773e28e484d890",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.0554144,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 11722,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "c72db6d54d4e112c5f0d93e232d672efaa7c4802fa8c1eaad2773e28e484d890",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b i xs hm hq\nhave hl := List.length_pos_of_mem hm\nomega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b i xs hm hq\nhave hl : 0 < b.waiting.length := List.length_pos_of_mem hm\nhave h1 : ((b.waiting.length - 1 : Nat) : Int) = (b.waiting.length : Int) - 1 := by omega\nrw [h1]\nlinarith"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b i xs hm hq\nrcases hq with h | h\n· rw [h] at hm\n  simp at hm\n· rw [h] at ih ⊢\n  simp at ih ⊢\n  omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i b i xs hm hq\nhave hl : 1 ≤ b.waiting.length := List.length_pos_of_mem hm\npush_cast [Nat.cast_sub hl]\nlinarith"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 11723,
+  "evidenceId": "ev_67c3dd1d649745cec9184bf2c4fbbaf9471158587e1c357edcf886fe4c8dd040"
+}

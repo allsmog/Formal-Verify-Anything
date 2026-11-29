@@ -1,0 +1,17 @@
+import FormalVerify.Examples.ConcurrencyQueueModel
+import Mathlib.Tactic.NormNum
+import FormalVerify.Bridge
+
+open FormalVerify.Examples.ConcurrencyQueue
+set_option maxHeartbeats 400000
+
+theorem capacity_accounting (v : Variant) {limit : Nat} {q : Queue}
+    (reach : Reachable v limit q) :
+    q.capacity + q.running + q.waiting.length = limit  := by
+  induction reach
+  ·
+    simp [FormalVerify.Examples.ConcurrencyQueue.initial]
+  ·
+    rename_i hr hs ih
+    cases v <;> cases hs <;> simp_all <;> omega
+    fva_done "n2"

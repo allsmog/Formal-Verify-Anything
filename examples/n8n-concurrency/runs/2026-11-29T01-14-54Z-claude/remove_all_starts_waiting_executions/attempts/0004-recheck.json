@@ -1,0 +1,48 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[],\\\"declaration\\\":\\\"remove_all_starts_waiting_executions\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"Eq.{1}\\\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\\\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 2)\\\\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 3)\\\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4)\\\\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 5) List.nil.{0})))))))))\\\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\\\n  3\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":47,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0004-recheck.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":14},\"severity\":\"information\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1879,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_AUDIT:{\"axioms\":[],\"declaration\":\"remove_all_starts_waiting_executions\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"Eq.{1}\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 2)\\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 3)\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4)\\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 5) List.nil.{0})))))))))\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\n  3\",\"universe_parameters\":[],\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0004-recheck.lean",
+      "start": {
+        "column": 0,
+        "line": 14
+      },
+      "end": {
+        "column": 47,
+        "line": 14
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [
+    {
+      "axioms": [],
+      "declaration": "remove_all_starts_waiting_executions",
+      "kernel_checked": true,
+      "kind": "theorem",
+      "passed": true,
+      "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 2)\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 3)\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4)\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 5) List.nil.{0})))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  3",
+      "universe_parameters": [],
+      "version": 1
+    }
+  ],
+  "unparsed": [],
+  "sequence": 4,
+  "kind": "recheck",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/attempts/0004-recheck.lean",
+  "sourceHash": "2b76f1344376c14874786bb8cf9db3dfeaca221ffb97e8cf7e361779fd0ab10b",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_3fb22c950c2d1956cc863cfbc3060697ba368ea964cf55f7cdf7c2fcc018a1b8"
+}

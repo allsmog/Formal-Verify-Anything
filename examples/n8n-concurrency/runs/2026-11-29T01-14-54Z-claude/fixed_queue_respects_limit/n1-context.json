@@ -1,0 +1,55 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.18",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.19",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      }
+    ],
+    "id": "_uniq.46",
+    "omitted_implementation_details": 1,
+    "pretty": "case initial\nlimit : Nat\nq : FormalVerify.Examples.ConcurrencyQueue.Queue\n⊢ LE.le.{0}\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.initial limit)) limit",
+    "target": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.initial limit))\n  limit",
+    "targetArgs": [
+      "Nat",
+      "instLENat",
+      "FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.initial limit)",
+      "limit"
+    ],
+    "targetHead": "LE.le",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 56,
+    "maxDepth": 8,
+    "depth": 1,
+    "modelTokensRemaining": 195958,
+    "remainingMs": 884235
+  }
+}
