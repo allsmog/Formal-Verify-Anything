@@ -155,7 +155,7 @@ A single record type carries every kind of evidence. New file
   "payload": { "...": "predicate-specific, see 3.3" },
   "coverage": {
     "complete": false,
-    "scope": "the Postgres v1 Update path for all string inputs",
+    "scope": "the update path for all string inputs",
     "excluded": ["QuestDB", "the multiple-row mode"]
   },
   "limitations": ["model abstracts the heap as flow-insensitive"],
@@ -261,8 +261,7 @@ reference), or `gain` (an observed capability — see §7.4). The record is
 timeout or a scope refusal yields a record with `confidence: derived` at most
 and `matched: false`. This is the tool that makes a reproduction checkable
 instead of claimed, fixing problem (1); and it is the sanctioned, scoped
-replacement for the arbitrary shell command that the host blocked when we tried
-to confirm F-1.
+replacement for an arbitrary shell command.
 
 `--replay`: `cli.mjs gate --replay` re-executes every reproduction record in a
 finding and fails the finding if any run no longer matches. A reproduction that
@@ -339,7 +338,7 @@ small graph of **claims**; each claim states what evidence would settle it.
 ```json
 {
   "claimId": "cl_attacker-gains-rce",
-  "text": "A demoted member installs server-side code via the public API.",
+  "text": "A clerk approves an invoice they created.",
   "requiredAuthority": "process-execution",
   "requiredConfidence": "observed",
   "requiredEnvironment": { "isolation": "loopback-only" },
@@ -475,7 +474,7 @@ the resolution rule and the tier classifier.
 ### 9.3 Benchmark corpus
 
 A labelled set the gate is measured against before any change:
-- **Private split** — the 26 n8n verdicts, kept out of the public repo
+- **Private split** — real vendor verdicts, kept out of the public repo
   (`.fva-bench/` gitignored; a checksum manifest is committed, the data is not).
 - **Public split** — synthetic findings + published advisories from several
   vendors as positives, and issues closed "informational / by-design / not a
@@ -522,7 +521,7 @@ against the benchmark before merge.
 ## 12. Open questions for a human
 
 - Network isolation for `fva_run_reproduction`: namespace vs. proxy deny-all.
-  The host already runs a loopback-capable n8n; confirm which mechanism is
+  Confirm which mechanism is
   available in the target environments before milestone 2.
 - Whether `model-matches-code` should be a hard requirement (refuse to file) or
   a strong warning in v1. Proposed: warning in v1, hard in v2, since model

@@ -20,11 +20,11 @@ async function fixture(dir) {
   await mkdir(path.join(fvaRoot, 'FormalVerify/Models'), { recursive: true });
   await writeFile(path.join(fvaRoot, 'FormalVerify/Models/Check.lean'), MODEL);
   await mkdir(path.join(src, 'advisories'), { recursive: true });
-  await writeFile(path.join(src, 'check.ts'), '// Only admins may install.\nexport const allow = (role: string) => role === "admin";\n');
-  await writeFile(path.join(src, 'config.ts'), 'export class C {\n  installEnabled: boolean = true;\n  legacyEngine: boolean = false;\n}\n');
-  await writeFile(path.join(src, 'roles.md'), '# Roles\nA member cannot install packages.\nAn editor can run code in the sandbox.\n');
-  await writeFile(path.join(src, 'advisories/GHSA-known.md'), '# Install check bypass\nA member could install packages.\n');
-  await writeFile(path.join(src, 'gain.mjs'), 'console.log("member install -> HTTP 200");\n');
+  await writeFile(path.join(src, 'check.ts'), '// Only admins may export reports.\nexport const allow = (role: string) => role === "admin";\n');
+  await writeFile(path.join(src, 'config.ts'), 'export class C {\n  exportEnabled: boolean = true;\n  legacyEngine: boolean = false;\n}\n');
+  await writeFile(path.join(src, 'roles.md'), '# Roles\nA member cannot export reports.\nAn editor can run code in the sandbox.\n');
+  await writeFile(path.join(src, 'advisories/GHSA-known.md'), '# Export check bypass\nA member could export reports.\n');
+  await writeFile(path.join(src, 'gain.mjs'), 'console.log("member export -> HTTP 200");\n');
   await writeFile(path.join(src, 'decision.mjs'), 'console.log("validator accepted");\n');
   await writeFile(path.join(src, 'blocked.mjs'), 'console.log("HTTP 403");\n');
   await writeFile(path.join(src, 'sandbox.mjs'), 'console.log("code ran inside the sandbox");\n');
@@ -42,23 +42,23 @@ async function fixture(dir) {
     run: (script, extra) => witness({ argv: [process.execPath, path.join(src, script)], cwd: src, target: path.join(src, 'check.ts'),
       timeoutMs: 10000, ...extra }).then(add),
     review: (findingId, claim, reason, citations) => recordReview({ findingId, claim, stance: 'contradicts', reason, citations, reviewer: 'bench-reviewer' }, { root: fvaRoot }),
-    search: () => searchPriorArt({ corpus: ['advisories'], terms: ['install'] }, { roots }).then(add),
+    search: () => searchPriorArt({ corpus: ['advisories'], terms: ['export'] }, { roots }).then(add),
   };
 }
 
 async function baseFinding(w, id) {
   return {
     schemaVersion: 2, id, title: id, gain: 'privilege-escalation', claimSource: 'vendor',
-    attacker: { role: 'member', isOperator: false, baseline: 'cannot install packages', gainBeyondBaseline: 'installs packages' },
+    attacker: { role: 'member', isOperator: false, baseline: 'cannot export reports', gainBeyondBaseline: 'exports reports' },
     evidence: {
       'counterexample-holds': [await w.proof()], 'model-matches-code': [await w.link()], 'wrong-decision-reproduced': [],
-      'claim-is-the-vendors': [await w.cite('check.ts', 1, 1, 'Only admins may install', 'code-comment')],
-      'attacker-below-baseline': [await w.cite('roles.md', 2, 2, 'A member cannot install packages', 'vendor-docs')],
+      'claim-is-the-vendors': [await w.cite('check.ts', 1, 1, 'Only admins may export reports', 'code-comment')],
+      'attacker-below-baseline': [await w.cite('roles.md', 2, 2, 'A member cannot export reports', 'vendor-docs')],
       'gain-demonstrated': [await w.run('gain.mjs', { expect: 'HTTP 200', decision: 'gain', gain: 'privilege-escalation' })],
       'no-prior-report': [await w.search()],
     },
-    configuration: { preconditions: [{ setting: 'installEnabled', value: 'true', controlledBy: 'default',
-      evidence: [await w.cite('config.ts', 2, 2, 'installEnabled: boolean = true', 'config-default')] }] },
+    configuration: { preconditions: [{ setting: 'exportEnabled', value: 'true', controlledBy: 'default',
+      evidence: [await w.cite('config.ts', 2, 2, 'exportEnabled: boolean = true', 'config-default')] }] },
     priorArt: { matches: [] },
   };
 }

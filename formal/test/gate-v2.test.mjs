@@ -23,7 +23,7 @@ const runCli = (args, { env }) => new Promise(resolve => {
   child.on('close', exitCode => resolve({ exitCode, stdout, stderr }));
 });
 const sha256 = text => createHash('sha256').update(text).digest('hex');
-const MODEL = 'import Init\nnamespace FormalVerify.Models.KeyScopes\ndef stripOnDemotion (s : List String) : List String := s.filter (· ≠ "admin:only")\nend FormalVerify.Models.KeyScopes\n';
+const MODEL = 'import Init\nnamespace FormalVerify.Models.Approvals\ndef canApprove (author approver : String) : Bool := author != approver\nend FormalVerify.Models.Approvals\n';
 
 // A small "vendor project": a source file, a config default, docs, advisories, and
 // a harness that prints what the real check decided. Every piece of evidence below
@@ -33,44 +33,44 @@ async function world(fn) {
   const fvaRoot = path.join(dir, 'fva'), src = path.join(dir, 'src');
   try {
     await mkdir(path.join(fvaRoot, 'FormalVerify/Models'), { recursive: true });
-    await writeFile(path.join(fvaRoot, 'FormalVerify/Models/KeyScopes.lean'), MODEL);
+    await writeFile(path.join(fvaRoot, 'FormalVerify/Models/Approvals.lean'), MODEL);
     await mkdir(path.join(src, 'advisories'), { recursive: true });
-    await writeFile(path.join(src, 'keys.ts'), [
-      '// On demotion, remove the scopes the new role may not hold.',
-      'export function stripOnDemotion(scopes: string[]) {',
-      '  return scopes.filter(s => s !== "admin:only");',
+    await writeFile(path.join(src, 'approvals.ts'), [
+      '// A user may not approve an invoice they created.',
+      'export function canApprove(author: string, approver: string) {',
+      '  return author !== approver;',
       '}',
     ].join('\n') + '\n');
-    await writeFile(path.join(src, 'config.ts'), 'export class Packages {\n  enabled: boolean = true;\n}\n');
-    await writeFile(path.join(src, 'roles.md'), '# Roles\nA member cannot install packages or manage other users.\n');
-    await writeFile(path.join(src, 'advisories/GHSA-old.md'), '# An older issue\nUnrelated to scopes.\n');
-    await writeFile(path.join(src, 'harness.mjs'), 'console.log("demoted key install -> HTTP 200");\n');
+    await writeFile(path.join(src, 'config.ts'), 'export class Approvals {\n  enabled: boolean = true;\n}\n');
+    await writeFile(path.join(src, 'roles.md'), '# Roles\nA clerk cannot approve invoices or manage other users.\n');
+    await writeFile(path.join(src, 'advisories/GHSA-old.md'), '# An older issue\nUnrelated to approvals.\n');
+    await writeFile(path.join(src, 'harness.mjs'), 'console.log("self approval -> HTTP 200");\n');
     const roots = [src];
     const ledger = await openLedger(fvaRoot, { create: true });
     const add = async record => (await ledger.append(record)).record.evidenceId;
-    const proof = (role = 'counterexample', models = [{ module: 'FormalVerify.Models.KeyScopes', sha256: sha256(MODEL) }]) =>
+    const proof = (role = 'counterexample', models = [{ module: 'FormalVerify.Models.Approvals', sha256: sha256(MODEL) }]) =>
       add(makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: 2 }, confidence: 'inferred',
-        payload: { status: 'VERIFIED', role, id: 'demoted_key_keeps_scope', statement: 'theorem t : True', models, axioms: [] } }));
+        payload: { status: 'VERIFIED', role, id: 'author_approves_own_invoice', statement: 'theorem t : True', models, axioms: [] } }));
     const cite = (file, lineStart, lineEnd, quote, sourceKind, about) =>
       citeSource({ path: file, lineStart, lineEnd, quote, sourceKind, about }, { roots, fvaRoot }).then(add);
     const run = (extra = {}) => witness({ argv: [process.execPath, path.join(src, 'harness.mjs')], cwd: src, expect: 'HTTP 200',
-      decision: 'gain', gain: 'host-code-execution', target: path.join(src, 'keys.ts'), timeoutMs: 10000, ...extra }).then(add);
-    const search = () => searchPriorArt({ corpus: ['advisories'], terms: ['demotion', 'scope'] }, { roots }).then(add);
+      decision: 'gain', gain: 'privilege-escalation', target: path.join(src, 'approvals.ts'), timeoutMs: 10000, ...extra }).then(add);
+    const search = () => searchPriorArt({ corpus: ['advisories'], terms: ['approval', 'invoice'] }, { roots }).then(add);
 
     // A complete, honest vulnerability finding.
     const finding = {
-      schemaVersion: 2, id: 'F-1', title: 'A demoted admin key keeps install scopes', gain: 'host-code-execution', claimSource: 'vendor',
-      attacker: { role: 'member, formerly admin', isOperator: false, baseline: 'cannot install packages', gainBeyondBaseline: 'installs server code' },
+      schemaVersion: 2, id: 'F-1', title: 'A clerk can approve an invoice', gain: 'privilege-escalation', claimSource: 'vendor',
+      attacker: { role: 'clerk', isOperator: false, baseline: 'cannot approve invoices', gainBeyondBaseline: 'approves invoices' },
       evidence: {
         'counterexample-holds': [await proof()],
-        'model-matches-code': [await cite('keys.ts', 2, 3, 'scopes.filter(s => s !== "admin:only")', 'code', { model: 'KeyScopes', definition: 'stripOnDemotion' })],
+        'model-matches-code': [await cite('approvals.ts', 2, 3, 'return author !== approver', 'code', { model: 'Approvals', definition: 'canApprove' })],
         'wrong-decision-reproduced': [],
-        'claim-is-the-vendors': [await cite('keys.ts', 1, 1, 'remove the scopes the new role may not hold', 'code-comment')],
-        'attacker-below-baseline': [await cite('roles.md', 2, 2, 'A member cannot install packages', 'vendor-docs')],
+        'claim-is-the-vendors': [await cite('approvals.ts', 1, 1, 'may not approve an invoice they created', 'code-comment')],
+        'attacker-below-baseline': [await cite('roles.md', 2, 2, 'A clerk cannot approve invoices', 'vendor-docs')],
         'gain-demonstrated': [await run()],
         'no-prior-report': [await search()],
       },
-      configuration: { preconditions: [{ setting: 'packages enabled', value: 'true', controlledBy: 'default',
+      configuration: { preconditions: [{ setting: 'approvals enabled', value: 'true', controlledBy: 'default',
         evidence: [await cite('config.ts', 2, 2, 'enabled: boolean = true', 'config-default')] }] },
       priorArt: { matches: [] },
     };
@@ -142,17 +142,17 @@ test('without a counterexample, or without a link from each model to source, not
   f.evidence['model-matches-code'] = [];
   let result = await gate(f, ledger);
   assert.equal(result.tier, 'NOT-ESTABLISHED');
-  assert.match(result.claims['model-matches-code'].reason, /KeyScopes/);
+  assert.match(result.claims['model-matches-code'].reason, /Approvals/);
   // A link made for a different version of the model does not cover the proof's model.
   f = clone(finding);
-  f.evidence['counterexample-holds'] = [await proof('counterexample', [{ module: 'FormalVerify.Models.KeyScopes', sha256: '0'.repeat(64) }])];
+  f.evidence['counterexample-holds'] = [await proof('counterexample', [{ module: 'FormalVerify.Models.Approvals', sha256: '0'.repeat(64) }])];
   result = await gate(f, ledger);
   assert.equal(result.claims['model-matches-code'].status, 'open');
 }));
 
 test('evidence of the wrong kind or confidence never satisfies a claim', () => world(async ({ finding, ledger, cite }) => {
   const f = clone(finding);
-  const readOnly = await cite('harness.mjs', 1, 1, 'demoted key install -> HTTP 200', 'code');
+  const readOnly = await cite('harness.mjs', 1, 1, 'self approval -> HTTP 200', 'code');
   f.evidence['gain-demonstrated'] = [readOnly];
   const result = await gate(f, ledger);
   assert.equal(result.claims['gain-demonstrated'].status, 'open');
@@ -172,7 +172,7 @@ test('a review that contradicts a claim marks the finding DISPUTED; a supporting
   assert.equal(support.status, 'RECORDED');
   assert.equal((await gate(finding, ledger)).tier, 'VULNERABILITY');
   await assert.rejects(recordReview({ findingId: 'F-1', claim: 'gain-demonstrated', stance: 'contradicts', reason: 'the run only prints a string', reviewer: 'r2' }, { root: fvaRoot }), /must cite/);
-  const evidence = await cite('harness.mjs', 1, 1, 'demoted key install -> HTTP 200', 'code');
+  const evidence = await cite('harness.mjs', 1, 1, 'self approval -> HTTP 200', 'code');
   await recordReview({ findingId: 'F-1', claim: 'gain-demonstrated', stance: 'contradicts', reason: 'the harness prints a fixed string; it never calls the API', reviewer: 'r2', citations: [evidence] }, { root: fvaRoot });
   const result = await gate(finding, ledger);
   assert.equal(result.tier, 'NOT-ESTABLISHED');
@@ -183,7 +183,7 @@ test('a review that contradicts a claim marks the finding DISPUTED; a supporting
 test('prior art: a real match blocks filing; a declared match that the search never returned is a problem', () => world(async ({ finding, ledger, search }) => {
   let f = clone(finding);
   const searched = f.evidence['no-prior-report'][0];
-  f.priorArt.matches = [{ evidence: searched, file: path.join('advisories', 'GHSA-old.md'), line: 2, note: 'scopes' }];
+  f.priorArt.matches = [{ evidence: searched, file: path.join('advisories', 'GHSA-old.md'), line: 2, note: 'approvals' }];
   let result = await gate(f, ledger);
   assert.equal(result.claims['no-prior-report'].status, 'refuted');
   assert.equal(result.tier, 'VULNERABILITY');
@@ -211,12 +211,12 @@ test('the CLI witnesses a run into the ledger and gates a finding, with replay',
   const env = { ...process.env, FVA_ROOT: fvaRoot };
   const harness = path.join(src, 'harness.mjs');
   const ran = await runCli(['witness', '--decision', 'value', '--expect', 'HTTP 200',
-    '--target', path.join(src, 'keys.ts'), '--cwd', src, '--', process.execPath, harness], { env });
+    '--target', path.join(src, 'approvals.ts'), '--cwd', src, '--', process.execPath, harness], { env });
   assert.equal(ran.exitCode, 0, ran.stderr);
   const out = JSON.parse(ran.stdout);
   assert.equal(out.status, 'RECORDED');
   const missed = await runCli(['witness', '--decision', 'value', '--expect', 'HTTP 403',
-    '--target', path.join(src, 'keys.ts'), '--', process.execPath, harness], { env });
+    '--target', path.join(src, 'approvals.ts'), '--', process.execPath, harness], { env });
   assert.equal(missed.exitCode, 1);
   assert.equal((await runCli(['ledger', 'verify'], { env })).exitCode, 0);
 
@@ -233,7 +233,7 @@ test('the CLI witnesses a run into the ledger and gates a finding, with replay',
 
 test('each claim takes only its own kind of evidence, and one good record among bad ones is enough', () => world(async ({ finding, ledger, cite, run }) => {
   let f = clone(finding);
-  f.evidence['claim-is-the-vendors'] = [await cite('keys.ts', 2, 2, 'export function stripOnDemotion', 'code')];
+  f.evidence['claim-is-the-vendors'] = [await cite('approvals.ts', 2, 2, 'export function canApprove', 'code')];
   let result = await gate(f, ledger);
   assert.equal(result.claims['claim-is-the-vendors'].status, 'open', 'plain code is not a vendor statement');
   f = clone(finding);
@@ -241,7 +241,7 @@ test('each claim takes only its own kind of evidence, and one good record among 
   result = await gate(f, ledger);
   assert.equal(result.claims['wrong-decision-reproduced'].status, 'open', 'an unmatched run reproduces nothing');
   f = clone(finding);
-  f.evidence['claim-is-the-vendors'] = [await cite('keys.ts', 2, 2, 'export function stripOnDemotion', 'code'), ...finding.evidence['claim-is-the-vendors']];
+  f.evidence['claim-is-the-vendors'] = [await cite('approvals.ts', 2, 2, 'export function canApprove', 'code'), ...finding.evidence['claim-is-the-vendors']];
   result = await gate(f, ledger);
   assert.equal(result.claims['claim-is-the-vendors'].status, 'verified');
   assert.deepEqual(result.claims['claim-is-the-vendors'].evidence.map(e => e.qualifies), [false, true]);
@@ -256,7 +256,7 @@ test('an unknown evidence ID never verifies its claim', () => world(async ({ fin
 }));
 
 test('only a contradicting review of this finding and a real claim disputes it', () => world(async ({ finding, ledger, fvaRoot, cite, run }) => {
-  const evidence = await cite('roles.md', 2, 2, 'A member cannot install packages', 'vendor-docs');
+  const evidence = await cite('roles.md', 2, 2, 'A clerk cannot approve invoices', 'vendor-docs');
   await recordReview({ findingId: 'F-2', claim: 'gain-demonstrated', stance: 'contradicts', reason: 'about another finding entirely', reviewer: 'r', citations: [evidence] }, { root: fvaRoot });
   await run({ claimRef: 'F-1#gain-demonstrated' });
   const result = await gate(finding, ledger);
@@ -266,10 +266,10 @@ test('only a contradicting review of this finding and a real claim disputes it',
 
 test('preconditions: an uncited one is open, an attacker-set one needs no citation, notes name the plan', () => world(async ({ finding, ledger, cite }) => {
   let f = clone(finding);
-  f.configuration.preconditions.push({ setting: 'packages registry', value: 'npm', controlledBy: 'default', evidence: [] });
+  f.configuration.preconditions.push({ setting: 'approvals queue', value: 'default', controlledBy: 'default', evidence: [] });
   let result = await gate(f, ledger);
   assert.equal(result.claims['config-supported'].status, 'open');
-  assert.match(result.claims['config-supported'].reason, /packages registry/);
+  assert.match(result.claims['config-supported'].reason, /approvals queue/);
   f = clone(finding);
   f.configuration.preconditions.push({ setting: 'request body', value: '{}', controlledBy: 'attacker', evidence: [] });
   assert.equal((await gate(f, ledger)).claims['config-supported'].status, 'verified');
@@ -282,7 +282,7 @@ test('preconditions: an uncited one is open, an attacker-set one needs no citati
 
 test('a genuine prior-art match is not a problem; the reasons name exactly the failing claims', () => world(async ({ finding, ledger }) => {
   let f = clone(finding);
-  f.priorArt.matches = [{ evidence: f.evidence['no-prior-report'][0], file: path.join('advisories', 'GHSA-old.md'), line: 2, note: 'scopes' }];
+  f.priorArt.matches = [{ evidence: f.evidence['no-prior-report'][0], file: path.join('advisories', 'GHSA-old.md'), line: 2, note: 'approvals' }];
   let result = await gate(f, ledger);
   assert.deepEqual(result.problems, []);
   f = clone(finding);
@@ -322,9 +322,9 @@ test('a malformed finding is refused before gating', () => world(async ({ findin
 }));
 
 test('a prior-art match must name a real hit by file and line, across several hits and searches', () => world(async ({ finding, ledger, src }) => {
-  await writeFile(path.join(src, 'advisories/GHSA-two.md'), '# Scope handling\nscope was dropped\nanother scope line\n');
+  await writeFile(path.join(src, 'advisories/GHSA-two.md'), '# Approval handling\napproval was skipped\nanother approval line\n');
   const { searchPriorArt: search } = await import('../src/sources.mjs');
-  const wide = (await ledger.append(await searchPriorArt({ corpus: ['advisories'], terms: ['scope'] }, { roots: [src] }))).record.evidenceId;
+  const wide = (await ledger.append(await searchPriorArt({ corpus: ['advisories'], terms: ['approval'] }, { roots: [src] }))).record.evidenceId;
   const f = clone(finding);
   f.evidence['no-prior-report'] = [...finding.evidence['no-prior-report'], wide];
   f.priorArt.matches = [{ evidence: wide, file: path.join('advisories', 'GHSA-two.md'), line: 3, note: 'second hit' }];
@@ -341,7 +341,7 @@ test('a damaged record in the ledger makes the gate report it, not crash', () =>
   const id = finding.evidence['claim-is-the-vendors'][0];
   const file = path.join(fvaRoot, '.fva/ledger/records', `${id}.json`);
   await chmod(file, 0o644);
-  await writeFile(file, (await read(file, 'utf8')).replace('remove the scopes', 'remove all scopes'));
+  await writeFile(file, (await read(file, 'utf8')).replace('may not approve', 'may always approve'));
   const result = await gate(finding, ledger);
   assert.equal(result.ledger.ok, false);
   assert.equal(result.claims['claim-is-the-vendors'].status, 'open');

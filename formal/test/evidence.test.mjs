@@ -96,14 +96,14 @@ test('a model link needs the model to exist and to define the named definition',
 
 test('a prior-art search records its corpus, its hits and its coverage', () => scratch(async dir => {
   await mkdir(path.join(dir, 'advisories'));
-  await writeFile(path.join(dir, 'advisories/GHSA-1.md'), '# Token reuse\nAPI keys kept scopes after a role change.\n');
+  await writeFile(path.join(dir, 'advisories/GHSA-1.md'), '# Coupon reuse\nA coupon could be redeemed twice.\n');
   await writeFile(path.join(dir, 'advisories/GHSA-2.md'), '# Unrelated\nNothing here.\n');
-  const record = await searchPriorArt({ corpus: ['advisories'], terms: ['role change', 'demotion'] }, { roots: [dir] });
+  const record = await searchPriorArt({ corpus: ['advisories'], terms: ['redeemed twice', 'gift card'] }, { roots: [dir] });
   assert.equal(record.predicateType, 'fva.prior-art');
   assert.equal(record.coverage.complete, true);
   assert.equal(record.coverage.filesScanned, 2);
-  assert.deepEqual(record.payload.hits.map(h => [h.file, h.line, h.term]), [[path.join('advisories', 'GHSA-1.md'), 2, 'role change']]);
-  const again = await searchPriorArt({ corpus: ['advisories'], terms: ['role change', 'demotion'] }, { roots: [dir] });
+  assert.deepEqual(record.payload.hits.map(h => [h.file, h.line, h.term]), [[path.join('advisories', 'GHSA-1.md'), 2, 'redeemed twice']]);
+  const again = await searchPriorArt({ corpus: ['advisories'], terms: ['redeemed twice', 'gift card'] }, { roots: [dir] });
   assert.equal(again.payload.corpusSha256, record.payload.corpusSha256);
   await assert.rejects(searchPriorArt({ corpus: ['advisories'], terms: ['ab'] }, { roots: [dir] }), /at least 3 characters/);
 }));

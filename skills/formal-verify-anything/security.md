@@ -146,7 +146,7 @@ Call `fva_record_finding` with a version-2 finding:
   "title": "One sentence",
   "gain": "privilege-escalation",
   "claimSource": "vendor",
-  "attacker": { "role": "member", "isOperator": false, "baseline": "cannot install packages", "gainBeyondBaseline": "installs packages" },
+  "attacker": { "role": "clerk", "isOperator": false, "baseline": "cannot approve invoices", "gainBeyondBaseline": "approves invoices" },
   "evidence": {
     "counterexample-holds": ["ev_..."],
     "model-matches-code": ["ev_..."],
