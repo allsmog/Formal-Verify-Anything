@@ -87,7 +87,7 @@ test('a finding backed by real evidence for every claim is a fileable vulnerabil
   assert.equal(result.fileableAs, 'vulnerability');
   assert.deepEqual(result.problems, []);
   for (const [claim, c] of Object.entries(result.claims)) if (claim !== 'wrong-decision-reproduced') assert.equal(c.status, 'verified', claim);
-  assert.match(result.wording, /confirmed/);
+  assert.match(result.wording, /^Observed:/);
 }));
 
 test('a finding with no gain is hardening, never a vulnerability, even with a reproduction', () => world(async ({ finding, ledger, run }) => {
@@ -301,9 +301,9 @@ test('a matched wrong-decision run alone allows "confirmed"; a model alone does 
   f.gain = 'none';
   f.evidence['gain-demonstrated'] = [];
   f.evidence['wrong-decision-reproduced'] = [await run({ decision: 'accept', gain: undefined })];
-  assert.match((await gate(f, ledger)).wording, /confirmed/);
+  assert.match((await gate(f, ledger)).wording, /^Observed:/);
   f.evidence['wrong-decision-reproduced'] = [];
-  assert.match((await gate(f, ledger)).wording, /never "confirmed"/);
+  assert.match((await gate(f, ledger)).wording, /^Nothing was observed/);
 }));
 
 test('a malformed finding is refused before gating', () => world(async ({ finding, ledger }) => {
@@ -319,4 +319,31 @@ test('a malformed finding is refused before gating', () => world(async ({ findin
   }
   await assert.rejects(gate(null, ledger), /schemaVersion/);
   await assert.rejects(gate('F-1', ledger), /schemaVersion/);
+}));
+
+test('a prior-art match must name a real hit by file and line, across several hits and searches', () => world(async ({ finding, ledger, src }) => {
+  await writeFile(path.join(src, 'advisories/GHSA-two.md'), '# Scope handling\nscope was dropped\nanother scope line\n');
+  const { searchPriorArt: search } = await import('../src/sources.mjs');
+  const wide = (await ledger.append(await searchPriorArt({ corpus: ['advisories'], terms: ['scope'] }, { roots: [src] }))).record.evidenceId;
+  const f = clone(finding);
+  f.evidence['no-prior-report'] = [...finding.evidence['no-prior-report'], wide];
+  f.priorArt.matches = [{ evidence: wide, file: path.join('advisories', 'GHSA-two.md'), line: 3, note: 'second hit' }];
+  let result = await gate(f, ledger);
+  assert.deepEqual(result.problems, [], 'the third line of GHSA-two is a hit of the cited search');
+  f.priorArt.matches = [{ evidence: wide, file: path.join('advisories', 'GHSA-two.md'), line: 4, note: 'right file, a line with no hit' }];
+  result = await gate(f, ledger);
+  assert.match(result.problems.join(' '), /not hits of a cited search/);
+  void search;
+}));
+
+test('a damaged record in the ledger makes the gate report it, not crash', () => world(async ({ finding, ledger, fvaRoot }) => {
+  const { chmod, readFile: read } = await import('node:fs/promises');
+  const id = finding.evidence['claim-is-the-vendors'][0];
+  const file = path.join(fvaRoot, '.fva/ledger/records', `${id}.json`);
+  await chmod(file, 0o644);
+  await writeFile(file, (await read(file, 'utf8')).replace('remove the scopes', 'remove all scopes'));
+  const result = await gate(finding, ledger);
+  assert.equal(result.ledger.ok, false);
+  assert.equal(result.claims['claim-is-the-vendors'].status, 'open');
+  assert.equal(result.fileableAs, null);
 }));

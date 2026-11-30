@@ -218,3 +218,10 @@ test('concurrent writers produce one intact chain, and a stale lock is cleared',
   await ledger.append(citation({ payload: { ...citation().payload, quote: 'after a stale lock' } }));
   assert.equal((await ledger.verify()).length, 21);
 }));
+
+test('two writers creating the ledger key at once end up with one key', () => scratch(async root => {
+  const [a, b] = await Promise.all([openLedger(root, { create: true }), openLedger(root, { create: true })]);
+  const record = citation();
+  await a.append(record);
+  assert.equal((await b.get(record.evidenceId)).ok, true);
+}));
