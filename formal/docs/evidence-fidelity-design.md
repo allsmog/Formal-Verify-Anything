@@ -1,8 +1,63 @@
 # Evidence fidelity: a design for REA-parity in FVA
 
-Status: proposed. Author: design round, 2026-11-30. Scope: the FVA security
+Status: implemented (milestones 1-4), with the corrections in §0. Author: design round, 2026-11-30. Scope: the FVA security
 pipeline (`formal/src/findings.mjs`, `tools.mjs`, `mcp-server.mjs`, `cli.mjs`,
 and `skills/formal-verify-anything/`).
+
+## 0. Review corrections (applied in the implementation)
+
+A review before building found five defects in the first draft of this design.
+The implementation follows the corrected version; where a later section still
+reads otherwise, this section wins.
+
+1. **A content hash does not stop forgery.** An agent with a shell can recompute a
+   SHA-256 and write a "valid" record. Each chain entry now carries an HMAC over
+   the record digest and the previous entry, keyed by `<FVA_ROOT>/.fva/ledger.key`.
+   Forging an entry requires reading the key, which an audit of the agent's
+   actions shows. The key protects provenance, not confidentiality.
+2. **`fva_run_reproduction` must not be an MCP tool.** An MCP tool that runs
+   arbitrary commands bypasses the host's approval of shell commands, which is
+   oversight the host relies on. Reproductions are the CLI command
+   `cli.mjs witness ... -- <argv>`: the agent runs it from its own shell (so the
+   host approves it), and the witness records and seals what the run did. It
+   never uses a shell and records the exact argv, so a faked command is visible.
+   `--net loopback-only` uses `unshare -rn` and brings loopback up with one
+   ioctl; only 127.0.0.0/8 is reachable.
+3. **Requirements are constants of the gate, not fields of the finding.** In the
+   draft, each claim carried its own `requiredConfidence`, which an agent could
+   lower. `formal/src/claims.mjs` holds the requirements.
+4. **What a finding is and whether it is ready are separate.** The draft would
+   have demoted a real vulnerability to hardening for a missing prior-art search.
+   The gate returns `tier` (`VULNERABILITY`, `HARDENING`, `NOT-ESTABLISHED`) and
+   `fileableAs` (`vulnerability`, `hardening` or `null`) separately.
+5. **Version-1 records cannot feed the new benchmark.** They hold free-text
+   answers, not evidence IDs. The benchmark starts from synthetic cases built
+   with the real producers, and grows with new runs.
+
+### Implementation map
+
+| Design section | Code |
+| --- | --- |
+| §3 Evidence record | `formal/src/evidence.mjs` |
+| §5 Ledger | `formal/src/ledger.mjs`; `fva_ledger`; `cli.mjs ledger verify\|show` |
+| §4.1 Source citation, model link | `formal/src/sources.mjs`; `fva_cite_source` (`about: {model, definition}`) |
+| §4.2 Reproduction | `formal/src/witness.mjs`; `cli.mjs witness`; `cli.mjs gate --replay` |
+| §4.3 Prior art | `formal/src/sources.mjs`; `fva_search_prior_art` |
+| §4.4 Proofs as evidence | `fva_verify` seals VERIFIED proofs and returns `evidenceId` |
+| §6-7 Claims and gate | `formal/src/claims.mjs`; `fva_record_finding` with `schemaVersion: 2` |
+| §8 Review | `fva_record_review`; contradictions are found in the ledger, cited or not |
+| §9 Self-evaluation | `test/evidence.test.mjs`, `test/gate-v2.test.mjs`, `scripts/bench-gate.mjs`, `bench/gate/synthetic.mjs`, `scripts/mutate-gate.mjs`, CI |
+
+### Known limits
+
+- `attacker-below-baseline` is settled by any matching citation: the gate cannot
+  read what the cited text means. The synthetic case `baseline-gain-disputed`
+  shows a finding the gate alone would pass and the reviewer holds. Review (§8)
+  is therefore required before filing, not optional.
+- A witness run is only as specific as its `--expect` pattern and only as honest
+  as its command. Both are in the record for review and replay.
+- The ledger key sits in the FVA root. An agent that can read the FVA root can
+  forge; the protection is that doing so is an auditable act.
 
 ## 1. Why
 

@@ -65,7 +65,8 @@ test('the MCP server answers initialize and tools/list, and refuses bad input as
     assert.equal(init.result.serverInfo.name, 'formal-verify-anything');
     assert.match(init.result.instructions, /fva_verify/);
     const tools = (await client.call('tools/list', {})).result.tools.map(t => t.name);
-    assert.deepEqual(tools, ['fva_doctor', 'fva_write_model', 'fva_read_model', 'fva_check', 'fva_solve', 'fva_verify', 'fva_record_finding']);
+    assert.deepEqual(tools, ['fva_doctor', 'fva_write_model', 'fva_read_model', 'fva_check', 'fva_solve', 'fva_verify', 'fva_record_finding',
+      'fva_cite_source', 'fva_search_prior_art', 'fva_record_review', 'fva_ledger']);
     assert.equal((await client.call('tools/call', { name: 'nope', arguments: {} })).error.code, -32602);
     assert.equal((await client.call('unknown/method', {})).error.code, -32601);
     const refused = await client.tool('fva_write_model', { name: 'Bad', source: 'import Init\ntheorem t : False := sorry\n' });
@@ -79,6 +80,9 @@ test('the MCP server answers initialize and tools/list, and refuses bad input as
     assert.equal(badRole.status, 'REFUSED'); assert.match(badRole.reason, /role/);
     const badFinding = await client.tool('fva_record_finding', { finding: { id: 'x' }, exportDir: root });
     assert.equal(badFinding.status, 'REFUSED'); assert.match(badFinding.reason, /finding\./);
+    const badCite = await client.tool('fva_cite_source', { path: '/etc/hostname', lineStart: 1, lineEnd: 1, quote: 'not a real quote', sourceKind: 'code' });
+    assert.equal(badCite.status, 'REFUSED'); assert.match(badCite.reason, /outside the source roots/);
+    assert.equal((await client.tool('fva_ledger', {})).status, 'INTACT');
   } finally { client.close(); await rm(root, { recursive: true, force: true }); }
 });
 
@@ -105,6 +109,9 @@ test('an agent can write a model, check a partial proof, and verify a proof with
     assert.equal(verified.role, 'property'); assert.equal(verified.evidence, undefined);
     const cx = await client.tool('fva_verify', { problem, proof, role: 'counterexample' });
     assert.equal(cx.status, 'VERIFIED'); assert.equal(cx.role, 'counterexample'); assert.equal(cx.evidence, 'model-only');
+    assert.match(cx.evidenceId, /^ev_[0-9a-f]{24}$/, cx.ledgerError);
+    const sealed = await client.tool('fva_ledger', { evidenceId: cx.evidenceId });
+    assert.equal(sealed.status, 'FOUND'); assert.equal(sealed.record.payload.role, 'counterexample');
     const wrong = await client.tool('fva_verify', { problem, proof: 'simp' });
     assert.equal(wrong.status, 'REJECTED');
   } finally {

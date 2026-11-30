@@ -5,7 +5,7 @@
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { check, doctor, readModelTool, recordFinding, solve, verify, writeModelTool, PROJECT_ROOT } from './tools.mjs';
+import { check, citeSourceTool, doctor, ledgerTool, readModelTool, recordFinding, recordReview, searchPriorArtTool, solve, verify, writeModelTool, PROJECT_ROOT } from './tools.mjs';
 
 const SERVER = { name: 'formal-verify-anything', version: '0.4.0' };
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -27,7 +27,7 @@ You write the model and the proofs. Lean decides. Nothing is verified until fva_
 Workflow: fva_doctor once; fva_write_model for a definitions-only Lean model of the code; fva_check to see goals and errors while you build a proof; fva_solve for easy goals; fva_verify for the final, audited result.
 A failed search or a proof you cannot find says nothing about whether a claim is true. Report it as unproved.
 For a suspected bug, prove a concrete counterexample, verify it with role "counterexample", then confirm it against the real code.
-A counterexample receipt is evidence about the model only. Before you call anything a security finding, record it with fva_record_finding: the filing gate checks the attacker, the entry point, the configuration, the source of the claim, a harmless reproduction and prior reports.`;
+A counterexample receipt is evidence about the model only. Tools produce evidence; you cite it. A VERIFIED proof is sealed into the evidence ledger and its result names an evidenceId. fva_cite_source records quoted source lines (and links model definitions to them), fva_search_prior_art records a search, and the CLI command \`node formal/src/cli.mjs witness ... -- <command>\`, run from your shell, records a reproduction. A version-2 finding (fva_record_finding with schemaVersion 2) lists claims and evidence IDs only; the gate reads the sealed records and decides. Your own assertion can block a claim through fva_record_review but can never satisfy one.`;
 
 const TOOLS = [
   { name: 'fva_doctor', description: 'Check that Lean, Mathlib and the FVA bridge are ready, and list the models that exist. Makes no changes.',
@@ -58,9 +58,31 @@ const TOOLS = [
     run: args => verify(args) },
   { name: 'fva_record_finding', description: 'Record a suspected security finding and run the filing gate. The gate needs the attacker and what that attacker can already do, the entry point and the input type it delivers, who controls each configuration precondition, where the broken claim comes from, the evidence for the path from the entry point, a harmless reproduction against the real code, and the prior reports searched. It returns FILEABLE or HELD with a classification (OUT_OF_THREAT_MODEL, CONFIG_DEPENDENT, UNREACHABLE_INPUT, HARDENING, NEEDS_REPRODUCTION, NEEDS_PRIOR_ART_CHECK, POSSIBLE_DUPLICATE, NO_COUNTEREXAMPLE) and writes <exportDir>/findings/<id>.json. See the skill reference security.md for every field.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['finding', 'exportDir'], properties: {
-      finding: { type: 'object', description: 'The finding record: id, title, claim {text, source {kind, reference, quote}}, threatModel {attacker, attackerIsOperator, entryPoint, inputType, baseline, gain, exceedsBaseline, vendorThreatModel}, configuration {defaultConfiguration, preconditions [{setting, value, controlledBy: attacker|default|license|normal-use|operator|admin}]}, reachability {path, inputDomainMatchesEntryPoint, evidence}, counterexampleReceipts [paths relative to exportDir], reproduction {level, benign, command, expected, observed, environment}, priorArt {searched, matches}.' },
+      finding: { type: 'object', description: 'Version 2 (preferred): {schemaVersion: 2, id, title, gain, claimSource, attacker {role, isOperator, baseline, gainBeyondBaseline}, evidence {<claim>: [evidenceIds]}, configuration {preconditions [{setting, value, controlledBy, evidence}]}, priorArt {matches}}; see security.md. Version 1 (legacy): id, title, claim {text, source {kind, reference, quote}}, threatModel {attacker, attackerIsOperator, entryPoint, inputType, baseline, gain, exceedsBaseline, vendorThreatModel}, configuration {defaultConfiguration, preconditions [{setting, value, controlledBy: attacker|default|license|normal-use|operator|admin}]}, reachability {path, inputDomainMatchesEntryPoint, evidence}, counterexampleReceipts [paths relative to exportDir], reproduction {level, benign, command, expected, observed, environment}, priorArt {searched, matches}.' },
       exportDir: { type: 'string', description: 'The absolute directory that holds the exported receipts. The record is written to <exportDir>/findings/<id>.json.' } } },
     run: args => recordFinding(args) },
+  { name: 'fva_cite_source', description: 'Record that a real file contains a quote on the given lines. The tool reads the file and refuses if the quote is not there, so a citation cannot claim text the file does not hold. With about: {model, definition}, the record also links that model definition to these lines (needed for the model-matches-code claim). Returns an evidenceId to cite in a finding.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['path', 'lineStart', 'lineEnd', 'quote', 'sourceKind'], properties: {
+      path: { type: 'string', description: 'File inside the project or FVA_SOURCE_ROOTS.' },
+      lineStart: { type: 'integer' }, lineEnd: { type: 'integer', description: 'Inclusive; at most 200 lines.' },
+      quote: { type: 'string', description: 'Text that appears in those lines (whitespace is normalized).' },
+      sourceKind: { type: 'string', enum: ['vendor-advisory', 'vendor-docs', 'code-comment', 'code', 'test', 'config-default', 'other'] },
+      about: { type: 'object', additionalProperties: false, required: ['model', 'definition'], properties: {
+        model: { type: 'string', description: 'Model name, as in fva_write_model.' }, definition: { type: 'string', description: 'A def, structure or inductive in that model.' } } } } },
+    run: args => citeSourceTool(args) },
+  { name: 'fva_search_prior_art', description: 'Search declared files or directories (advisories, changelogs, commit logs) for terms, and record exactly what was searched, the corpus digest and every hit. A finding cites this record for the no-prior-report claim; a declared match must be one of its hits.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['corpus', 'terms'], properties: {
+      corpus: { type: 'array', items: { type: 'string' }, description: 'Files or directories inside the project or FVA_SOURCE_ROOTS.' },
+      terms: { type: 'array', items: { type: 'string' }, description: '1 to 20 case-insensitive search terms.' } } },
+    run: args => searchPriorArtTool(args) },
+  { name: 'fva_record_review', description: 'Record a reviewer verdict on one claim of a finding. A contradiction (with at least one cited evidence record) blocks that claim and marks the finding DISPUTED until a person decides. Support from a review never satisfies a claim.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['findingId', 'claim', 'stance', 'reason', 'reviewer'], properties: {
+      findingId: { type: 'string' }, claim: { type: 'string' }, stance: { type: 'string', enum: ['supports', 'contradicts'] },
+      reason: { type: 'string' }, reviewer: { type: 'string' }, citations: { type: 'array', items: { type: 'string' } } } },
+    run: args => recordReview(args) },
+  { name: 'fva_ledger', description: 'Without evidenceId: verify every link, MAC and digest of the evidence ledger. With evidenceId: read one sealed record.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: { evidenceId: { type: 'string' } } },
+    run: args => ledgerTool(args) },
 ];
 
 const send = message => process.stdout.write(JSON.stringify(message) + '\n');

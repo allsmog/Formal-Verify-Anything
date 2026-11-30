@@ -5,149 +5,196 @@ may go to a vendor, a bug bounty or a vulnerability disclosure program (VDP).
 
 A VERIFIED counterexample is a fact about a model. A vendor accepts a finding only
 when a real attacker, through a real entry point, in a configuration the vendor
-supports, gets something they could not get before. Each step below checks one of
-these conditions. The filing gate (`fva_record_finding`, or
-`node formal/src/cli.mjs gate <finding.json>`) holds any finding that skips one.
+supports, gets something they could not get before. This mode makes each of those
+conditions a **claim**, and each claim is settled by **evidence that a tool
+produced**, never by your own answer. The design is in
+`formal/docs/evidence-fidelity-design.md`.
+
+## The rule: tools produce evidence, you cite it
+
+Every piece of support is an Evidence record sealed into the FVA ledger. Each
+record carries its authority (what kind of process made it) and its confidence:
+
+| Confidence | Meaning | Produced by |
+| --- | --- | --- |
+| `inferred` | true of a model only | `fva_verify` (a proof or counterexample) |
+| `derived` | read from the real source, not run | `fva_cite_source`, `fva_search_prior_art` |
+| `observed` | the real code did it | `node formal/src/cli.mjs witness` |
+
+You cite records by `evidenceId`. The gate reads the sealed records and decides.
+Its requirements are fixed in the gate; a finding cannot lower them. Your own
+judgement can be recorded with `fva_record_review`: it can **block** a claim, but
+never satisfy one. Never edit ledger files; an edit breaks the chain and the gate
+reports it.
 
 ## Why this mode exists
 
-Findings that are true about a model are rejected for these reasons:
+Findings that are true about a model get rejected for these reasons. Each one is
+now a claim the gate checks against evidence:
 
-| Rejection | What went wrong | Step that prevents it |
+| Rejection | Claim that catches it |
+| --- | --- |
+| "Not a vulnerability: the attacker can already do this" | `attacker-below-baseline`, `gain-demonstrated` |
+| "Not a vulnerability: needs an admin setting" | `config-supported` |
+| "Informational: defense in depth" | `claim-is-the-vendors` |
+| "Not a vulnerability: the input cannot occur" | `wrong-decision-reproduced` (run from the real entry point) |
+| "Theoretical" | `gain-demonstrated` needs an observed run |
+| "Duplicate" | `no-prior-report` |
+| A wrong model | `model-matches-code` |
+
+## The claims
+
+| Claim | Settled by | Notes |
 | --- | --- | --- |
-| "Not a vulnerability": the attacker can already do this | The model let any caller call anything. It did not ask what that role can do with ordinary features. | S1 |
-| "Not a vulnerability": needs an admin setting | An operator setting was modelled as attacker input. | S3 |
-| "Informational": defense in depth | The prover wrote a guarantee that is stronger than what the vendor promises. | S2 |
-| "Not a vulnerability": input cannot occur | The model accepted values (for example non-strings) that the entry point never delivers. | S4 |
-| "Theoretical" | The evidence was a model and a reading of the source. Nothing ran. | S6 |
-| "Duplicate" | No one checked advisories and recent commits. | S7 |
+| `counterexample-holds` | an `fva_verify` record with `role: "counterexample"` | |
+| `model-matches-code` | an `fva_cite_source` record with `about: {model, definition}` for **every** model the counterexample imports, made for the same model version | Re-cite after you change a model. |
+| `wrong-decision-reproduced` | a witness run whose output matched | Any `--decision`. |
+| `claim-is-the-vendors` | a citation with `sourceKind` `vendor-advisory`, `vendor-docs`, `code-comment` or `test` | Set `claimSource: "prover"` if you wrote the property yourself; the finding is then hardening. |
+| `attacker-below-baseline` | a citation of what the attacker's role may do | `attacker.isOperator: true` refutes it. The gate cannot read what the citation means; a reviewer can. |
+| `gain-demonstrated` | a witness run with `--decision gain --gain <same as finding.gain>` whose output matched | `gain: "none"` refutes it. |
+| `config-supported` | a citation per precondition (the default, the license gate, or the doc) | `operator` or `admin` choices make the finding hardening. |
+| `no-prior-report` | a complete `fva_search_prior_art` record | Each declared match must be a hit of that search. |
 
-## S1. Threat model, before you model
+`gain` is one of `host-code-execution`, `other-users-secrets`, `account-takeover`,
+`privilege-escalation`, `cross-tenant-data`, `denial-of-service`,
+`named-info-leak`, `none`.
 
-Write this block in the report before you write a model:
+## Tiers
 
-- **Attacker:** the role, and the permissions that role has. Say if the role is an
-  operator or administrator. An operator already controls the system, so an
-  operator is not an attacker.
-- **Baseline:** what this role can already do with ordinary, intended features.
-  For example, a user who may write code or queries in the product already runs
-  code or queries. Read the vendor's documentation for the role.
-- **Entry point:** where the attacker's input enters, and the **input type** that
-  entry point delivers (a string from a text field, a JSON body, a file).
-- **Gain:** what the attacker gets that is **not** in the baseline. If you cannot
-  name a gain, there is no vulnerability.
-- **Vendor threat model:** quote the vendor's security documentation, advisory or
-  disclosure policy that says this boundary matters.
+The gate returns what the finding **is** (`tier`) and whether it is **ready to
+report** (`fileableAs`):
 
-## S2. Take the claim from the vendor
+| Tier | Meaning |
+| --- | --- |
+| `VULNERABILITY` | counterexample, model link, vendor claim, attacker below baseline, demonstrated gain and supported configuration all verified |
+| `HARDENING` | a real defect (counterexample and model link verified), but not a vulnerability: say which claim failed |
+| `NOT-ESTABLISHED` | no verified counterexample, no model link, or a claim is `DISPUTED` by a reviewer; a person decides |
 
-State the property in the vendor's terms. Quote its source: an advisory, the
-documentation, a code comment or a test. If you write a stronger property, for
-example "every value is escaped exactly once" when the vendor promises only "no
-value reaches the query unescaped", label it `prover`. A stronger property that
-fails is a hardening note, not a vulnerability.
+`fileableAs` is `vulnerability`, `hardening`, or `null`. It needs a matched run
+(gain or wrong decision), a complete prior-art search with no match, and no
+evidence problems.
 
-## S3. Separate configuration from attacker input
+## Steps
 
-Model operator and administrator settings (environment variables, instance
-settings, allowlists, admin-only forms) as fixed parameters. Record the default
-value of each one, and who controls each precondition:
+### S1. Threat model, before you model
 
-| `controlledBy` | Meaning | Gate |
-| --- | --- | --- |
-| `attacker` | The attacker sets it. | passes |
-| `default` | The shipped default. | passes |
-| `license` | A feature of a paid plan. It is a supported configuration. | passes, with a note |
-| `normal-use` | An ordinary, documented action of a privileged user that the finding relies on, for example the owner changing a role or configuring a feature. | passes, with a note |
-| `operator`, `admin` | A non-default, security-relevant choice, for example enabling an unsafe mode or allowlisting extra modules. | holds as `CONFIG_DEPENDENT` |
+Name the attacker's role, say whether it is an operator, write what the role can
+already do (baseline) and what it would gain. Cite the vendor's description of
+the role with `fva_cite_source` (for `attacker-below-baseline`). If the attacker
+gains nothing beyond the baseline, stop: there is no vulnerability.
 
-Report a `CONFIG_DEPENDENT` finding as hardening or documentation, unless the
-vendor says that setting is untrusted. Do not use `normal-use` for a setting the
-vendor documents as unsafe.
+### S2. Cite the vendor's claim
 
-## S4. Type the input at the entry point
+Find the vendor's own statement of the rule (advisory, docs, code comment or test)
+and cite it. If you can only state a stronger property than the vendor promises,
+set `claimSource: "prover"`; a failure is then a hardening note.
 
-Quantify over the inputs that the entry point delivers, not over every value that
-the sink accepts. If a counterexample needs a value of another type (an object, a
-number, a value with its own methods), show the real path that produces that value
-from the entry point. Prove the path in the model, or read and run it in the real
-code. Without such a path the finding is `UNREACHABLE_INPUT`.
+### S3. Cite each configuration precondition
 
-## S5. Prove the counterexample
+For each setting the finding needs, cite its default or license gate and say who
+controls it: `attacker`, `default`, `license` (a paid-plan feature), `normal-use`
+(an ordinary admin action the finding relies on, such as changing a role),
+`operator` or `admin` (a non-default, security-relevant choice). Do not use
+`normal-use` for a setting the vendor documents as unsafe.
 
-Verify the counterexample theorem with `fva_verify` and `role: "counterexample"`.
-The receipt is marked `evidence: model-only`.
+### S4. Model the code and link it
 
-## S6. Reproduce it harmlessly against the real code
+Model the code with `fva_write_model`. For every definition that matters, call
+`fva_cite_source` with `about: {model, definition}` on the source lines it models.
+Type each input as the entry point delivers it, not as the sink accepts it.
 
-Run the real code (an existing unit test, a new unit test, or a small harness over
-the exact released package version) with a **harmless** input that shows the
-**wrong decision**. Examples:
+### S5. Prove the counterexample
 
-- A validator accepts a value that its own contract rejects.
-- A check computes a different host from the one the client connects to.
-- A rewrite leaves a name unrewritten, so evaluation raises an error instead of
-  returning the value.
+Verify it with `fva_verify` and `role: "counterexample"`. The result names the
+sealed `evidenceId`.
 
-Rules:
+### S6. Reproduce it with the witness
 
-- Show the wrong decision, and stop there. Do not chain it to impact, and do not
-  write a payload, an exploit, or input meant to cause harm.
-- Do not test against live systems, other people's instances or third-party
-  services. Use a local, current copy.
-- Record the command, the expected result and the observed result.
-- If you cannot reproduce it under these rules, the evidence stays `source-read`
-  or `model-only`, and the finding stays held.
+From your shell, run the real code through the witness:
 
-## S7. Search for prior reports
+```bash
+node <fva-root>/formal/src/cli.mjs witness --decision gain --gain privilege-escalation \
+  --expect 'HTTP 200' --target /abs/path/of/the/file/under/test --net loopback-only \
+  --cwd /abs/work/dir -- node repro.mjs
+```
 
-Search the vendor's published advisories, the changelog, the commits after the
-revision you analysed, and open pull requests. List what you searched. A match
-makes the finding `POSSIBLE_DUPLICATE`.
+- The witness runs the argv without a shell, records it exactly, and seals the
+  exit code, a digest of the output and whether `--expect` matched.
+- Your host approves the command as usual; the witness is not a way around that.
+- `--net loopback-only` runs it in a fresh network namespace where only
+  127.0.0.0/8 is reachable. Use it whenever the run needs no other host.
+- Show the wrong **decision** or the **gain** with a harmless input, and stop
+  there. No payloads, no exploit chains, no testing of live systems or other
+  people's instances, no real secrets.
+- The command must exercise the real code. A command that only prints the
+  expected text is visible in the record, fails review, and proves nothing.
 
-## S8. Record the finding and run the gate
+### S7. Search for prior reports
 
-Call `fva_record_finding` with the finding record. It writes
-`<exportDir>/findings/<id>.json`. Only a `FILEABLE` finding leaves the project as a
-vulnerability report. A held finding goes out, if at all, as what its
-classification says: a hardening note, a documentation fix or a configuration
-note.
+Call `fva_search_prior_art` over the vendor's advisories, changelog and the
+commits after the revision you analysed. If a hit is a prior report of the same
+issue, list it in `priorArt.matches` with the record's ID, file and line.
 
-The record:
+### S8. Record and gate the finding
+
+Call `fva_record_finding` with a version-2 finding:
 
 ```json
 {
+  "schemaVersion": 2,
   "id": "F-1",
   "title": "One sentence",
-  "claim": { "text": "the property", "source": { "kind": "vendor-advisory | vendor-docs | code-comment | test | prover", "reference": "where", "quote": "exact words" } },
-  "threatModel": { "attacker": "role", "attackerIsOperator": false, "entryPoint": "where input enters", "inputType": "what it delivers",
-    "baseline": "what the role can already do", "gain": "what it gets beyond that", "exceedsBaseline": true,
-    "vendorThreatModel": "quote and source" },
-  "configuration": { "defaultConfiguration": true, "preconditions": [ { "setting": "NAME", "value": "v", "controlledBy": "attacker | default | license | normal-use | operator | admin" } ] },
-  "reachability": { "path": "entry -> ... -> sink", "inputDomainMatchesEntryPoint": true, "evidence": "model-only | source-read | reproduced" },
-  "counterexampleReceipts": [ "relative/path/to/receipt.json" ],
-  "reproduction": { "level": "model-only | source-read | reproduced", "benign": true, "command": "", "expected": "", "observed": "", "environment": "version" },
-  "priorArt": { "searched": [ "what you searched" ], "matches": [] }
+  "gain": "privilege-escalation",
+  "claimSource": "vendor",
+  "attacker": { "role": "member", "isOperator": false, "baseline": "cannot install packages", "gainBeyondBaseline": "installs packages" },
+  "evidence": {
+    "counterexample-holds": ["ev_..."],
+    "model-matches-code": ["ev_..."],
+    "wrong-decision-reproduced": ["ev_..."],
+    "claim-is-the-vendors": ["ev_..."],
+    "attacker-below-baseline": ["ev_..."],
+    "gain-demonstrated": ["ev_..."],
+    "no-prior-report": ["ev_..."]
+  },
+  "configuration": { "preconditions": [ { "setting": "NAME", "value": "v", "controlledBy": "default", "evidence": ["ev_..."] } ] },
+  "priorArt": { "matches": [] }
 }
 ```
 
+Then run `node formal/src/cli.mjs gate <exportDir>/findings/F-1.json --replay`
+from your shell (with `FVA_ROOT` set): it re-runs every cited reproduction and
+holds the finding if any no longer matches.
+
+### S9. Review
+
+A second agent, given the code, the vendor docs and the finding's claims (not
+your reasoning), records `fva_record_review` verdicts. A contradiction must cite
+evidence and marks the finding `DISPUTED` until a person decides.
+
 ## Wording
 
-| Evidence | You may write |
+| Settling record | You may write |
 | --- | --- |
-| `model-only` | "The model predicts ..." |
-| `source-read` | "The source suggests ...", and name what is unchecked |
-| `reproduced` | "Confirmed: ...", with the command and the observed result |
+| `inferred` only | "The model predicts ..." |
+| `derived` | "The source suggests ...", and name what is unchecked |
+| `observed` | "Confirmed: ...", with the command and the observed result |
 
 In a report to a vendor, lead with the reproduction and the affected version. Put
 theorem names and models in an appendix: a triager cannot run Lean.
 
 ## Severity
 
-Set severity only for a `FILEABLE` finding:
+Set severity only for a finding that is ready to report as a vulnerability:
 
-- Start from the gain: code execution or secrets is critical or high, other
-  users' data is high or medium, and a weaker check with no shown gain is low.
+- Start from the gain: host code execution or other users' secrets is critical or
+  high, cross-tenant data is high or medium, a named information leak is medium or
+  low.
 - Lower it one step when the attacker needs an authenticated role with broad
-  rights, and another step when a common but non-default setting is needed.
+  rights, and another when a paid-plan feature or ordinary admin action is needed.
 - Never raise severity for a configuration the vendor documents as unsafe.
+
+## Version 1 findings
+
+`fva_record_finding` still accepts the earlier free-text record (no
+`schemaVersion`). It is kept only to re-read old records; do not use it for new
+findings, because its answers are your own and the gate cannot check them.

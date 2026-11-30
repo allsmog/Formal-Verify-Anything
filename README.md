@@ -97,7 +97,7 @@ Use Formal Verify Anything to check that src/queue.ts never runs more jobs than
 its limit. Prove it, or find a counterexample and confirm it against the real code.
 ```
 
-The server gives your agent seven tools:
+The server gives your agent eleven tools:
 
 | Tool | What it does |
 | --- | --- |
@@ -107,7 +107,11 @@ The server gives your agent seven tools:
 | `fva_check` | Elaborates a partial proof and returns the open goals, or the errors by proof line. |
 | `fva_solve` | Runs the built-in bounded search on easy goals. |
 | `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. Writes a receipt and can export it into your project. A counterexample receipt is marked as evidence about the model only. |
-| `fva_record_finding` | The filing gate for security findings. Holds a finding that is outside the threat model, depends on an admin setting, uses inputs the entry point never delivers, breaks only a stronger claim than the vendor makes, has no harmless reproduction, or was not checked for prior reports. |
+| `fva_cite_source` | Records that a real file holds a quote on given lines, and links model definitions to the source they model. |
+| `fva_search_prior_art` | Searches advisories, changelogs or commit logs and records what was covered. |
+| `fva_record_finding` | The filing gate. A finding cites sealed evidence IDs per claim; the gate decides whether it is a vulnerability, a hardening note, or not established, and whether it is ready to report. |
+| `fva_record_review` | A reviewer's verdict on one claim. A contradiction blocks it. |
+| `fva_ledger` | Verifies the evidence ledger or reads one record. |
 
 The [skill](skills/formal-verify-anything/SKILL.md) teaches the workflow: model
 each method faithfully, state safety and counterexample theorems, prove them,

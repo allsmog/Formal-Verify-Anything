@@ -10,7 +10,7 @@ import { assertModelImports, MODEL_DIRECTORY, writeModel } from './models.mjs';
 // The agent-facing operations behind the MCP server. Each one returns plain JSON.
 // The agent proposes; Lean checks; only fva_verify can call a proof VERIFIED.
 export const PROJECT_ROOT = path.resolve(process.env.FVA_ROOT ?? fileURLToPath(new URL('../../', import.meta.url)));
-export const TOOL_VERSION = 1;
+export const TOOL_VERSION = 2;
 const DEFAULT_HEARTBEATS = 400000;
 const CHECK_TIMEOUT_MS = 120000;
 const FINAL_TIMEOUT_MS = 180000;
@@ -165,6 +165,22 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
     trust: 'The kernel checked this proof about the models listed. A person must still review that each model matches the real code.',
     verifiedAt: new Date().toISOString(),
   };
+  // Seal a VERIFIED proof into the evidence ledger, so a finding can cite it by ID.
+  if (verified) {
+    try {
+      const { makeEvidence } = await import('./evidence.mjs');
+      const { openLedger } = await import('./ledger.mjs');
+      const axioms = [...new Set(checks.flatMap(c => c.audit?.axioms ?? []))].sort();
+      const record = makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: TOOL_VERSION },
+        confidence: 'inferred', payload: { receiptId: path.basename(receiptDir), status: receipt.status, role, id: problem.id,
+          statement: problem.statement, statementHash: guard.statementHash, sourceHash: guard.sourceHash,
+          models: receipt.models.map(m => ({ module: m.module, sha256: m.sha256 })), axioms },
+        coverage: { complete: true, scope: 'this theorem about the models listed' },
+        limitations: [role === 'counterexample' ? 'A counterexample about the model, not yet about the real code.' : 'A property of the model.'] });
+      await (await openLedger(root, { create: true })).append(record);
+      receipt.evidenceId = record.evidenceId;
+    } catch (error) { receipt.ledgerError = error.message; }
+  }
   await writeFile(path.join(receiptDir, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
   // The manifest lets anyone recheck the proof later with: node formal/src/cli.mjs verify problem.json <id>.lean
   await writeFile(path.join(receiptDir, 'problem.json'), JSON.stringify({ id: problem.id, statement: problem.statement,
@@ -205,6 +221,7 @@ export async function solve({ problem: input, maxCompilerCalls = 48, timeoutMs =
 /** Record a security finding and run the filing gate on it. Receipts are resolved against exportDir. */
 export async function recordFinding({ finding, exportDir }, { root = PROJECT_ROOT } = {}) {
   if (typeof exportDir !== 'string' || !path.isAbsolute(exportDir)) throw new GuardError('exportDir must be an absolute path');
+  if (finding?.schemaVersion === 2) return recordFindingV2({ finding, exportDir }, { root });
   const { gateFinding } = await import('./findings.mjs');
   const result = await gateFinding(finding, { baseDir: exportDir });
   const directory = path.join(exportDir, 'findings');
@@ -214,6 +231,78 @@ export async function recordFinding({ finding, exportDir }, { root = PROJECT_ROO
   return { ...result, file: path.relative(exportDir, file),
     next: result.status === 'FILEABLE' ? 'The finding passed the filing gate. A person still decides whether to report it.'
       : `Held as ${result.classification}. Fix what the reasons name, or report it as what it is (hardening, documentation, configuration note), not as a vulnerability.` };
+}
+
+/** Gate a version-2 finding against the ledger and store the result with copies of its evidence. */
+async function recordFindingV2({ finding, exportDir }, { root }) {
+  const { gateFindingV2 } = await import('./claims.mjs');
+  const { openLedger } = await import('./ledger.mjs');
+  const ledger = await openLedger(root, { create: true });
+  const result = await gateFindingV2(finding, ledger);
+  const cited = Object.values(result.claims).flatMap(c => c.evidence.map(e => e.id));
+  await ledger.exportTo(exportDir, cited);
+  const directory = path.join(exportDir, 'findings');
+  await mkdir(directory, { recursive: true });
+  const file = path.join(directory, `${result.id}.json`);
+  await writeFile(file, JSON.stringify({ ...result, gatedAt: new Date().toISOString(), toolVersion: TOOL_VERSION }, null, 2) + '\n');
+  return { ...result, file: path.relative(exportDir, file),
+    next: result.fileableAs ? `Ready to report as a ${result.fileableAs}. A person still decides whether to report it.`
+      : result.tier === 'NOT-ESTABLISHED' ? 'Not established yet. Add the evidence the reasons name.'
+      : `A ${result.tier.toLowerCase()} finding that is not ready to report yet. Add what the readiness list names.` };
+}
+
+async function record(root, evidence) {
+  const { openLedger } = await import('./ledger.mjs');
+  await (await openLedger(root, { create: true })).append(evidence);
+  return { status: 'RECORDED', evidenceId: evidence.evidenceId, predicateType: evidence.predicateType,
+    confidence: evidence.confidence, payload: evidence.payload, coverage: evidence.coverage, limitations: evidence.limitations };
+}
+
+/** Cite lines of a real file, optionally linking a model definition to them. */
+export async function citeSourceTool(args, { root = PROJECT_ROOT } = {}) {
+  const { citeSource } = await import('./sources.mjs');
+  return record(root, await citeSource(args, { fvaRoot: root }));
+}
+
+/** Search a declared corpus for prior reports and record what was covered. */
+export async function searchPriorArtTool(args, { root = PROJECT_ROOT } = {}) {
+  const { searchPriorArt } = await import('./sources.mjs');
+  return record(root, await searchPriorArt(args));
+}
+
+/** Record a reviewer's verdict on one claim of a finding. A contradiction blocks the claim. */
+export async function recordReview({ findingId, claim, stance, reason, citations = [], reviewer }, { root = PROJECT_ROOT } = {}) {
+  const { CLAIMS } = await import('./claims.mjs');
+  const { makeEvidence } = await import('./evidence.mjs');
+  const { openLedger } = await import('./ledger.mjs');
+  if (typeof findingId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(findingId)) throw new GuardError('findingId must name the finding');
+  if (!CLAIMS.includes(claim)) throw new GuardError(`claim must be one of: ${CLAIMS.join(', ')}`);
+  if (!['supports', 'contradicts'].includes(stance)) throw new GuardError('stance must be supports or contradicts');
+  if (typeof reason !== 'string' || reason.trim().length < 10) throw new GuardError('reason must explain the verdict');
+  if (typeof reviewer !== 'string' || !reviewer.trim()) throw new GuardError('reviewer must name the reviewing agent or person');
+  if (!Array.isArray(citations) || (stance === 'contradicts' && !citations.length))
+    throw new GuardError('a contradiction must cite at least one evidence record, for example a source citation');
+  const ledger = await openLedger(root, { create: true });
+  for (const id of citations) {
+    const got = await ledger.get(id);
+    if (!got.ok) throw new GuardError(`citation ${id}: ${got.reason}`);
+  }
+  return record(root, makeEvidence({ predicateType: 'fva.review', producer: { tool: 'fva_record_review', toolVersion: TOOL_VERSION },
+    confidence: 'inferred', claimRef: `${findingId}#${claim}`, stance,
+    payload: { reviewer: reviewer.trim(), reason: reason.trim(), citations },
+    limitations: ['A reviewer\'s judgement. It can block a claim; it can never satisfy one.'] }));
+}
+
+/** Read one sealed record, or verify the whole ledger. */
+export async function ledgerTool({ evidenceId } = {}, { root = PROJECT_ROOT } = {}) {
+  const { openLedger } = await import('./ledger.mjs');
+  const ledger = await openLedger(root, { create: true });
+  if (evidenceId === undefined) {
+    const result = await ledger.verify();
+    return { status: result.ok ? 'INTACT' : 'DAMAGED', ...result };
+  }
+  const got = await ledger.get(evidenceId);
+  return got.ok ? { status: 'FOUND', record: got.record, seq: got.entry.seq } : { status: 'NOT_VALID', reason: got.reason };
 }
 
 export { sha256 };

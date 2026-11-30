@@ -21,7 +21,15 @@ every other result as unproved, never as true or false.
 | `fva_check` | Your interactive loop. Send the theorem and a partial proof. You get `OPEN` with the remaining goals, `CLOSED`, or `ERROR` with messages located by proof line. Send an empty proof to see the first goal. |
 | `fva_solve` | The built-in bounded search. It finds easy proofs, such as concrete computations, at no model cost. |
 | `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. It writes a receipt. Pass `exportDir` to copy the proof, receipt and model into the user's project. Pass `role: "counterexample"` for a theorem that shows the model breaking a rule. |
-| `fva_record_finding` | The filing gate for security findings. It checks the threat model, configuration, claim source, reachability, a harmless reproduction and prior reports, and returns `FILEABLE` or `HELD` with a reason. |
+| `fva_cite_source` | Records that a real file holds a quote on given lines; refuses if it does not. With `about: {model, definition}` it links a model definition to the source it models. |
+| `fva_search_prior_art` | Searches declared advisories, changelogs or commit logs and records exactly what was covered. |
+| `fva_record_finding` | The filing gate. A version-2 finding cites evidence IDs per claim; the gate reads the sealed records and returns a tier (`VULNERABILITY`, `HARDENING`, `NOT-ESTABLISHED`) and whether it is ready to report. |
+| `fva_record_review` | A reviewer's verdict on one claim. A contradiction blocks the claim; support never satisfies one. |
+| `fva_ledger` | Verify the evidence ledger, or read one sealed record. |
+
+Reproductions are not an MCP tool. Run them from your own shell with
+`node formal/src/cli.mjs witness ... -- <command>`, so your host approves each
+command; the witness records and seals what the run did.
 
 A problem is `{ id, statement, imports, opens }`. The statement is the full
 declaration through its type, without `:=`. `id` is the theorem name.
@@ -30,9 +38,9 @@ declaration through its type, without `:=`. `id` is the theorem name.
 
 If the claim is about a security boundary, or a finding may go to a vendor or a
 disclosure program, read [security.md](security.md) first and follow its steps S1
-to S8 around the workflow below. Write the threat model before the model. A
-security finding leaves the project only when `fva_record_finding` returns
-`FILEABLE`.
+to S9 around the workflow below. Write the threat model before the model. Tools
+produce the evidence and you cite it by ID; a security finding leaves the project
+only when `fva_record_finding` (version 2) returns a `fileableAs` value.
 
 ## Workflow
 
@@ -110,7 +118,8 @@ fields), `split`, `cases h : q.field with`, `omega` (with `push_cast` for
 ### 5. Confirm a counterexample against the real code
 
 Verify the counterexample with `role: "counterexample"`. Its receipt says
-`evidence: model-only`, because the model can be wrong.
+`evidence: model-only`, because the model can be wrong, and names the sealed
+`evidenceId` to cite.
 
 Before you report a bug, run the real code on the same call sequence: an existing
 unit test, a new test, or a small harness. Report the bug only if the real code

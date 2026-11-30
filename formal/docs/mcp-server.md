@@ -92,3 +92,45 @@ every reason:
 server. It exits 0 for `FILEABLE` and 1 for `HELD`. The record format and the
 steps that fill it are in
 [`skills/formal-verify-anything/security.md`](../../skills/formal-verify-anything/security.md).
+
+## Evidence ledger (finding schema version 2)
+
+Every evidence-producing tool seals a record into `<FVA_ROOT>/.fva/ledger/`:
+`records/<evidenceId>.json` and an append-only `chain.jsonl`. Each chain entry
+carries an HMAC over the record digest and the previous entry, keyed by
+`<FVA_ROOT>/.fva/ledger.key` (created on first use, mode 0600). A record's ID is
+derived from its content digest, so an edited record is a different record; an
+entry written without the key fails its MAC. `fva_ledger` (or
+`node formal/src/cli.mjs ledger verify`) checks every link, MAC and digest.
+
+| Producer | Predicate | Authority | Confidence |
+| --- | --- | --- | --- |
+| `fva_verify` (VERIFIED only) | `fva.proof` | `lean-kernel` | `inferred` |
+| `fva_cite_source` | `fva.source-citation` | `filesystem-read` | `derived` |
+| `fva_cite_source` with `about` | `fva.model-fidelity` | `filesystem-read` | `derived` |
+| `fva_search_prior_art` | `fva.prior-art` | `corpus-search` | `derived` |
+| `cli.mjs witness` | `fva.reproduction` | `process-execution` | `observed` (if the run completed) |
+| `fva_record_review` | `fva.review` | `agent-assertion` | `inferred` |
+
+`fva_cite_source` and `fva_search_prior_art` read only files inside the current
+directory or `FVA_SOURCE_ROOTS` (a path-delimited list).
+
+The witness is deliberately a CLI command, not an MCP tool: an MCP tool that runs
+arbitrary commands would bypass the host's approval of shell commands. Run it from
+the agent's shell. It never uses a shell itself, records the exact argv, and with
+`--net loopback-only` runs the command in a fresh user and network namespace
+(`unshare -rn`, loopback brought up) where only 127.0.0.0/8 is reachable.
+
+A version-2 finding (`fva_record_finding` with `schemaVersion: 2`) lists claims
+and evidence IDs; the gate in `formal/src/claims.mjs` holds the requirements and
+returns `tier` (`VULNERABILITY`, `HARDENING`, `NOT-ESTABLISHED`) and `fileableAs`.
+`node formal/src/cli.mjs gate <finding.json> --replay` re-runs every cited
+reproduction. Version-1 findings are still accepted for old records.
+
+## Checking the gate itself
+
+- `node formal/scripts/bench-gate.mjs` runs the gate over labelled cases (the
+  synthetic public split by default, or `--cases DIR` for a private split) and
+  exits 1 on any case whose tier or readiness changed.
+- `node formal/scripts/mutate-gate.mjs` flips one operator at a time in the gate,
+  ledger and evidence code and reports any mutant the tests do not kill.

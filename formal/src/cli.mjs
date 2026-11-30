@@ -25,7 +25,11 @@ Usage:
       [--timeout-ms N] [--call-timeout-ms N] [--proposer-timeout-ms N]
       [--max-proposal-rounds N] [--heartbeats N]
   node formal/src/cli.mjs verify <problem-or-dataset.json> <proof.lean> [--id ID] [--call-timeout-ms N]
-  node formal/src/cli.mjs gate <finding.json>
+  node formal/src/cli.mjs gate <finding.json> [--replay]
+  node formal/src/cli.mjs witness --decision accept|reject|value|gain [--gain KIND]
+      --expect PATTERN --target FILE [--net inherit|loopback-only] [--timeout-ms N]
+      [--cwd DIR] [--claim FINDING#CLAIM] -- <command> [args...]
+  node formal/src/cli.mjs ledger verify | ledger show <evidenceId>
 
 solve defaults to deterministic-v2 and fresh Lean processes. Model proposers are
 explicit: claude uses the Claude Code CLI (a Claude login or ANTHROPIC_API_KEY) and
@@ -40,6 +44,14 @@ doctor checks command versions and pinned local configuration; it installs nothi
 With --proposer claude or codex it also checks that CLI and its authentication,
 without making a model request. Actual token usage is recorded from the provider
 CLI; the token allowance is an admission threshold, not a provider billing cap.
+
+witness runs a reproduction without a shell, records the exact argv, the exit
+code and a digest of the output, checks the output against --expect, and seals the
+record into the evidence ledger of FVA_ROOT. Run it from your own shell, so your
+host approves the command. --net loopback-only runs it in a fresh network
+namespace where only 127.0.0.0/8 is reachable. Exit 0 when the output matched.
+
+ledger verify checks every link, MAC and digest of the evidence ledger.
 
 gate runs the filing gate on a finding record (see skills/formal-verify-anything/
 security.md). Receipt paths in the record are resolved against the record's
@@ -316,6 +328,66 @@ async function verify(args) {
   return verified ? 0 : 1;
 }
 
+async function gateV2(finding, fvaRoot, replayFlag) {
+  const { openLedger } = await runtimeModule('ledger');
+  const { gateFindingV2 } = await runtimeModule('claims');
+  const ledger = await openLedger(fvaRoot);
+  const result = await gateFindingV2(finding, ledger);
+  if (replayFlag) {
+    const { replay } = await runtimeModule('witness');
+    const runs = Object.values(result.claims).flatMap(c => c.evidence).filter(e => e.qualifies).map(e => e.id);
+    result.replays = [];
+    for (const id of [...new Set(runs)]) {
+      const got = await ledger.get(id);
+      if (got.ok && got.record.predicateType === 'fva.reproduction') result.replays.push(await replay(got.record));
+    }
+    const failed = result.replays.filter(r => !r.matched);
+    if (failed.length) { result.fileableAs = null; result.readiness.push(`replay: ${failed.length} reproduction(s) no longer match`); }
+  }
+  console.log(JSON.stringify(result, null, 2));
+  return result.fileableAs ? 0 : 1;
+}
+
+async function witnessCommand(args, fvaRoot) {
+  const split = args.indexOf('--');
+  if (split < 0) throw new CliError('witness needs -- before the command');
+  const flags = args.slice(0, split), argv = args.slice(split + 1);
+  const known = new Set(['--decision', '--gain', '--expect', '--target', '--net', '--timeout-ms', '--cwd', '--claim']);
+  const options = {};
+  for (let i = 0; i < flags.length; i += 2) {
+    if (!known.has(flags[i]) || flags[i + 1] === undefined) throw new CliError(`Unknown or incomplete witness option: ${flags[i]}`);
+    options[flags[i]] = flags[i + 1];
+  }
+  const { witness } = await runtimeModule('witness');
+  const { openLedger } = await runtimeModule('ledger');
+  const timeout = options['--timeout-ms'] === undefined ? 120000 : Number(options['--timeout-ms']);
+  const record = await witness({ argv, cwd: path.resolve(options['--cwd'] ?? process.cwd()), expect: options['--expect'],
+    decision: options['--decision'], gain: options['--gain'], target: options['--target'] && path.resolve(options['--target']),
+    network: options['--net'] ?? 'inherit', timeoutMs: timeout, claimRef: options['--claim'] ?? null });
+  await (await openLedger(fvaRoot, { create: true })).append(record);
+  const p = record.payload;
+  console.log(JSON.stringify({ status: 'RECORDED', evidenceId: record.evidenceId, matched: p.matched, confidence: record.confidence,
+    exitCode: p.exitCode, timedOut: p.timedOut, isolation: record.environment.isolation, stdoutHead: p.stdoutHead.slice(0, 1000),
+    stderrHead: p.stderrHead.slice(0, 1000) }, null, 2));
+  return p.matched ? 0 : 1;
+}
+
+async function ledgerCommand(args, fvaRoot) {
+  const { openLedger } = await runtimeModule('ledger');
+  const ledger = await openLedger(fvaRoot);
+  if (args[0] === 'verify' && args.length === 1) {
+    const result = await ledger.verify();
+    console.log(JSON.stringify({ status: result.ok ? 'INTACT' : 'DAMAGED', ...result }, null, 2));
+    return result.ok ? 0 : 1;
+  }
+  if (args[0] === 'show' && args.length === 2) {
+    const got = await ledger.get(args[1]);
+    console.log(JSON.stringify(got.ok ? { status: 'FOUND', record: got.record, seq: got.entry.seq } : { status: 'NOT_VALID', reason: got.reason }, null, 2));
+    return got.ok ? 0 : 1;
+  }
+  throw new CliError('ledger takes: verify | show <evidenceId>');
+}
+
 export async function main(argv = process.argv.slice(2)) {
   if (argv[0] === 'mcp') {
     if (argv.length !== 1) throw new CliError('mcp takes no options');
@@ -335,12 +407,20 @@ export async function main(argv = process.argv.slice(2)) {
     console.log(JSON.stringify(report, null, 2));
     return ['PLANNED', 'APPLIED'].includes(report.status) ? 0 : 1;
   }
+  const fvaRoot = path.resolve(process.env.FVA_ROOT ?? PROJECT_ROOT);
+  if (argv[0] === 'witness') return witnessCommand(argv.slice(1), fvaRoot);
+  if (argv[0] === 'ledger') return ledgerCommand(argv.slice(1), fvaRoot);
   if (argv[0] === 'gate') {
-    if (argv.length !== 2) throw new CliError('gate expects one finding.json');
-    const file = path.resolve(argv[1]);
+    const replayFlag = argv.includes('--replay');
+    const rest = argv.slice(1).filter(word => word !== '--replay');
+    if (rest.length !== 1) throw new CliError('gate expects one finding.json');
+    const file = path.resolve(rest[0]);
     let finding;
     try { finding = JSON.parse(await readFile(file, 'utf8')); }
-    catch (error) { throw new CliError(`cannot read ${argv[1]}: ${error.message}`); }
+    catch (error) { throw new CliError(`cannot read ${rest[0]}: ${error.message}`); }
+    const input = finding.finding ?? finding;
+    if (input?.schemaVersion === 2) return gateV2(input, fvaRoot, replayFlag);
+    if (replayFlag) throw new CliError('--replay needs a version-2 finding');
     const { gateFinding } = await runtimeModule('findings');
     // fva_record_finding resolves receipts against exportDir and stores the record in
     // <exportDir>/findings/, so a record in a findings/ folder resolves against its parent.

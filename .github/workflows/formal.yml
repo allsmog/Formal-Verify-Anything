@@ -50,6 +50,8 @@ jobs:
           lake build
       - name: Check admission, rollback, and actual kernel rejection
         run: FVA_INTEGRATION=1 npm test --prefix formal
+      - name: Measure the filing gate against its labelled cases
+        run: node formal/scripts/bench-gate.mjs
       - name: Check frozen evaluation accounting and cleanup
         run: node --test benchmarks/v2/integrity.test.mjs
       - name: Recompile every recorded successful proof
