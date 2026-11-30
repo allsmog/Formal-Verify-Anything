@@ -49,6 +49,8 @@ Version 0.2 includes final-verification-aware repair, an optional persistent Lea
 exploration worker, a frozen 24-problem holdout comparison, and an audited
 atomic-token security model.
 
+[Cite Formal Verify Anything](CITATION.cff)
+
 ## Quick start
 
 Prerequisites: Node.js 22 or later, Git, and [elan](https://github.com/leanprover/elan).
@@ -239,6 +241,10 @@ No original benchmark proof bodies are available to the policy. Imports of
 or admitted declarations.
 
 ## Security example
+
+[![Recorded Lean 4 proof trace for at-most-once token authorization](assets/guided-proof-trace.gif)](examples/security/runs/2026-11-25T17-51-49-617Z-guided-demo/results.md)
+
+This guided run verifies a property of an abstract token model using a supplied proof strategy. [Read the trace and proof](examples/security/runs/2026-11-25T17-51-49-617Z-guided-demo/results.md).
 
 [The atomic-token example](examples/security/README.md) defines a fresh/spent
 state machine with authorized consumption and denied self-loops. Its four
