@@ -119,6 +119,10 @@ test('the gate command exits 0 for FILEABLE, 1 for HELD and 2 for a malformed re
   const result = await runProcess(process.execPath, [cli, 'gate', file]);
   assert.equal(result.exitCode, 1);
   assert.equal(JSON.parse(result.stdout).classification, 'OUT_OF_THREAT_MODEL');
+  await mkdir(path.join(dir, 'findings'));
+  const stored = path.join(dir, 'findings', 'F-1.json');
+  await writeFile(stored, JSON.stringify(fileable()));
+  assert.equal((await runProcess(process.execPath, [cli, 'gate', stored])).exitCode, 0, 'a record in findings/ resolves receipts against its parent');
   await writeFile(file, JSON.stringify({ id: 'x' }));
   assert.equal((await runProcess(process.execPath, [cli, 'gate', file])).exitCode, 2);
 }));

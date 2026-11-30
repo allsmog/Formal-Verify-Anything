@@ -43,7 +43,9 @@ CLI; the token allowance is an admission threshold, not a provider billing cap.
 
 gate runs the filing gate on a finding record (see skills/formal-verify-anything/
 security.md). Receipt paths in the record are resolved against the record's
-directory. It exits 0 only for FILEABLE; a HELD finding exits 1.
+directory, or against its parent when the record is in a findings/ directory
+(where fva_record_finding stores it). It exits 0 only for FILEABLE; a HELD
+finding exits 1.
 
 setup connects FVA to your agent: it registers the MCP server and installs the
 formal-verify-anything skill. Without --apply it only prints the plan.
@@ -340,7 +342,11 @@ export async function main(argv = process.argv.slice(2)) {
     try { finding = JSON.parse(await readFile(file, 'utf8')); }
     catch (error) { throw new CliError(`cannot read ${argv[1]}: ${error.message}`); }
     const { gateFinding } = await runtimeModule('findings');
-    const result = await gateFinding(finding.finding ?? finding, { baseDir: path.dirname(file) });
+    // fva_record_finding resolves receipts against exportDir and stores the record in
+    // <exportDir>/findings/, so a record in a findings/ folder resolves against its parent.
+    const directory = path.dirname(file);
+    const baseDir = path.basename(directory) === 'findings' ? path.dirname(directory) : directory;
+    const result = await gateFinding(finding.finding ?? finding, { baseDir });
     console.log(JSON.stringify(result, null, 2));
     return result.status === 'FILEABLE' ? 0 : 1;
   }
