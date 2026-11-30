@@ -10,7 +10,11 @@ import { GuardError } from './guard.mjs';
 export const FINDING_SCHEMA_VERSION = 1;
 
 export const CLAIM_SOURCES = ['vendor-advisory', 'vendor-docs', 'code-comment', 'test', 'prover'];
-export const CONTROLLERS = ['attacker', 'default', 'operator', 'admin'];
+// attacker: the attacker sets it. default: the shipped default. license: a feature of a
+// paid plan, a supported configuration. normal-use: an ordinary, documented action of a
+// privileged user that the finding relies on (for example changing a role or configuring
+// a feature). operator and admin: a non-default, security-relevant choice; these hold.
+export const CONTROLLERS = ['attacker', 'default', 'license', 'normal-use', 'operator', 'admin'];
 export const EVIDENCE_LEVELS = ['model-only', 'source-read', 'reproduced'];
 
 // Ordered from the most fundamental reason to the most fixable one. The first
@@ -140,8 +144,13 @@ export async function gateFinding(input, { baseDir = process.cwd() } = {}) {
   const operatorSettings = finding.configuration.preconditions.filter(p => p.controlledBy === 'operator' || p.controlledBy === 'admin');
   if (operatorSettings.length)
     block('CONFIG_DEPENDENT', `Needs operator-chosen settings: ${operatorSettings.map(p => `${p.setting}=${p.value}`).join(', ')}. Report as hardening or documentation unless the vendor treats that setting as untrusted.`);
-  else if (!finding.configuration.defaultConfiguration)
+  else if (!finding.configuration.defaultConfiguration && !finding.configuration.preconditions.some(p => p.controlledBy === 'license' || p.controlledBy === 'normal-use'))
     block('CONFIG_DEPENDENT', 'The finding does not hold in the default configuration, and no precondition names who controls the difference.');
+  const notes = [];
+  for (const p of finding.configuration.preconditions.filter(p => p.controlledBy === 'license'))
+    notes.push(`Needs the paid-plan feature ${p.setting}. State the plan in the report; lower severity one step if the plan is uncommon.`);
+  for (const p of finding.configuration.preconditions.filter(p => p.controlledBy === 'normal-use'))
+    notes.push(`Relies on ordinary use: ${p.setting}. Check that the vendor documents this as normal use, not as an unsafe choice.`);
 
   if (!finding.reachability.inputDomainMatchesEntryPoint)
     block('UNREACHABLE_INPUT', `The counterexample uses inputs that ${t.entryPoint} does not deliver (it delivers ${t.inputType}). Show a path from the entry point, or drop the finding.`);
@@ -170,7 +179,7 @@ export async function gateFinding(input, { baseDir = process.cwd() } = {}) {
     : r.level === 'source-read' ? 'source-read' : 'model-only';
   return {
     status: classification === 'FILEABLE' ? 'FILEABLE' : 'HELD',
-    classification, evidence, reasons, receipts, finding,
+    classification, evidence, reasons, notes, receipts, finding,
     wording: evidence === 'reproduced' ? 'You may call this a confirmed defect.'
       : 'Do not call this confirmed. Say "the model predicts" or "the source suggests" and name what is still unchecked.',
   };

@@ -67,6 +67,18 @@ test('each failed check holds the finding with its own classification', () => wi
   }
 }));
 
+test('a paid-plan feature or an ordinary admin action is noted, not held', () => withReceipt(async dir => {
+  const finding = fileable();
+  finding.configuration = { defaultConfiguration: false, preconditions: [
+    { setting: 'plan feature X', value: 'on', controlledBy: 'license' },
+    { setting: 'the owner changes a role', value: 'done', controlledBy: 'normal-use' }] };
+  const result = await gateFinding(finding, { baseDir: dir });
+  assert.equal(result.status, 'FILEABLE');
+  assert.equal(result.notes.length, 2);
+  finding.configuration.preconditions.push({ setting: 'UNSAFE_MODE', value: 'true', controlledBy: 'operator' });
+  assert.equal((await gateFinding(finding, { baseDir: dir })).classification, 'CONFIG_DEPENDENT');
+}));
+
 test('the most fundamental reason wins and every reason is listed', () => withReceipt(async dir => {
   const finding = fileable();
   finding.reproduction.level = 'model-only';

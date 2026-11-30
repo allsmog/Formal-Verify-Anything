@@ -51,9 +51,19 @@ fails is a hardening note, not a vulnerability.
 
 Model operator and administrator settings (environment variables, instance
 settings, allowlists, admin-only forms) as fixed parameters. Record the default
-value of each one. A finding that holds only for a non-default operator setting is
-`CONFIG_DEPENDENT`. Report it as hardening or documentation, unless the vendor
-says that setting is untrusted.
+value of each one, and who controls each precondition:
+
+| `controlledBy` | Meaning | Gate |
+| --- | --- | --- |
+| `attacker` | The attacker sets it. | passes |
+| `default` | The shipped default. | passes |
+| `license` | A feature of a paid plan. It is a supported configuration. | passes, with a note |
+| `normal-use` | An ordinary, documented action of a privileged user that the finding relies on, for example the owner changing a role or configuring a feature. | passes, with a note |
+| `operator`, `admin` | A non-default, security-relevant choice, for example enabling an unsafe mode or allowlisting extra modules. | holds as `CONFIG_DEPENDENT` |
+
+Report a `CONFIG_DEPENDENT` finding as hardening or documentation, unless the
+vendor says that setting is untrusted. Do not use `normal-use` for a setting the
+vendor documents as unsafe.
 
 ## S4. Type the input at the entry point
 
@@ -113,7 +123,7 @@ The record:
   "threatModel": { "attacker": "role", "attackerIsOperator": false, "entryPoint": "where input enters", "inputType": "what it delivers",
     "baseline": "what the role can already do", "gain": "what it gets beyond that", "exceedsBaseline": true,
     "vendorThreatModel": "quote and source" },
-  "configuration": { "defaultConfiguration": true, "preconditions": [ { "setting": "NAME", "value": "v", "controlledBy": "attacker | default | operator | admin" } ] },
+  "configuration": { "defaultConfiguration": true, "preconditions": [ { "setting": "NAME", "value": "v", "controlledBy": "attacker | default | license | normal-use | operator | admin" } ] },
   "reachability": { "path": "entry -> ... -> sink", "inputDomainMatchesEntryPoint": true, "evidence": "model-only | source-read | reproduced" },
   "counterexampleReceipts": [ "relative/path/to/receipt.json" ],
   "reproduction": { "level": "model-only | source-read | reproduced", "benign": true, "command": "", "expected": "", "observed": "", "environment": "version" },
