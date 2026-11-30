@@ -25,6 +25,7 @@ Usage:
       [--timeout-ms N] [--call-timeout-ms N] [--proposer-timeout-ms N]
       [--max-proposal-rounds N] [--heartbeats N]
   node formal/src/cli.mjs verify <problem-or-dataset.json> <proof.lean> [--id ID] [--call-timeout-ms N]
+  node formal/src/cli.mjs gate <finding.json>
 
 solve defaults to deterministic-v2 and fresh Lean processes. Model proposers are
 explicit: claude uses the Claude Code CLI (a Claude login or ANTHROPIC_API_KEY) and
@@ -39,6 +40,10 @@ doctor checks command versions and pinned local configuration; it installs nothi
 With --proposer claude or codex it also checks that CLI and its authentication,
 without making a model request. Actual token usage is recorded from the provider
 CLI; the token allowance is an admission threshold, not a provider billing cap.
+
+gate runs the filing gate on a finding record (see skills/formal-verify-anything/
+security.md). Receipt paths in the record are resolved against the record's
+directory. It exits 0 only for FILEABLE; a HELD finding exits 1.
 
 setup connects FVA to your agent: it registers the MCP server and installs the
 formal-verify-anything skill. Without --apply it only prints the plan.
@@ -327,6 +332,17 @@ export async function main(argv = process.argv.slice(2)) {
     const report = await (await runtimeModule('setup')).setup({ agent, apply });
     console.log(JSON.stringify(report, null, 2));
     return ['PLANNED', 'APPLIED'].includes(report.status) ? 0 : 1;
+  }
+  if (argv[0] === 'gate') {
+    if (argv.length !== 2) throw new CliError('gate expects one finding.json');
+    const file = path.resolve(argv[1]);
+    let finding;
+    try { finding = JSON.parse(await readFile(file, 'utf8')); }
+    catch (error) { throw new CliError(`cannot read ${argv[1]}: ${error.message}`); }
+    const { gateFinding } = await runtimeModule('findings');
+    const result = await gateFinding(finding.finding ?? finding, { baseDir: path.dirname(file) });
+    console.log(JSON.stringify(result, null, 2));
+    return result.status === 'FILEABLE' ? 0 : 1;
   }
   const args = parseArguments(argv);
   if (args.command === 'help') { process.stdout.write(HELP); return 0; }

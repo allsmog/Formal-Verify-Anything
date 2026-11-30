@@ -120,7 +120,10 @@ export async function check({ problem: input, proof, heartbeats }, { root = PROJ
 }
 
 /** The final gate: two fresh compilations of the standalone proof and the kernel audit. */
-export async function verify({ problem: input, proof, heartbeats, exportDir }, { root = PROJECT_ROOT } = {}) {
+const ROLES = ['property', 'counterexample'];
+
+export async function verify({ problem: input, proof, heartbeats, exportDir, role = 'property' }, { root = PROJECT_ROOT } = {}) {
+  if (!ROLES.includes(role)) throw new GuardError('role must be "property" or "counterexample"');
   const problem = validateProblem(input);
   const models = await assertModelImports(root, problem.imports);
   const body = proofText(proof);
@@ -156,6 +159,9 @@ export async function verify({ problem: input, proof, heartbeats, exportDir }, {
     id: problem.id, statement: problem.statement, statementHash: guard.statementHash, sourceHash: guard.sourceHash,
     imports: problem.imports, opens: problem.opens, heartbeats: budget, checks, modelsUnchanged,
     models: models.map(m => ({ module: m.module, path: m.path, sha256: m.sha256, reviewed: false })),
+    role,
+    ...(role === 'counterexample' ? { evidence: 'model-only',
+      evidenceNote: 'This proves a counterexample about the model. It is not a confirmed defect until the real code shows the same wrong decision with a harmless input. Record the finding with fva_record_finding.' } : {}),
     trust: 'The kernel checked this proof about the models listed. A person must still review that each model matches the real code.',
     verifiedAt: new Date().toISOString(),
   };
@@ -194,6 +200,20 @@ export async function solve({ problem: input, maxCompilerCalls = 48, timeoutMs =
     compilerCalls: result.metrics.compilerCalls, runDirectory: path.relative(root, outputDir),
     next: proof ? 'The search passed the final gate. Call fva_verify with this proof to record a receipt.'
       : 'The bounded search failed. That says nothing about truth. Write the proof yourself with fva_check.' };
+}
+
+/** Record a security finding and run the filing gate on it. Receipts are resolved against exportDir. */
+export async function recordFinding({ finding, exportDir }, { root = PROJECT_ROOT } = {}) {
+  if (typeof exportDir !== 'string' || !path.isAbsolute(exportDir)) throw new GuardError('exportDir must be an absolute path');
+  const { gateFinding } = await import('./findings.mjs');
+  const result = await gateFinding(finding, { baseDir: exportDir });
+  const directory = path.join(exportDir, 'findings');
+  await mkdir(directory, { recursive: true });
+  const file = path.join(directory, `${result.finding.id}.json`);
+  await writeFile(file, JSON.stringify({ ...result, gatedAt: new Date().toISOString(), toolVersion: TOOL_VERSION }, null, 2) + '\n');
+  return { ...result, file: path.relative(exportDir, file),
+    next: result.status === 'FILEABLE' ? 'The finding passed the filing gate. A person still decides whether to report it.'
+      : `Held as ${result.classification}. Fix what the reasons name, or report it as what it is (hardening, documentation, configuration note), not as a vulnerability.` };
 }
 
 export { sha256 };

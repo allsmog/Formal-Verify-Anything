@@ -5,9 +5,9 @@
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { check, doctor, readModelTool, solve, verify, writeModelTool, PROJECT_ROOT } from './tools.mjs';
+import { check, doctor, readModelTool, recordFinding, solve, verify, writeModelTool, PROJECT_ROOT } from './tools.mjs';
 
-const SERVER = { name: 'formal-verify-anything', version: '0.3.0' };
+const SERVER = { name: 'formal-verify-anything', version: '0.4.0' };
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 const problemSchema = {
@@ -26,7 +26,8 @@ const INSTRUCTIONS = `Formal Verify Anything gives you Lean 4 and Mathlib as a p
 You write the model and the proofs. Lean decides. Nothing is verified until fva_verify returns VERIFIED.
 Workflow: fva_doctor once; fva_write_model for a definitions-only Lean model of the code; fva_check to see goals and errors while you build a proof; fva_solve for easy goals; fva_verify for the final, audited result.
 A failed search or a proof you cannot find says nothing about whether a claim is true. Report it as unproved.
-For a suspected bug, prove a concrete counterexample, then confirm it against the real code.`;
+For a suspected bug, prove a concrete counterexample, verify it with role "counterexample", then confirm it against the real code.
+A counterexample receipt is evidence about the model only. Before you call anything a security finding, record it with fva_record_finding: the filing gate checks the attacker, the entry point, the configuration, the source of the claim, a harmless reproduction and prior reports.`;
 
 const TOOLS = [
   { name: 'fva_doctor', description: 'Check that Lean, Mathlib and the FVA bridge are ready, and list the models that exist. Makes no changes.',
@@ -52,8 +53,14 @@ const TOOLS = [
     inputSchema: { type: 'object', additionalProperties: false, required: ['problem', 'proof'], properties: {
       problem: problemSchema, proof: proofSchema,
       heartbeats: { type: 'integer', description: 'Lean heartbeat limit. Default 400000.' },
-      exportDir: { type: 'string', description: 'Optional absolute directory. The proof, receipt and models are copied to <exportDir>/<id>/.' } } },
+      exportDir: { type: 'string', description: 'Optional absolute directory. The proof, receipt and models are copied to <exportDir>/<id>/.' },
+      role: { type: 'string', enum: ['property', 'counterexample'], description: 'property (default): the theorem states that the code keeps a rule. counterexample: the theorem shows the model breaking a rule. A counterexample receipt is marked model-only evidence.' } } },
     run: args => verify(args) },
+  { name: 'fva_record_finding', description: 'Record a suspected security finding and run the filing gate. The gate needs the attacker and what that attacker can already do, the entry point and the input type it delivers, who controls each configuration precondition, where the broken claim comes from, the evidence for the path from the entry point, a harmless reproduction against the real code, and the prior reports searched. It returns FILEABLE or HELD with a classification (OUT_OF_THREAT_MODEL, CONFIG_DEPENDENT, UNREACHABLE_INPUT, HARDENING, NEEDS_REPRODUCTION, NEEDS_PRIOR_ART_CHECK, POSSIBLE_DUPLICATE, NO_COUNTEREXAMPLE) and writes <exportDir>/findings/<id>.json. See the skill reference security.md for every field.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['finding', 'exportDir'], properties: {
+      finding: { type: 'object', description: 'The finding record: id, title, claim {text, source {kind, reference, quote}}, threatModel {attacker, attackerIsOperator, entryPoint, inputType, baseline, gain, exceedsBaseline, vendorThreatModel}, configuration {defaultConfiguration, preconditions [{setting, value, controlledBy}]}, reachability {path, inputDomainMatchesEntryPoint, evidence}, counterexampleReceipts [paths relative to exportDir], reproduction {level, benign, command, expected, observed, environment}, priorArt {searched, matches}.' },
+      exportDir: { type: 'string', description: 'The absolute directory that holds the exported receipts. The record is written to <exportDir>/findings/<id>.json.' } } },
+    run: args => recordFinding(args) },
 ];
 
 const send = message => process.stdout.write(JSON.stringify(message) + '\n');

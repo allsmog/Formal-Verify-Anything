@@ -65,7 +65,7 @@ test('the MCP server answers initialize and tools/list, and refuses bad input as
     assert.equal(init.result.serverInfo.name, 'formal-verify-anything');
     assert.match(init.result.instructions, /fva_verify/);
     const tools = (await client.call('tools/list', {})).result.tools.map(t => t.name);
-    assert.deepEqual(tools, ['fva_doctor', 'fva_write_model', 'fva_read_model', 'fva_check', 'fva_solve', 'fva_verify']);
+    assert.deepEqual(tools, ['fva_doctor', 'fva_write_model', 'fva_read_model', 'fva_check', 'fva_solve', 'fva_verify', 'fva_record_finding']);
     assert.equal((await client.call('tools/call', { name: 'nope', arguments: {} })).error.code, -32602);
     assert.equal((await client.call('unknown/method', {})).error.code, -32601);
     const refused = await client.tool('fva_write_model', { name: 'Bad', source: 'import Init\ntheorem t : False := sorry\n' });
@@ -75,6 +75,10 @@ test('the MCP server answers initialize and tools/list, and refuses bad input as
     assert.match(missing.reason, /does not exist/);
     const escape = await client.tool('fva_verify', { problem: { id: 't', statement: 'theorem t : True' }, proof: 'sorry' });
     assert.equal(escape.status, 'REFUSED');
+    const badRole = await client.tool('fva_verify', { problem: { id: 't', statement: 'theorem t : True' }, proof: 'trivial', role: 'bug' });
+    assert.equal(badRole.status, 'REFUSED'); assert.match(badRole.reason, /role/);
+    const badFinding = await client.tool('fva_record_finding', { finding: { id: 'x' }, exportDir: root });
+    assert.equal(badFinding.status, 'REFUSED'); assert.match(badFinding.reason, /finding\./);
   } finally { client.close(); await rm(root, { recursive: true, force: true }); }
 });
 
@@ -98,6 +102,9 @@ test('an agent can write a model, check a partial proof, and verify a proof with
     assert.deepEqual(verified.checks.map(c => c.kind), ['final', 'recheck']);
     assert.ok(verified.checks.every(c => c.audit.axioms.every(a => ['propext', 'Classical.choice', 'Quot.sound'].includes(a))));
     assert.equal(verified.models[0].reviewed, false);
+    assert.equal(verified.role, 'property'); assert.equal(verified.evidence, undefined);
+    const cx = await client.tool('fva_verify', { problem, proof, role: 'counterexample' });
+    assert.equal(cx.status, 'VERIFIED'); assert.equal(cx.role, 'counterexample'); assert.equal(cx.evidence, 'model-only');
     const wrong = await client.tool('fva_verify', { problem, proof: 'simp' });
     assert.equal(wrong.status, 'REJECTED');
   } finally {

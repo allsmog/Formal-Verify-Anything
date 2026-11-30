@@ -2,7 +2,7 @@
 name: formal-verify-anything
 description: Formally verify a claim about real code with Lean 4 through the Formal Verify Anything (FVA) MCP tools. Model a component (a queue, a limiter, a state machine, an access check, a token flow) as definitions-only Lean, state the properties it must keep, prove them or prove a concrete counterexample, check the counterexample against the real code, and prove the fix. Use when someone asks to verify, prove, or formally check code, to hunt a logic bug in stateful code, or to show that a fix is correct. Skip it for style review, performance work, or claims that a test run settles.
 metadata:
-  version: "1"
+  version: "2"
 ---
 
 # Formal Verify Anything
@@ -20,10 +20,19 @@ every other result as unproved, never as true or false.
 | `fva_read_model` | Read a model back, with its hash. |
 | `fva_check` | Your interactive loop. Send the theorem and a partial proof. You get `OPEN` with the remaining goals, `CLOSED`, or `ERROR` with messages located by proof line. Send an empty proof to see the first goal. |
 | `fva_solve` | The built-in bounded search. It finds easy proofs, such as concrete computations, at no model cost. |
-| `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. It writes a receipt. Pass `exportDir` to copy the proof, receipt and model into the user's project. |
+| `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. It writes a receipt. Pass `exportDir` to copy the proof, receipt and model into the user's project. Pass `role: "counterexample"` for a theorem that shows the model breaking a rule. |
+| `fva_record_finding` | The filing gate for security findings. It checks the threat model, configuration, claim source, reachability, a harmless reproduction and prior reports, and returns `FILEABLE` or `HELD` with a reason. |
 
 A problem is `{ id, statement, imports, opens }`. The statement is the full
 declaration through its type, without `:=`. `id` is the theorem name.
+
+## Security mode
+
+If the claim is about a security boundary, or a finding may go to a vendor or a
+disclosure program, read [security.md](security.md) first and follow its steps S1
+to S8 around the workflow below. Write the threat model before the model. A
+security finding leaves the project only when `fva_record_finding` returns
+`FILEABLE`.
 
 ## Workflow
 
@@ -100,9 +109,16 @@ fields), `split`, `cases h : q.field with`, `omega` (with `push_cast` for
 
 ### 5. Confirm a counterexample against the real code
 
-The model can be wrong. Before you report a bug, run the real code on the same
-call sequence: an existing unit test, a new test, or a small harness. Report the
-bug only if the real code behaves as the model predicts. Say how you checked.
+Verify the counterexample with `role: "counterexample"`. Its receipt says
+`evidence: model-only`, because the model can be wrong.
+
+Before you report a bug, run the real code on the same call sequence: an existing
+unit test, a new test, or a small harness. Report the bug only if the real code
+behaves as the model predicts. Say how you checked.
+
+Reading the source is not running it. If a rule of the task forbids running the
+code, the finding stays at `source-read`. Report it as a prediction, not as a bug.
+In security mode, the reproduction must use a harmless input (see security.md, S6).
 
 ### 6. Report
 
@@ -126,3 +142,8 @@ Write `REPORT.md` next to the exported receipts. Include:
 - Do not weaken a theorem to make it pass without saying so in the report.
 - Do not edit a model after a proof to make the code look correct. If the model
   was wrong, fix it, verify again and say what changed.
+- A counterexample receipt is evidence about the model only. Write "confirmed"
+  only for a finding that the real code reproduced.
+- Model operator settings as parameters, and type each input as its entry point
+  delivers it. A result that needs an admin setting, or a value the entry point
+  never produces, is not a vulnerability.

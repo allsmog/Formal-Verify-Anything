@@ -97,7 +97,7 @@ Use Formal Verify Anything to check that src/queue.ts never runs more jobs than
 its limit. Prove it, or find a counterexample and confirm it against the real code.
 ```
 
-The server gives your agent six tools:
+The server gives your agent seven tools:
 
 | Tool | What it does |
 | --- | --- |
@@ -106,12 +106,14 @@ The server gives your agent six tools:
 | `fva_read_model` | Reads a model back with its hash. |
 | `fva_check` | Elaborates a partial proof and returns the open goals, or the errors by proof line. |
 | `fva_solve` | Runs the built-in bounded search on easy goals. |
-| `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. Writes a receipt and can export it into your project. |
+| `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. Writes a receipt and can export it into your project. A counterexample receipt is marked as evidence about the model only. |
+| `fva_record_finding` | The filing gate for security findings. Holds a finding that is outside the threat model, depends on an admin setting, uses inputs the entry point never delivers, breaks only a stronger claim than the vendor makes, has no harmless reproduction, or was not checked for prior reports. |
 
 The [skill](skills/formal-verify-anything/SKILL.md) teaches the workflow: model
 each method faithfully, state safety and counterexample theorems, prove them,
 confirm a counterexample against the real code, prove the fix, and write a
-report. The [MCP guide](formal/docs/mcp-server.md) covers manual registration.
+report. Its [security mode](skills/formal-verify-anything/security.md) adds a
+threat model and the filing gate before any finding leaves the project. The [MCP guide](formal/docs/mcp-server.md) covers manual registration.
 
 ### Model proposers inside the search loop
 

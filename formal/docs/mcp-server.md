@@ -62,3 +62,33 @@ runs the kernel dependency audit. It writes the proof, `receipt.json` and
 them and the models into `<exportDir>/<id>/`. To recheck a proof later, put its
 model back in `FormalVerify/Models/` and run
 `node formal/src/cli.mjs verify problem.json <id>.lean`.
+
+A receipt records the proof's `role`. The default is `property`: the theorem
+states that the code keeps a rule. With `role: "counterexample"`, the theorem
+shows the model breaking a rule, and the receipt adds `evidence: "model-only"`.
+A counterexample about a model is not a confirmed defect until the real code
+shows the same wrong decision.
+
+## Findings and the filing gate
+
+`fva_record_finding` takes a security finding record and an absolute
+`exportDir`. It resolves the record's counterexample receipts against
+`exportDir`, runs the filing gate, and writes `<exportDir>/findings/<id>.json`.
+The gate returns `FILEABLE`, or `HELD` with the first blocking classification and
+every reason:
+
+| Classification | Meaning |
+| --- | --- |
+| `NO_COUNTEREXAMPLE` | No VERIFIED receipt with role `counterexample`. |
+| `OUT_OF_THREAT_MODEL` | The attacker is an operator, or gains nothing beyond what the role can already do. |
+| `CONFIG_DEPENDENT` | The finding needs an operator or admin setting, or does not hold in the default configuration. |
+| `UNREACHABLE_INPUT` | The counterexample uses inputs the entry point does not deliver, or the path from the entry point is shown only in the model. |
+| `HARDENING` | The broken claim was written by the prover, not promised by the vendor. |
+| `NEEDS_REPRODUCTION` | No harmless reproduction against the real code with a command, an expected result and a different observed result. |
+| `NEEDS_PRIOR_ART_CHECK` | No search of advisories, changelogs and recent commits. |
+| `POSSIBLE_DUPLICATE` | The search found a possible prior report or fix. |
+
+`node formal/src/cli.mjs gate <finding.json>` runs the same gate without the MCP
+server. It exits 0 for `FILEABLE` and 1 for `HELD`. The record format and the
+steps that fill it are in
+[`skills/formal-verify-anything/security.md`](../../skills/formal-verify-anything/security.md).
