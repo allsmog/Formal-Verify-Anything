@@ -5,7 +5,10 @@ import { randomUUID } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateProblem, validateStandalone } from './guard.mjs';
+import {
+  isDefaultAdmittedImport, sha256, validateAllowedModelName,
+  validateModelDefinitionSource, validateProblem, validateStandalone,
+} from './guard.mjs';
 
 const PROJECT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const EXPECTED_TOOLCHAIN = 'leanprover/lean4:v4.24.0';
@@ -18,13 +21,16 @@ Usage:
   node formal/src/cli.mjs setup [--agent claude|codex|other] [--apply]
   node formal/src/cli.mjs mcp
   node formal/src/cli.mjs doctor [--proposer claude|codex]
+  node formal/src/cli.mjs check-model <provenance.json>
   node formal/src/cli.mjs solve <problem-or-dataset.json> [--id ID] [--out DIRECTORY]
+      [--allow-model MODULE]
       [--proposer deterministic|claude|codex|command] [--compiler process|worker]
       [--model ID] [--effort LEVEL] [--proposer-command JSON_ARGV] [--model-token-budget N]
       [--max-compiler-calls N] [--max-steps N] [--max-depth N]
       [--timeout-ms N] [--call-timeout-ms N] [--proposer-timeout-ms N]
       [--max-proposal-rounds N] [--heartbeats N]
   node formal/src/cli.mjs verify <problem-or-dataset.json> <proof.lean> [--id ID] [--call-timeout-ms N]
+      [--allow-model MODULE]
   node formal/src/cli.mjs gate <finding.json> [--replay]
   node formal/src/cli.mjs witness --decision accept|reject|value|gain [--gain KIND]
       --expect PATTERN --target FILE [--net inherit|loopback-only] [--timeout-ms N]
@@ -38,6 +44,9 @@ codex uses the Codex CLI. Neither silently falls back to another policy.
 The worker caches imports for exploration; both final checks remain fresh processes.
 A dataset without --id runs all its entries sequentially with a fresh budget each.
 --out names a new or empty output directory; complete evidence is retained there.
+--allow-model admits one explicit user Lean model module after verifying its
+provenance hash and checking that it contains definitions only.
+check-model checks a provenance JSON file against its Lean model and source files.
 verify matches the original manifest, validates the exact scaffold, and compiles
 an immutable snapshot with the mandatory kernel-dependency audit.
 doctor checks command versions and pinned local configuration; it installs nothing.
@@ -64,8 +73,8 @@ formal-verify-anything skill. Without --apply it only prints the plan.
 mcp serves the FVA tools over stdio for an MCP client. The agent writes models and
 proofs; fva_verify is the only tool that can call a proof VERIFIED.
 
-Exit codes: 0 = all solved/verified or doctor checks pass; 1 = unsolved/rejected or
-failed environment check; 2 = malformed input, configuration, or invocation error.
+Exit codes: 0 = all solved/verified or doctor/check-model checks pass; 1 = unsolved/rejected
+or failed check; 2 = malformed input, configuration, or invocation error.
 `;
 
 class CliError extends Error {
@@ -76,12 +85,13 @@ function parseArguments(argv) {
   if (!argv.length || argv.includes('--help') || argv.includes('-h') || argv[0] === 'help')
     return { command: 'help', positional: [] };
   const [command, ...rest] = argv;
-  if (!['doctor', 'solve', 'verify'].includes(command)) throw new CliError(`Unknown command: ${command}`);
+  if (!['doctor', 'check-model', 'solve', 'verify'].includes(command)) throw new CliError(`Unknown command: ${command}`);
   const permitted = command === 'solve'
-    ? new Set(['--id', '--out', '--proposer', '--compiler', '--model', '--effort', '--proposer-command', '--model-token-budget',
+    ? new Set(['--id', '--out', '--allow-model', '--proposer', '--compiler', '--model', '--effort', '--proposer-command', '--model-token-budget',
       '--max-compiler-calls', '--max-steps', '--max-depth', '--timeout-ms', '--call-timeout-ms',
       '--proposer-timeout-ms', '--max-proposal-rounds', '--heartbeats'])
-    : command === 'verify' ? new Set(['--id', '--call-timeout-ms']) : new Set(['--proposer']);
+    : command === 'verify' ? new Set(['--id', '--call-timeout-ms', '--allow-model'])
+    : command === 'check-model' ? new Set() : new Set(['--proposer']);
   const parsed = { command, positional: [] };
   for (let i = 0; i < rest.length; i++) {
     const word = rest[i];
@@ -93,23 +103,51 @@ function parseArguments(argv) {
       throw new CliError(`Missing value for ${word}`);
     parsed[word] = value;
   }
-  const count = { doctor: 0, solve: 1, verify: 2 }[command];
+  const count = { doctor: 0, 'check-model': 1, solve: 1, verify: 2 }[command];
   if (parsed.positional.length !== count)
     throw new CliError(`${command} expects ${count} positional argument${count === 1 ? '' : 's'}; use --help`);
   return parsed;
 }
 
-async function loadProblems(filename) {
+async function loadProblems(filename, allowModel) {
   let document;
   try { document = JSON.parse(await readFile(path.resolve(filename), 'utf8')); }
   catch (error) { throw new CliError(`Cannot read problem JSON: ${error.message}`); }
   const records = Array.isArray(document) ? document
     : document && Array.isArray(document.problems) ? document.problems : [document];
   if (!records.length) throw new CliError('The dataset contains no problems');
-  const problems = records.map(validateProblem);
+  const validateOptions = allowModel ? { allowedModels: [validateAllowedModelName(allowModel)] } : {};
+  const problems = records.map(record => validateProblem(record, validateOptions));
   if (new Set(problems.map(problem => problem.id)).size !== problems.length)
     throw new CliError('The dataset contains duplicate theorem identifiers');
   return problems;
+}
+
+async function enforceAllowedModelFiles(problems, allowModel) {
+  if (!allowModel) return;
+  const moduleName = validateAllowedModelName(allowModel);
+  for (const problem of problems) {
+    if (!problem.imports.includes(moduleName) || isDefaultAdmittedImport(moduleName)) continue;
+    const modelPath = problem.provenance?.trustedModelPath;
+    const expectedSha = problem.provenance?.trustedModelSha256;
+    if (typeof modelPath !== 'string' || !modelPath.trim() ||
+        typeof expectedSha !== 'string' || !/^[0-9a-f]{64}$/.test(expectedSha)) {
+      throw new CliError(`Problem ${problem.id} uses --allow-model ${moduleName} and requires provenance.trustedModelPath and provenance.trustedModelSha256`);
+    }
+    if (path.isAbsolute(modelPath)) {
+      throw new CliError(`trustedModelPath must be relative to the project root: ${modelPath}`);
+    }
+    const resolved = path.resolve(PROJECT_ROOT, modelPath);
+    if (resolved !== PROJECT_ROOT && !resolved.startsWith(PROJECT_ROOT + path.sep)) {
+      throw new CliError(`trustedModelPath escapes the project root: ${modelPath}`);
+    }
+    const source = await readFile(resolved, 'utf8');
+    const actualSha = sha256(source);
+    if (actualSha !== expectedSha) {
+      throw new CliError(`Allowed model SHA-256 mismatch for ${modelPath}: expected ${expectedSha}, got ${actualSha}`);
+    }
+    validateModelDefinitionSource(source, modelPath);
+  }
 }
 
 function selectProblems(problems, id) {
@@ -188,7 +226,8 @@ async function ensureEmpty(directory) {
 
 async function solve(args) {
   const { solveTheorem, DEFAULT_BUDGET } = await runtimeModule('engine');
-  const problems = selectProblems(await loadProblems(args.positional[0]), args['--id']);
+  const problems = selectProblems(await loadProblems(args.positional[0], args['--allow-model']), args['--id']);
+  await enforceAllowedModelFiles(problems, args['--allow-model']);
   const { assertModelImports } = await runtimeModule('models');
   for (const problem of problems) {
     try { await assertModelImports(PROJECT_ROOT, problem.imports ?? []); }
@@ -291,8 +330,9 @@ async function verify(args) {
   const proofFile = path.resolve(args.positional[1]);
   const source = await readFile(proofFile, 'utf8');
   const suffix = source.match(/\n\n#fva_audit ([A-Za-z_][A-Za-z0-9_']*)\n$/);
-  const selected = selectProblems(await loadProblems(args.positional[0]), args['--id'] ?? suffix?.[1]);
+  const selected = selectProblems(await loadProblems(args.positional[0], args['--allow-model']), args['--id'] ?? suffix?.[1]);
   if (selected.length !== 1) throw new CliError('Use --id to select the original theorem for verification');
+  await enforceAllowedModelFiles(selected, args['--allow-model']);
   const problem = selected[0];
   const budgetLines = [...source.matchAll(/^set_option maxHeartbeats ([1-9]\d*)$/gm)];
   let heartbeats, guard;
@@ -388,6 +428,13 @@ async function ledgerCommand(args, fvaRoot) {
   throw new CliError('ledger takes: verify | show <evidenceId>');
 }
 
+async function checkModel(args) {
+  const { checkModelProvenance } = await runtimeModule('provenance');
+  const report = await checkModelProvenance(args.positional[0], { projectRoot: PROJECT_ROOT });
+  console.log(JSON.stringify(report, null, 2));
+  return report.ok ? 0 : 1;
+}
+
 export async function main(argv = process.argv.slice(2)) {
   if (argv[0] === 'mcp') {
     if (argv.length !== 1) throw new CliError('mcp takes no options');
@@ -433,6 +480,7 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.command === 'help') { process.stdout.write(HELP); return 0; }
   if (args.command === 'doctor') return doctor(args);
+  if (args.command === 'check-model') return checkModel(args);
   if (args.command === 'solve') return solve(args);
   return verify(args);
 }

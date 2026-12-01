@@ -1,0 +1,72 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.16\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"⊢ Exists.{1} fun ep =>\\\\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\",\\\"target\\\":\\\"Exists.{1} fun ep =>\\\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\",\\\"targetArgs\\\":[\\\"FormalVerify.Examples.Sqli.Endpoint\\\",\\\"fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\"],\\\"targetHead\\\":\\\"Exists\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n0\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":16,\"line\":11},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n0\",\"endPos\":{\"column\":16,\"line\":11},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 14613,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[],\"id\":\"_uniq.16\",\"omitted_implementation_details\":1,\"pretty\":\"⊢ Exists.{1} fun ep =>\\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\",\"target\":\"Exists.{1} fun ep =>\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\",\"targetArgs\":[\"FormalVerify.Examples.Sqli.Endpoint\",\"fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\"],\"targetHead\":\"Exists\",\"universe_parameters\":[]}],\"node_id\":\"n0\",\"version\":1}",
+      "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean",
+      "start": {
+        "column": 2,
+        "line": 11
+      },
+      "end": {
+        "column": 16,
+        "line": 11
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n0",
+      "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean",
+      "start": {
+        "column": 2,
+        "line": 11
+      },
+      "end": {
+        "column": 16,
+        "line": 11
+      },
+      "category": "probe_stop"
+    }
+  ],
+  "states": [
+    {
+      "goals": [
+        {
+          "has_metavariables": false,
+          "hypotheses": [],
+          "id": "_uniq.16",
+          "omitted_implementation_details": 1,
+          "pretty": "⊢ Exists.{1} fun ep =>\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+          "target": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+          "targetArgs": [
+            "FormalVerify.Examples.Sqli.Endpoint",
+            "fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)"
+          ],
+          "targetHead": "Exists",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n0",
+      "version": 1
+    }
+  ],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 1,
+  "kind": "state",
+  "nodeId": "n0",
+  "sourceFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean",
+  "sourceHash": "1b6338e9ba8f38bdfaae3220d77e6e2dbb2c30a5fd7fa424f626b74dbf6f4b8a",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_fe8957e06acb6d352ba48a7bead4c1dc9091a3153ee0bc7beb929e2a7f61101b"
+}

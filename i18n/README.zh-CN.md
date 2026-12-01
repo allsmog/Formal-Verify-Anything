@@ -37,6 +37,8 @@
 
 0.2 版包括感知最终验证的修复、可选的持久化 Lean 探索 worker、冻结的 24 题留出集对比，以及经过审计的原子令牌（atomic-token）安全模型。
 
+它也可以检查代码。[SQL 注入示例](../examples/security/sqli/README.md)对一个小应用构建查询的代码进行建模，逐行将模型与源码核对，并证明漏洞版本存在注入而修复版本不存在。另附[在你自己的仓库中使用的指南](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/)。
+
 <a id="quick-start"></a>
 ## 快速开始
 
@@ -145,6 +147,8 @@ token 额度是一个准入阈值，而不是提供方的计费上限。
 ## 安全示例
 
 [原子令牌示例](../examples/security/README.md)定义了一个 fresh/spent 状态机，包含经授权的消费和被拒绝的自环。它的四个经过审计的证明分别确立了：有限轨迹上的守恒、至多一次成功、消费后拒绝重用，以及不可能出现两次成功。独立的问题清单只导入定义，因此证明搜索运行无法复用该示例已完成的证明模块。这些结论只涉及这个抽象的原子模型；它们并不能确立某个 Rust 实现的正确性，也不能确立网络传递的恰好一次语义。
+
+[SQL 注入示例](../examples/security/sqli/README.md)使用 [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) 和 [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean) 对一个小型 Node.js 与 SQLite 存储模块进行建模。它对照了存在字符串插值漏洞的版本和改为参数绑定与白名单排序的修复版本，为漏洞版本证明了经内核检查的反例，为修复版本证明了全称无注入定理，并通过 `node formal/src/cli.mjs check-model` 检查 `file:line` 汇点溯源。用户自己的模型在通过哈希和仅定义检查后，可通过 `--allow-model` 显式准入。这些证明确立的是所提取 Lean 模型的性质，并不验证 JavaScript 运行时、数据库驱动或 SQLite C 解析器。
 
 <a id="scope-and-limits"></a>
 ## 范围与限制

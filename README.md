@@ -17,7 +17,7 @@
 
 **[Website](https://allsmog.github.io/Formal-Verify-Anything/) · [Guides](https://allsmog.github.io/Formal-Verify-Anything/guides/) · [Showcase](https://allsmog.github.io/Formal-Verify-Anything/showcase/) · [Discussions](https://github.com/allsmog/Formal-Verify-Anything/discussions)**
 
-[Quick start](#quick-start) · [Use it with your agent](#use-it-with-your-agent) · [How it works](#how-it-works) · [Results](#results) · [Security example](#security-example)
+[Quick start](#quick-start) · [Use it with your agent](#use-it-with-your-agent) · [How it works](#how-it-works) · [Results](#results) · [Security examples](#security-examples)
 
 <img src="assets/social-preview.png" alt="Formal Verify Anything: an AI agent proposes proof steps into a proof tree, failed branches are pruned, and accepted proofs pass the Lean kernel" width="1000" />
 
@@ -48,6 +48,12 @@ are never presented as measured model performance.
 Version 0.2 includes final-verification-aware repair, an optional persistent Lean
 exploration worker, a frozen 24-problem holdout comparison, and an audited
 atomic-token security model.
+
+It can also check code. The [SQL injection example](examples/security/sqli/README.md)
+models the query-building code of a small app, checks that model against the
+source line by line, proves that the vulnerable version admits an injection and
+the fixed version does not, and comes with a
+[guide for your own repo](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
 
 [Cite Formal Verify Anything](CITATION.cff)
 
@@ -246,7 +252,7 @@ No original benchmark proof bodies are available to the policy. Imports of
 `MiniF2F` modules are forbidden, preventing accidental reuse of benchmark answers
 or admitted declarations.
 
-## Security example
+## Security examples
 
 [![Recorded Lean 4 proof trace for at-most-once token authorization](assets/guided-proof-trace.gif)](examples/security/runs/2026-11-25T17-51-49-617Z-guided-demo/results.md)
 
@@ -260,6 +266,18 @@ Separate problem manifests import only definitions, so a proof-search run cannot
 reuse the example's completed proof module. The claims concern this abstract
 atomic model; they do not establish correctness of a Rust implementation or
 exactly-once network delivery.
+
+[The SQL injection example](examples/security/sqli/README.md) models a small
+Node.js and SQLite store using [FormalVerify/Security/Sql.lean](FormalVerify/Security/Sql.lean)
+and [FormalVerify/Examples/SqliModel.lean](FormalVerify/Examples/SqliModel.lean).
+It pairs a vulnerable interpolated query with a fixed parameterized and
+allowlisted query, proves a kernel-checked counterexample for the vulnerable
+version and a universal no-injection theorem for the fixed version, and checks
+`file:line` sink provenance with `node formal/src/cli.mjs check-model`. Custom
+user models can be admitted explicitly with `--allow-model` after hash and
+definition-only checks. These proofs establish properties of the extracted Lean
+model; they do not verify the JavaScript runtime, database driver, or SQLite C
+parser.
 
 ## n8n example
 

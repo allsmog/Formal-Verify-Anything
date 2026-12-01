@@ -65,3 +65,13 @@ node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
   </div>
   <p><a href="showcase/bernoulli-inequality/">Read the accepted proof and its trace</a>.</p>
 </section>
+
+<section class="prose band">
+  <h2>Prove a repo has no SQL injection</h2>
+  <p>Your agent models how the code builds its queries, with every database call tied to its <code>file:line</code>. <code>check-model</code> checks that model against the source. Then Lean proves the claim and the kernel decides.</p>
+  <div class="versus">
+    <div><p class="figure">Vulnerable</p><p>A kernel-checked counterexample: one input injects a clause through an interpolated query.</p></div>
+    <div class="won"><p class="figure">Fixed</p><p>A proof that no endpoint, for any input, injects a clause.</p></div>
+  </div>
+  <p>The proofs are about the model, not the runtime or database. <a href="guides/prove-no-sqli-in-your-repo/">Try it on your repo</a>.</p>
+</section>

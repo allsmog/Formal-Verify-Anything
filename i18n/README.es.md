@@ -19,7 +19,7 @@ Esta es una traducción. El README en inglés es la versión de referencia y pue
 
 **[Sitio web](https://allsmog.github.io/Formal-Verify-Anything/) · [Guías](https://allsmog.github.io/Formal-Verify-Anything/guides/) · [Galería](https://allsmog.github.io/Formal-Verify-Anything/showcase/) · [Discusiones](https://github.com/allsmog/Formal-Verify-Anything/discussions)**
 
-[Inicio rápido](#quick-start) · [Úsalo con tu agente](#use-it-with-your-agent) · [Cómo funciona](#how-it-works) · [Resultados](#results) · [Ejemplo de seguridad](#security-example)
+[Inicio rápido](#quick-start) · [Úsalo con tu agente](#use-it-with-your-agent) · [Cómo funciona](#how-it-works) · [Resultados](#results) · [Ejemplos de seguridad](#security-example)
 
 <img src="../assets/social-preview.png" alt="Formal Verify Anything: un agente de IA propone pasos de demostración en un árbol de demostración, las ramas fallidas se podan y las demostraciones aceptadas pasan el núcleo de Lean" width="1000" />
 
@@ -36,6 +36,8 @@ En un conjunto reservado (holdout) congelado de 24 problemas de miniF2F, el agen
 **El solucionador por defecto es una línea base determinista de búsqueda de tácticas.** No hace llamadas a modelos. Un adaptador explícito de Codex CLI o un comando local de confianza puede aportar propuestas generadas por un modelo, con contexto de objetivos acotado y retroalimentación del compilador; esas propuestas pasan por la misma validación. Las puntuaciones deterministas y las pruebas con fixtures nunca se presentan como rendimiento medido de un modelo.
 
 La versión 0.2 incluye reparación que tiene en cuenta la verificación final, un worker de exploración de Lean persistente y opcional, una comparación sobre un conjunto reservado congelado de 24 problemas y un modelo de seguridad de token atómico auditado.
+
+También puede comprobar código. [El ejemplo de inyección SQL](../examples/security/sqli/README.md) modela el código con el que una pequeña aplicación construye sus consultas, contrasta ese modelo con el código fuente línea por línea y demuestra que la versión vulnerable admite una inyección y la corregida no. Incluye una [guía para tu propio repositorio](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
 
 <a id="quick-start"></a>
 ## Inicio rápido
@@ -142,9 +144,11 @@ La [guía del worker](../formal/docs/persistent-worker.md) documenta el aislamie
 La política no tiene acceso a ningún cuerpo de demostración original del benchmark. Los imports de módulos `MiniF2F` están prohibidos, lo que evita reutilizar por accidente respuestas del benchmark o declaraciones admitidas.
 
 <a id="security-example"></a>
-## Ejemplo de seguridad
+## Ejemplos de seguridad
 
 [El ejemplo del token atómico](../examples/security/README.md) define una máquina de estados fresh/spent con consumo autorizado y autobucles denegados. Sus cuatro demostraciones auditadas establecen la conservación a lo largo de trazas finitas, el éxito como máximo una vez, el rechazo de la reutilización tras el consumo y la imposibilidad de dos éxitos. Manifiestos de problema separados importan solo definiciones, de modo que una ejecución de búsqueda de demostraciones no puede reutilizar el módulo de demostración completo del ejemplo. Las afirmaciones se refieren a este modelo atómico abstracto; no establecen la corrección de una implementación en Rust ni una entrega en red exactamente una vez.
+
+[El ejemplo de inyección SQL](../examples/security/sqli/README.md) modela un pequeño almacén en Node.js y SQLite usando [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) y [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean). Compara una consulta vulnerable con interpolación frente a una versión corregida con parámetros enlazados y lista blanca, demuestra un contraejemplo verificado por el núcleo para la versión vulnerable y un teorema universal sin inyección para la versión corregida, y comprueba la procedencia `file:line` de los sinks con `node formal/src/cli.mjs check-model`. Los modelos propios de usuario pueden admitirse de forma explícita con `--allow-model` tras verificar su hash y que solo contengan definiciones. Estas demostraciones prueban propiedades del modelo Lean extraído; no verifican el runtime de JavaScript, el controlador de base de datos ni el parser en C de SQLite.
 
 <a id="scope-and-limits"></a>
 ## Alcance y límites

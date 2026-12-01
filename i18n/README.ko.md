@@ -37,6 +37,8 @@ Lean으로 정리를 기술하세요. AI 에이전트가 증명을 탐색하게 
 
 버전 0.2에는 최종 검증을 고려한 복구, 선택적으로 쓸 수 있는 상주형 Lean 탐색 워커, 고정된 24문제 홀드아웃 비교, 감사를 거친 원자적 토큰(atomic-token) 보안 모델이 포함됩니다.
 
+코드도 검증할 수 있습니다. [SQL 인젝션 예제](../examples/security/sqli/README.md)는 작은 앱이 쿼리를 만드는 코드를 모델링하고, 그 모델을 소스와 한 줄씩 대조한 뒤, 취약한 버전에서는 인젝션이 가능하고 수정된 버전에서는 불가능함을 증명합니다. [내 저장소에 적용하는 가이드](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/)도 함께 제공합니다.
+
 <a id="quick-start"></a>
 ## 빠른 시작
 
@@ -145,6 +147,8 @@ CLI는 범위가 제한된 JSON 요청 하나를 stdin으로 받아 제안과 �
 ## 보안 예제
 
 [원자적 토큰 예제](../examples/security/README.md)는 승인된 소비와 거부되는 자기 루프를 갖춘 fresh/spent 상태 기계를 정의합니다. 감사를 거친 네 개의 증명은 유한 트레이스 전반에서의 보존, 최대 한 번의 성공, 소비 후 재사용 거부, 두 번 성공하는 것의 불가능성을 확립합니다. 별도의 문제 매니페스트는 정의만 import하므로, 증명 탐색 실행이 예제의 완성된 증명 모듈을 재사용할 수 없습니다. 이 주장들은 이 추상적인 원자적 모델에 관한 것이며, Rust 구현의 정확성이나 네트워크 전달의 정확히 한 번(exactly-once) 보장을 확립하지는 않습니다.
+
+[SQL 인젝션 예제](../examples/security/sqli/README.md)는 [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean)과 [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean)을 사용해 작은 Node.js 및 SQLite 스토어를 모델링합니다. 취약한 문자열 보간 쿼리와 파라미터 바인딩 및 허용 목록으로 수정된 쿼리를 대비하고, 취약한 버전에 대해서는 커널이 검증한 반례를, 수정된 버전에 대해서는 보편 무인젝션 정리를 증명하며, `node formal/src/cli.mjs check-model`로 `file:line` 싱크 출처를 점검합니다. 사용자 모델도 해시 및 정의 전용 검사를 거친 뒤 `--allow-model`로 명시적으로 허용할 수 있습니다. 이 증명들은 추출된 Lean 모델의 성질을 입증할 뿐, JavaScript 런타임, 데이터베이스 드라이버, SQLite C 파서를 검증하지는 않습니다.
 
 <a id="scope-and-limits"></a>
 ## 범위와 한계

@@ -1,0 +1,50 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[\\\"propext\\\"],\\\"declaration\\\":\\\"sqli_vuln_allows_injection\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"Exists.{1} fun ep =>\\\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":37,\"line\":14},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0003-final.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":14},\"severity\":\"information\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 3276,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_AUDIT:{\"axioms\":[\"propext\"],\"declaration\":\"sqli_vuln_allows_injection\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"Exists.{1} fun ep =>\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\",\"universe_parameters\":[],\"version\":1}",
+      "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0003-final.lean",
+      "start": {
+        "column": 0,
+        "line": 14
+      },
+      "end": {
+        "column": 37,
+        "line": 14
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "sqli_vuln_allows_injection",
+      "kernel_checked": true,
+      "kind": "theorem",
+      "passed": true,
+      "type": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+      "universe_parameters": [],
+      "version": 1
+    }
+  ],
+  "unparsed": [],
+  "sequence": 3,
+  "kind": "final",
+  "nodeId": "n0",
+  "sourceFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0003-final.lean",
+  "sourceHash": "3dcdf58320b8b81679a341b7e2f6467ce2a74e3cf631eb56a19964dd50473b45",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_6332238072e9cd917d69f0ae6a97e69ef8e49ddca5906ad24c5ba6b3e26f222c"
+}

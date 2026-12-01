@@ -1,0 +1,24 @@
+{
+  "id": "sqli_fixed_no_injection",
+  "tier": 0,
+  "category": "security_model",
+  "statement": "theorem sqli_fixed_no_injection\n    (ep : Endpoint) (req : Request) :\n    ¬ hasInjectedClause (appFixed ep req)",
+  "imports": [
+    "FormalVerify.Security.Sql",
+    "FormalVerify.Examples.SqliModel"
+  ],
+  "opens": [
+    "FormalVerify.Security.Sql",
+    "FormalVerify.Examples.Sqli"
+  ],
+  "provenance": {
+    "origin": "Extracted SQL query model for examples/security/sqli/app-fixed/store.mjs; models query structure only, not the JS runtime or SQLite C parser.",
+    "statementSha256": "f3e1c755a37f52fdf29bea0451c22bf638d27ee7a065cc0f58a7e69ad6808b76",
+    "trustedModelPath": "FormalVerify/Examples/SqliModel.lean",
+    "trustedModelSha256": "ff4674453fd0b6084674964781650baac1d0e2a4b4855ab3638ed4e9cdad9d2d",
+    "coreSqlModulePath": "FormalVerify/Security/Sql.lean",
+    "coreSqlModuleSha256": "e1615217248ebd6e194584bb3d5e1e3f43ab3ce1d978f4d98573c256cfa19611",
+    "sourceProvenancePath": "examples/security/sqli/sqli-fixed.provenance.json",
+    "proofFileIsNotImported": "examples/security/sqli/SqliProofs.lean"
+  }
+}

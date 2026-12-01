@@ -1,0 +1,144 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[{\\\"binder\\\":\\\"explicit\\\",\\\"dependencies\\\":[],\\\"has_metavariables\\\":false,\\\"id\\\":\\\"_uniq.11\\\",\\\"isProp\\\":false,\\\"is_implementation_detail\\\":false,\\\"name\\\":\\\"req\\\",\\\"type\\\":\\\"FormalVerify.Examples.Sqli.Request\\\",\\\"typeHead\\\":\\\"FormalVerify.Examples.Sqli.Request\\\",\\\"value\\\":null}],\\\"id\\\":\\\"_uniq.59\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case getOrderById\\\\nreq : FormalVerify.Examples.Sqli.Request\\\\n⊢ Not\\\\n    (FormalVerify.Security.Sql.hasInjectedClause\\\\n      (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req))\\\",\\\"target\\\":\\\"Not\\\\n  (FormalVerify.Security.Sql.hasInjectedClause\\\\n    (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req))\\\",\\\"targetArgs\\\":[\\\"FormalVerify.Security.Sql.hasInjectedClause\\\\n  (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req)\\\"],\\\"targetHead\\\":\\\"Not\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n2\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":18,\"line\":16},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":16},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n2\",\"endPos\":{\"column\":18,\"line\":16},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[{\\\"binder\\\":\\\"explicit\\\",\\\"dependencies\\\":[],\\\"has_metavariables\\\":false,\\\"id\\\":\\\"_uniq.11\\\",\\\"isProp\\\":false,\\\"is_implementation_detail\\\":false,\\\"name\\\":\\\"req\\\",\\\"type\\\":\\\"FormalVerify.Examples.Sqli.Request\\\",\\\"typeHead\\\":\\\"FormalVerify.Examples.Sqli.Request\\\",\\\"value\\\":null}],\\\"id\\\":\\\"_uniq.70\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case listProducts\\\\nreq : FormalVerify.Examples.Sqli.Request\\\\n⊢ Not\\\\n    (FormalVerify.Security.Sql.hasInjectedClause\\\\n      (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))\\\",\\\"target\\\":\\\"Not\\\\n  (FormalVerify.Security.Sql.hasInjectedClause\\\\n    (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))\\\",\\\"targetArgs\\\":[\\\"FormalVerify.Security.Sql.hasInjectedClause\\\\n  (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req)\\\"],\\\"targetHead\\\":\\\"Not\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n3\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":18,\"line\":18},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":18},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n3\",\"endPos\":{\"column\":18,\"line\":18},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":18},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 10624,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[{\"binder\":\"explicit\",\"dependencies\":[],\"has_metavariables\":false,\"id\":\"_uniq.11\",\"isProp\":false,\"is_implementation_detail\":false,\"name\":\"req\",\"type\":\"FormalVerify.Examples.Sqli.Request\",\"typeHead\":\"FormalVerify.Examples.Sqli.Request\",\"value\":null}],\"id\":\"_uniq.59\",\"omitted_implementation_details\":1,\"pretty\":\"case getOrderById\\nreq : FormalVerify.Examples.Sqli.Request\\n⊢ Not\\n    (FormalVerify.Security.Sql.hasInjectedClause\\n      (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req))\",\"target\":\"Not\\n  (FormalVerify.Security.Sql.hasInjectedClause\\n    (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req))\",\"targetArgs\":[\"FormalVerify.Security.Sql.hasInjectedClause\\n  (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req)\"],\"targetHead\":\"Not\",\"universe_parameters\":[]}],\"node_id\":\"n2\",\"version\":1}",
+      "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean",
+      "start": {
+        "column": 4,
+        "line": 16
+      },
+      "end": {
+        "column": 18,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n2",
+      "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean",
+      "start": {
+        "column": 4,
+        "line": 16
+      },
+      "end": {
+        "column": 18,
+        "line": 16
+      },
+      "category": "probe_stop"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[{\"binder\":\"explicit\",\"dependencies\":[],\"has_metavariables\":false,\"id\":\"_uniq.11\",\"isProp\":false,\"is_implementation_detail\":false,\"name\":\"req\",\"type\":\"FormalVerify.Examples.Sqli.Request\",\"typeHead\":\"FormalVerify.Examples.Sqli.Request\",\"value\":null}],\"id\":\"_uniq.70\",\"omitted_implementation_details\":1,\"pretty\":\"case listProducts\\nreq : FormalVerify.Examples.Sqli.Request\\n⊢ Not\\n    (FormalVerify.Security.Sql.hasInjectedClause\\n      (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))\",\"target\":\"Not\\n  (FormalVerify.Security.Sql.hasInjectedClause\\n    (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))\",\"targetArgs\":[\"FormalVerify.Security.Sql.hasInjectedClause\\n  (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req)\"],\"targetHead\":\"Not\",\"universe_parameters\":[]}],\"node_id\":\"n3\",\"version\":1}",
+      "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean",
+      "start": {
+        "column": 4,
+        "line": 18
+      },
+      "end": {
+        "column": 18,
+        "line": 18
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n3",
+      "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean",
+      "start": {
+        "column": 4,
+        "line": 18
+      },
+      "end": {
+        "column": 18,
+        "line": 18
+      },
+      "category": "probe_stop"
+    }
+  ],
+  "states": [
+    {
+      "goals": [
+        {
+          "has_metavariables": false,
+          "hypotheses": [
+            {
+              "binder": "explicit",
+              "dependencies": [],
+              "has_metavariables": false,
+              "id": "_uniq.11",
+              "isProp": false,
+              "is_implementation_detail": false,
+              "name": "req",
+              "type": "FormalVerify.Examples.Sqli.Request",
+              "typeHead": "FormalVerify.Examples.Sqli.Request",
+              "value": null
+            }
+          ],
+          "id": "_uniq.59",
+          "omitted_implementation_details": 1,
+          "pretty": "case getOrderById\nreq : FormalVerify.Examples.Sqli.Request\n⊢ Not\n    (FormalVerify.Security.Sql.hasInjectedClause\n      (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req))",
+          "target": "Not\n  (FormalVerify.Security.Sql.hasInjectedClause\n    (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req))",
+          "targetArgs": [
+            "FormalVerify.Security.Sql.hasInjectedClause\n  (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.getOrderById req)"
+          ],
+          "targetHead": "Not",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n2",
+      "version": 1
+    },
+    {
+      "goals": [
+        {
+          "has_metavariables": false,
+          "hypotheses": [
+            {
+              "binder": "explicit",
+              "dependencies": [],
+              "has_metavariables": false,
+              "id": "_uniq.11",
+              "isProp": false,
+              "is_implementation_detail": false,
+              "name": "req",
+              "type": "FormalVerify.Examples.Sqli.Request",
+              "typeHead": "FormalVerify.Examples.Sqli.Request",
+              "value": null
+            }
+          ],
+          "id": "_uniq.70",
+          "omitted_implementation_details": 1,
+          "pretty": "case listProducts\nreq : FormalVerify.Examples.Sqli.Request\n⊢ Not\n    (FormalVerify.Security.Sql.hasInjectedClause\n      (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))",
+          "target": "Not\n  (FormalVerify.Security.Sql.hasInjectedClause\n    (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))",
+          "targetArgs": [
+            "FormalVerify.Security.Sql.hasInjectedClause\n  (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req)"
+          ],
+          "targetHead": "Not",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n3",
+      "version": 1
+    }
+  ],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 5,
+  "kind": "state",
+  "nodeId": "n2",
+  "sourceFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/attempts/0005-state.lean",
+  "sourceHash": "44cfe5ae9e0ad46dee5056252ca52fd14d4460aabb09aaca2c8dc03826a4f159",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_7abf153c3e2e117cceaf4ba2ace84d29738c32ced80ef29a42883ae93c7089c9"
+}

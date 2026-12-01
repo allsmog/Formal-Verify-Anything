@@ -1,0 +1,458 @@
+{
+  "id": "sqli_vuln_allows_injection",
+  "tier": 0,
+  "status": "SOLVED",
+  "proofFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/sqli_vuln_allows_injection.lean",
+  "engineVersion": "fva-search-v2",
+  "validationPolicy": "lean-kernel-v2-unused-variable-lint",
+  "statementHash": "102c038ee8f183040570e0d3570641c7974abac12ed218f76cfbeb8e3a8303be",
+  "provenance": {
+    "origin": "Extracted SQL query model for examples/security/sqli/app-vuln/store.mjs; models query structure only, not the JS runtime or SQLite C parser.",
+    "statementSha256": "102c038ee8f183040570e0d3570641c7974abac12ed218f76cfbeb8e3a8303be",
+    "trustedModelPath": "FormalVerify/Examples/SqliModel.lean",
+    "trustedModelSha256": "ff4674453fd0b6084674964781650baac1d0e2a4b4855ab3638ed4e9cdad9d2d",
+    "coreSqlModulePath": "FormalVerify/Security/Sql.lean",
+    "coreSqlModuleSha256": "e1615217248ebd6e194584bb3d5e1e3f43ab3ce1d978f4d98573c256cfa19611",
+    "sourceProvenancePath": "examples/security/sqli/sqli-vuln.provenance.json",
+    "proofFileIsNotImported": "examples/security/sqli/SqliProofs.lean"
+  },
+  "metrics": {
+    "compilerCalls": 4,
+    "steps": 1,
+    "maxDepth": 0,
+    "elapsedMs": 27925,
+    "firstCandidateSolved": true,
+    "modelTokens": 0,
+    "modelTokensKnown": 0,
+    "modelUsageComplete": true,
+    "proposerCalls": 1,
+    "finalCandidates": 1
+  },
+  "budget": {
+    "maxCompilerCalls": 16,
+    "maxSteps": 8,
+    "maxProposalRounds": 1,
+    "maxDepth": 2,
+    "callTimeoutMs": 30000,
+    "theoremTimeoutMs": 180000,
+    "heartbeats": 200000,
+    "maxModelTokens": 0
+  },
+  "policy": "guided-sqli-demo-v1",
+  "failure": null,
+  "exploration": {
+    "backend": "fresh-lean-cli",
+    "cleanup": {
+      "ownership": "none",
+      "status": "not_applicable"
+    }
+  },
+  "verification": {
+    "statementHash": "102c038ee8f183040570e0d3570641c7974abac12ed218f76cfbeb8e3a8303be",
+    "sourceHash": "0621127239def64d37f54182bdd35524ad407a89b7f9bc943fadf94d2f211d3b",
+    "zeroPlaceholders": true,
+    "exitCode": 0,
+    "audit": {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "sqli_vuln_allows_injection",
+      "kernel_checked": true,
+      "kind": "theorem",
+      "passed": true,
+      "type": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+      "universe_parameters": [],
+      "version": 1
+    },
+    "compileEvidence": [
+      "ev_6332238072e9cd917d69f0ae6a97e69ef8e49ddca5906ad24c5ba6b3e26f222c",
+      "ev_fe176973f5b55fbaa40496b66756eeb983c81e8408baee10b38d36f7a0d80fff"
+    ],
+    "standaloneRecheck": true,
+    "policy": "lean-kernel-v2-unused-variable-lint",
+    "warnings": []
+  },
+  "tree": {
+    "finalPlan": {
+      "id": "n0",
+      "depth": 0,
+      "kind": "tactic",
+      "children": [],
+      "tactic": "refine ⟨.searchUsers, { username := .sqlBreakout, orderId := .benign, category := .benign, sortBy := .byName }, ?_⟩\nsimp [hasInjectedClause, appVuln, buildUserQueryVuln, queryStructure, partToToken]"
+    },
+    "nodes": [
+      {
+        "id": "n0",
+        "visit": 0,
+        "depth": 0,
+        "stateHash": "f2312017f1389bc9000d879fb45067c82e1d3c356ba1ebbc510695ea11cbfd5b",
+        "goal": {
+          "has_metavariables": false,
+          "hypotheses": [],
+          "id": "_uniq.16",
+          "omitted_implementation_details": 1,
+          "pretty": "⊢ Exists.{1} fun ep =>\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+          "target": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+          "targetArgs": [
+            "FormalVerify.Examples.Sqli.Endpoint",
+            "fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)"
+          ],
+          "targetHead": "Exists",
+          "universe_parameters": []
+        },
+        "status": "VERIFIED_IN_FINAL_PROOF",
+        "evidenceId": "ev_fe8957e06acb6d352ba48a7bead4c1dc9091a3153ee0bc7beb929e2a7f61101b"
+      }
+    ],
+    "branches": [
+      {
+        "parent": "n0",
+        "visit": 0,
+        "stateHash": "f2312017f1389bc9000d879fb45067c82e1d3c356ba1ebbc510695ea11cbfd5b",
+        "proposal": {
+          "kind": "tactic",
+          "tactic": "refine ⟨.searchUsers, { username := .sqlBreakout, orderId := .benign, category := .benign, sortBy := .byName }, ?_⟩\nsimp [hasInjectedClause, appVuln, buildUserQueryVuln, queryStructure, partToToken]"
+        },
+        "beforeHash": "effb21bedbb01e118e12b154e97a40009553ee79603d0603d82bbbcecadf336a",
+        "status": "RETAINED",
+        "children": [],
+        "evidenceId": "ev_b75f1b768166f0015dd86db9d423e12e86c558efe9652af18fc83bb4f6e4b509"
+      }
+    ]
+  },
+  "finalCandidates": [
+    {
+      "id": "c0",
+      "planHash": "c26a80d51e35bd569301fcd71fe27dadadb9b813d76403dd25a55e17e1015b02",
+      "status": "ACCEPTED",
+      "policy": "lean-kernel-v2-unused-variable-lint",
+      "evidenceIds": [
+        "ev_6332238072e9cd917d69f0ae6a97e69ef8e49ddca5906ad24c5ba6b3e26f222c",
+        "ev_fe176973f5b55fbaa40496b66756eeb983c81e8408baee10b38d36f7a0d80fff"
+      ],
+      "sourceHash": "0621127239def64d37f54182bdd35524ad407a89b7f9bc943fadf94d2f211d3b",
+      "checks": [
+        {
+          "kind": "final",
+          "evidenceId": "ev_6332238072e9cd917d69f0ae6a97e69ef8e49ddca5906ad24c5ba6b3e26f222c",
+          "accepted": true,
+          "reason": null,
+          "audit": {
+            "axioms": [
+              "propext"
+            ],
+            "declaration": "sqli_vuln_allows_injection",
+            "kernel_checked": true,
+            "kind": "theorem",
+            "passed": true,
+            "type": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+            "universe_parameters": [],
+            "version": 1
+          },
+          "policy": "lean-kernel-v2-unused-variable-lint",
+          "permittedWarnings": [],
+          "rejectedWarnings": []
+        },
+        {
+          "kind": "recheck",
+          "evidenceId": "ev_fe176973f5b55fbaa40496b66756eeb983c81e8408baee10b38d36f7a0d80fff",
+          "accepted": true,
+          "reason": null,
+          "audit": {
+            "axioms": [
+              "propext"
+            ],
+            "declaration": "sqli_vuln_allows_injection",
+            "kernel_checked": true,
+            "kind": "theorem",
+            "passed": true,
+            "type": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+            "universe_parameters": [],
+            "version": 1
+          },
+          "policy": "lean-kernel-v2-unused-variable-lint",
+          "permittedWarnings": [],
+          "rejectedWarnings": []
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "proposerCalls": [
+    {
+      "id": "p0",
+      "nodeId": "n0",
+      "stateHash": "f2312017f1389bc9000d879fb45067c82e1d3c356ba1ebbc510695ea11cbfd5b",
+      "round": 0,
+      "requestDigest": "8b6729e72760c39eccbdb91c85ed516b6690a46cfd4612ea6dff48dd27ba723c",
+      "contextFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/proposals/0001-context.json",
+      "modelTokens": 0,
+      "usageKnown": true,
+      "tokenBudgetExceeded": false,
+      "policy": "guided-sqli-demo-v1",
+      "provider": "static-guided-policy",
+      "metadata": {
+        "manualGuidance": true,
+        "benchmarkEligible": false
+      },
+      "proposals": [
+        {
+          "kind": "tactic",
+          "tactic": "refine ⟨.searchUsers, { username := .sqlBreakout, orderId := .benign, category := .benign, sortBy := .byName }, ?_⟩\nsimp [hasInjectedClause, appVuln, buildUserQueryVuln, queryStructure, partToToken]"
+        }
+      ],
+      "status": "RETURNED",
+      "elapsedMs": 0,
+      "evidenceId": "ev_5890c1eee8b5830aad8e468a3a0ad286156cfb53c95b67c8e7dcddc8de84c9b6"
+    }
+  ],
+  "attempts": [
+    {
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.16\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"⊢ Exists.{1} fun ep =>\\\\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\",\\\"target\\\":\\\"Exists.{1} fun ep =>\\\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\",\\\"targetArgs\\\":[\\\"FormalVerify.Examples.Sqli.Endpoint\\\",\\\"fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\"],\\\"targetHead\\\":\\\"Exists\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n0\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":16,\"line\":11},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n0\",\"endPos\":{\"column\":16,\"line\":11},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"error\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "elapsedMs": 14613,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[],\"id\":\"_uniq.16\",\"omitted_implementation_details\":1,\"pretty\":\"⊢ Exists.{1} fun ep =>\\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\",\"target\":\"Exists.{1} fun ep =>\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\",\"targetArgs\":[\"FormalVerify.Examples.Sqli.Endpoint\",\"fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\"],\"targetHead\":\"Exists\",\"universe_parameters\":[]}],\"node_id\":\"n0\",\"version\":1}",
+          "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean",
+          "start": {
+            "column": 2,
+            "line": 11
+          },
+          "end": {
+            "column": 16,
+            "line": 11
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "FVA_PROBE_STOP:n0",
+          "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean",
+          "start": {
+            "column": 2,
+            "line": 11
+          },
+          "end": {
+            "column": 16,
+            "line": 11
+          },
+          "category": "probe_stop"
+        }
+      ],
+      "states": [
+        {
+          "goals": [
+            {
+              "has_metavariables": false,
+              "hypotheses": [],
+              "id": "_uniq.16",
+              "omitted_implementation_details": 1,
+              "pretty": "⊢ Exists.{1} fun ep =>\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+              "target": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+              "targetArgs": [
+                "FormalVerify.Examples.Sqli.Endpoint",
+                "fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)"
+              ],
+              "targetHead": "Exists",
+              "universe_parameters": []
+            }
+          ],
+          "node_id": "n0",
+          "version": 1
+        }
+      ],
+      "closed": [],
+      "audits": [],
+      "unparsed": [],
+      "sequence": 1,
+      "kind": "state",
+      "nodeId": "n0",
+      "sourceFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0001-state.lean",
+      "sourceHash": "1b6338e9ba8f38bdfaae3220d77e6e2dbb2c30a5fd7fa424f626b74dbf6f4b8a",
+      "backend": "fresh-lean-cli",
+      "evidenceId": "ev_fe8957e06acb6d352ba48a7bead4c1dc9091a3153ee0bc7beb929e2a7f61101b"
+    },
+    {
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[],\\\"node_id\\\":\\\"n0\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_CLOSED:{\\\"node_id\\\":\\\"n0\\\"}\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n0\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"error\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "elapsedMs": 4915,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_STATE:{\"goals\":[],\"node_id\":\"n0\",\"version\":1}",
+          "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0002-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 13
+          },
+          "end": {
+            "column": 15,
+            "line": 13
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "information",
+          "message": "FVA_CLOSED:{\"node_id\":\"n0\"}",
+          "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0002-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 13
+          },
+          "end": {
+            "column": 15,
+            "line": 13
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "FVA_PROBE_STOP:n0",
+          "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0002-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 13
+          },
+          "end": {
+            "column": 15,
+            "line": 13
+          },
+          "category": "probe_stop"
+        }
+      ],
+      "states": [
+        {
+          "goals": [],
+          "node_id": "n0",
+          "version": 1
+        }
+      ],
+      "closed": [
+        {
+          "node_id": "n0"
+        }
+      ],
+      "audits": [],
+      "unparsed": [],
+      "sequence": 2,
+      "kind": "candidate",
+      "nodeId": "n0",
+      "sourceFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0002-candidate.lean",
+      "sourceHash": "e361b4d7b174943ba1a0d89c0852951f613a020086f24efd2d6998cd8a313324",
+      "backend": "fresh-lean-cli",
+      "evidenceId": "ev_b75f1b768166f0015dd86db9d423e12e86c558efe9652af18fc83bb4f6e4b509"
+    },
+    {
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[\\\"propext\\\"],\\\"declaration\\\":\\\"sqli_vuln_allows_injection\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"Exists.{1} fun ep =>\\\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":37,\"line\":14},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0003-final.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":14},\"severity\":\"information\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "elapsedMs": 3276,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_AUDIT:{\"axioms\":[\"propext\"],\"declaration\":\"sqli_vuln_allows_injection\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"Exists.{1} fun ep =>\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\",\"universe_parameters\":[],\"version\":1}",
+          "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0003-final.lean",
+          "start": {
+            "column": 0,
+            "line": 14
+          },
+          "end": {
+            "column": 37,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ],
+      "states": [],
+      "closed": [],
+      "audits": [
+        {
+          "axioms": [
+            "propext"
+          ],
+          "declaration": "sqli_vuln_allows_injection",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+          "universe_parameters": [],
+          "version": 1
+        }
+      ],
+      "unparsed": [],
+      "sequence": 3,
+      "kind": "final",
+      "nodeId": "n0",
+      "sourceFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0003-final.lean",
+      "sourceHash": "3dcdf58320b8b81679a341b7e2f6467ce2a74e3cf631eb56a19964dd50473b45",
+      "backend": "fresh-lean-cli",
+      "evidenceId": "ev_6332238072e9cd917d69f0ae6a97e69ef8e49ddca5906ad24c5ba6b3e26f222c"
+    },
+    {
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[\\\"propext\\\"],\\\"declaration\\\":\\\"sqli_vuln_allows_injection\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"Exists.{1} fun ep =>\\\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":37,\"line\":14},\"fileName\":\"examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0004-recheck.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":14},\"severity\":\"information\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "elapsedMs": 5100,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_AUDIT:{\"axioms\":[\"propext\"],\"declaration\":\"sqli_vuln_allows_injection\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"Exists.{1} fun ep =>\\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)\",\"universe_parameters\":[],\"version\":1}",
+          "file": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0004-recheck.lean",
+          "start": {
+            "column": 0,
+            "line": 14
+          },
+          "end": {
+            "column": 37,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ],
+      "states": [],
+      "closed": [],
+      "audits": [
+        {
+          "axioms": [
+            "propext"
+          ],
+          "declaration": "sqli_vuln_allows_injection",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+          "universe_parameters": [],
+          "version": 1
+        }
+      ],
+      "unparsed": [],
+      "sequence": 4,
+      "kind": "recheck",
+      "nodeId": "n0",
+      "sourceFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/attempts/0004-recheck.lean",
+      "sourceHash": "3dcdf58320b8b81679a341b7e2f6467ce2a74e3cf631eb56a19964dd50473b45",
+      "backend": "fresh-lean-cli",
+      "evidenceId": "ev_fe176973f5b55fbaa40496b66756eeb983c81e8408baee10b38d36f7a0d80fff"
+    }
+  ]
+}

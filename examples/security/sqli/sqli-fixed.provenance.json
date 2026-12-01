@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "bugClass": "sqli",
+  "sourceRoot": "examples/security/sqli/app-fixed",
+  "modelFile": "FormalVerify/Examples/SqliModel.lean",
+  "modelSha256": "ff4674453fd0b6084674964781650baac1d0e2a4b4855ab3638ed4e9cdad9d2d",
+  "sourceFiles": [
+    {
+      "path": "examples/security/sqli/app-fixed/store.mjs",
+      "sha256": "e951dc81c7b73dbbe69f9484bc39e0335929c2c4a4a75f22d9fed944933d1c01"
+    }
+  ],
+  "sinks": [
+    {
+      "id": "searchUsers",
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 13,
+      "api": "DatabaseSync.prepare.all",
+      "leanSymbol": "buildUserQueryFixed",
+      "mode": "parameterized",
+      "snippet": "return db.prepare('SELECT id, username, role FROM users WHERE username = ?').all(name);"
+    },
+    {
+      "id": "getOrderById",
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 17,
+      "api": "DatabaseSync.prepare.get",
+      "leanSymbol": "getOrderByIdQuery",
+      "mode": "parameterized",
+      "snippet": "return db.prepare('SELECT id, item, amount FROM orders WHERE id = ?').get(orderId);"
+    },
+    {
+      "id": "listProducts",
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 22,
+      "api": "DatabaseSync.prepare.all",
+      "leanSymbol": "listProductsQuery",
+      "mode": "allowlist",
+      "snippet": "return db.prepare(`SELECT id, name, price FROM products WHERE category = ? ORDER BY ${orderCol}`).all(category);"
+    }
+  ],
+  "exclusions": [
+    {
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 5,
+      "snippet": "db.exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL, role TEXT NOT NULL);');",
+      "reason": "Static DDL schema and seed data; no request input"
+    },
+    {
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 6,
+      "snippet": "db.exec(\"INSERT INTO users (id, username, role) VALUES (1, 'alice', 'member'), (2, 'bob', 'admin');\");",
+      "reason": "Static DDL schema and seed data; no request input"
+    },
+    {
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 7,
+      "snippet": "db.exec('CREATE TABLE orders (id INTEGER PRIMARY KEY, item TEXT NOT NULL, amount INTEGER NOT NULL);');",
+      "reason": "Static DDL schema and seed data; no request input"
+    },
+    {
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 8,
+      "snippet": "db.exec(\"INSERT INTO orders (id, item, amount) VALUES (101, 'notebook', 12), (102, 'lamp', 45);\");",
+      "reason": "Static DDL schema and seed data; no request input"
+    },
+    {
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 9,
+      "snippet": "db.exec('CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL);');",
+      "reason": "Static DDL schema and seed data; no request input"
+    },
+    {
+      "file": "examples/security/sqli/app-fixed/store.mjs",
+      "line": 10,
+      "snippet": "db.exec(\"INSERT INTO products (id, name, category, price) VALUES (1, 'pencil', 'office', 2), (2, 'chair', 'office', 120);\");",
+      "reason": "Static DDL schema and seed data; no request input"
+    }
+  ],
+  "assumptions": [
+    "Node.js runtime, node:sqlite wrapper, and SQLite C parser bind ? placeholders out of band.",
+    "Static SQL fragments and the sortBy allowlist branch match the extracted Lean definitions.",
+    "Only single-call store methods are modeled; schema initialization uses static DDL strings."
+  ]
+}

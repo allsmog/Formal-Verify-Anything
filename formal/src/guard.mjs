@@ -6,13 +6,104 @@ export class GuardError extends Error {
 
 export const sha256 = text => createHash('sha256').update(text).digest('hex');
 const identifier = /^[A-Za-z_][A-Za-z0-9_']*$/;
+const moduleNamePattern = /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*$/;
 const prohibited = /\b(?:sorry|admit|sorryAx|axiom|unsafe|native_decide|ofReduceBool|ofReduceNat|trustCompiler|run_tac|run_elab|by_elab|elab|macro|macro_rules|syntax|initialize|builtin_initialize|set_option|attribute|import|export|namespace|section|end|opaque|constant|def|lemma|theorem|instance|deriving|termination_by|decreasing_by)\b/u;
 // Definition-only example modules. Each one is reviewed and contains no proofs.
 export const reviewedModelModules = Object.freeze([
   'FormalVerify.Examples.TokenModel',
   'FormalVerify.Examples.ConcurrencyQueueModel',
+  'FormalVerify.Examples.SqliModel',
 ]);
+const modelProhibited = /\b(?:sorry|admit|sorryAx|axiom|unsafe|native_decide|ofReduceBool|ofReduceNat|trustCompiler|theorem|lemma|run_tac|run_elab|by_elab|elab|macro|macro_rules|syntax|initialize|builtin_initialize)\b/u;
 const executableNamespace = /\b(?:IO|Lean|Meta|Elab|System)\s*\./u;
+
+export function stripLeanComments(source) {
+  let out = '';
+  let i = 0;
+  let blockDepth = 0;
+  let inString = false;
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (blockDepth > 0) {
+      if (ch === '/' && next === '-') {
+        blockDepth++;
+        out += '  ';
+        i += 2;
+      } else if (ch === '-' && next === '/') {
+        blockDepth--;
+        out += '  ';
+        i += 2;
+      } else {
+        out += ch === '\n' ? '\n' : ' ';
+        i++;
+      }
+      continue;
+    }
+    if (inString) {
+      if (ch === '\\' && next !== undefined) {
+        out += '  ';
+        i += 2;
+      } else if (ch === '"') {
+        inString = false;
+        out += '"';
+        i++;
+      } else {
+        out += ch === '\n' ? '\n' : ' ';
+        i++;
+      }
+      continue;
+    }
+    if (ch === '-' && next === '-') {
+      while (i < source.length && source[i] !== '\n') {
+        out += ' ';
+        i++;
+      }
+      continue;
+    }
+    if (ch === '/' && next === '-') {
+      blockDepth = 1;
+      out += '  ';
+      i += 2;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+export function validateAllowedModelName(name) {
+  if (typeof name !== 'string' || !moduleNamePattern.test(name)) {
+    throw new GuardError(`Invalid model module name: ${name}`);
+  }
+  if (name === 'MiniF2F' || name.startsWith('MiniF2F.') ||
+      name === 'FormalVerify.Bridge' || name === 'FormalVerify.Examples.AtomicToken') {
+    throw new GuardError(`Model module cannot be admitted: ${name}`);
+  }
+  return name;
+}
+
+export function validateModelDefinitionSource(source, fileLabel = 'model') {
+  if (typeof source !== 'string' || !source.trim()) {
+    throw new GuardError(`Model file ${fileLabel} must be nonempty`);
+  }
+  const stripped = stripLeanComments(source);
+  const match = stripped.match(modelProhibited) ?? stripped.match(executableNamespace);
+  if (match) {
+    throw new GuardError(`Model file ${fileLabel} contains forbidden declaration or escape: ${match[0]}`);
+  }
+  return true;
+}
+
+export function isDefaultAdmittedImport(name) {
+  return /^(?:Mathlib(?:\.[A-Za-z0-9_]+)*|Std(?:\.[A-Za-z0-9_]+)*|Init|FormalVerify\.Security(?:\.[A-Za-z0-9_]+)+)$/.test(name) ||
+    reviewedModelModules.includes(name) ||
+    /^FormalVerify\.Models\.[A-Z][A-Za-z0-9]*$/.test(name);
+}
 
 function rejectCodeEscapes(text, kind) {
   if (typeof text !== 'string' || !text.trim() || Buffer.byteLength(text) > 32768)
@@ -32,7 +123,7 @@ export function validateTactic(tactic) {
   return tactic;
 }
 
-export function validateProblem(input) {
+export function validateProblem(input, options = {}) {
   if (!input || typeof input.id !== 'string' || !identifier.test(input.id)) throw new GuardError('A simple theorem identifier is required');
   if (typeof input.statement !== 'string') throw new GuardError('The original theorem statement is required');
   const header = new RegExp(`^theorem\\s+${input.id.replaceAll("'", "\\'")}(?=\\s|:|\\(|\\{|\\[)`);
@@ -41,10 +132,13 @@ export function validateProblem(input) {
   const remainder = input.statement.slice(match[0].length);
   rejectCodeEscapes(remainder, 'Statement');
   if (remainder.includes(':=')) throw new GuardError('Supply a theorem type, without a proof or local definition');
+  const allowedModels = new Set(
+    Array.from(options.allowedModels ?? [], validateAllowedModelName),
+  );
   const imports = input.imports ?? ['Mathlib'];
   if (!Array.isArray(imports) || imports.some(x => typeof x !== 'string' ||
-      (!/^(?:Mathlib(?:\.[A-Za-z0-9_]+)*|Std(?:\.[A-Za-z0-9_]+)*|Init)$/.test(x) && !reviewedModelModules.includes(x) && !/^FormalVerify\.Models\.[A-Z][A-Za-z0-9]*$/.test(x))))
-    throw new GuardError('Only pinned Mathlib, Std, Init, the reviewed example definition modules, and FormalVerify.Models modules are admitted');
+      (!isDefaultAdmittedImport(x) && !allowedModels.has(x))))
+    throw new GuardError('Only pinned Mathlib, Std, Init, reviewed example and security definition modules, FormalVerify.Models modules, and explicitly allowed models are admitted');
   const opens = input.opens ?? [];
   if (!Array.isArray(opens) || opens.some(x => typeof x !== 'string' || !/^[A-Za-z0-9_. ]+$/.test(x)))
     throw new GuardError('Invalid open namespaces');

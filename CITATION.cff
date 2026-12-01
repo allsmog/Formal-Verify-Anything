@@ -12,7 +12,8 @@ abstract: >-
   the Codex CLI) or a deterministic tactic policy suggests proof steps, Lean
   checks every step, and a proof is accepted only after two fresh
   compilations and a kernel dependency audit. Includes miniF2F benchmarks
-  with complete search traces and an atomic-token security model.
+  with complete search traces, an atomic-token security model, and a SQL
+  injection example that checks a code model against its source.
 keywords:
   - Lean 4
   - Mathlib
@@ -22,6 +23,7 @@ keywords:
   - proof search
   - large language models
   - miniF2F
+  - SQL injection
 license: MIT
 version: 0.2.0
 date-released: "2026-11-25"
