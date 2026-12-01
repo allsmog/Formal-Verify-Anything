@@ -103,6 +103,13 @@ Model the code with `fva_write_model`. For every definition that matters, call
 `fva_cite_source` with `about: {model, definition}` on the source lines it models.
 Type each input as the entry point delivers it, not as the sink accepts it.
 
+For claims about database queries, such as SQL injection, also write a provenance
+manifest that lists every database sink with its `file:line`, snippet, Lean
+symbol and mode, then run `node formal/src/cli.mjs check-model <manifest.json>`.
+It fails on any sink in the source that the manifest does not account for, and
+on a sink claimed as parameterized that still interpolates input. See
+`examples/security/sqli/` for a worked example.
+
 ### S5. Prove the counterexample
 
 Verify it with `fva_verify` and `role: "counterexample"`. The result names the
