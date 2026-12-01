@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `assumption` failed\\n\\nv : Variant\\nlimit : ℕ\\nq : Queue\\nreach : Reachable v limit q\\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑limit\",\"endPos\":{\"column\":12,\"line\":11},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1485,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `assumption` failed\n\nv : Variant\nlimit : ℕ\nq : Queue\nreach : Reachable v limit q\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0002-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 11
+      },
+      "end": {
+        "column": 12,
+        "line": 11
+      },
+      "category": "missing_hypothesis_or_instance"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 2,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0002-candidate.lean",
+  "sourceHash": "26da86bef4fa25062792a660883c79647451f1f6e2dfc279b9a6d977a4169453",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_aeb463a6c373111d8b899a0fe5c09231ad0dff1c278d9a703ec3d65fd06b6c93"
+}

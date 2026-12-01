@@ -1,0 +1,343 @@
+{
+  "status": "INCOMPLETE",
+  "solved": 4,
+  "total": 6,
+  "attempted": 6,
+  "outputDir": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude",
+  "provider": "claude",
+  "compiler": "worker",
+  "providerCleanup": [],
+  "explorationCleanupBlocked": false,
+  "defaultBudget": {
+    "maxCompilerCalls": 64,
+    "maxSteps": 64,
+    "maxProposalRounds": 3,
+    "maxDepth": 8,
+    "callTimeoutMs": 30000,
+    "theoremTimeoutMs": 300000,
+    "heartbeats": 200000,
+    "maxModelTokens": 0
+  },
+  "results": [
+    {
+      "id": "n8n_unit_test_runs_two_with_limit_one",
+      "status": "SOLVED",
+      "failure": null,
+      "policy": "claude-v1",
+      "metrics": {
+        "compilerCalls": 4,
+        "steps": 1,
+        "maxDepth": 0,
+        "elapsedMs": 18128,
+        "firstCandidateSolved": true,
+        "modelTokens": 4565,
+        "modelTokensKnown": 4565,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "budget": {
+        "maxCompilerCalls": 64,
+        "maxSteps": 64,
+        "maxProposalRounds": 3,
+        "maxDepth": 8,
+        "callTimeoutMs": 30000,
+        "theoremTimeoutMs": 900000,
+        "heartbeats": 400000,
+        "maxModelTokens": 200000
+      },
+      "proofFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/n8n_unit_test_runs_two_with_limit_one.lean",
+      "resultFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/result.json",
+      "verification": {
+        "statementHash": "0932f7ccdde04ee029a2b9ba9265bd6c96c0cc1aec46dd3c2d1832e3c2cca181",
+        "sourceHash": "f578315e66c33c5a4fe131381d58f5f7db7c3618efe3d8ae7e156dd420b28281",
+        "zeroPlaceholders": true,
+        "exitCode": 0,
+        "audit": {
+          "axioms": [],
+          "declaration": "n8n_unit_test_runs_two_with_limit_one",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+          "universe_parameters": [],
+          "version": 1
+        },
+        "compileEvidence": [
+          "ev_6bac0d1450f51e233a25d4fc4be0f2d30ff92176ee45336054f8217b5572bfef",
+          "ev_7d85e2a54985790061ac9791c9703a35f48917f9a36da12b5680e91df6222d44"
+        ],
+        "standaloneRecheck": true,
+        "policy": "lean-kernel-v2-unused-variable-lint",
+        "warnings": []
+      },
+      "exploration": {
+        "backend": "lean-persistent-v1",
+        "cleanup": {
+          "ownership": "engine",
+          "status": "closed"
+        }
+      }
+    },
+    {
+      "id": "remove_all_starts_waiting_executions",
+      "status": "SOLVED",
+      "failure": null,
+      "policy": "claude-v1",
+      "metrics": {
+        "compilerCalls": 4,
+        "steps": 1,
+        "maxDepth": 0,
+        "elapsedMs": 19028,
+        "firstCandidateSolved": true,
+        "modelTokens": 4785,
+        "modelTokensKnown": 4785,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "budget": {
+        "maxCompilerCalls": 64,
+        "maxSteps": 64,
+        "maxProposalRounds": 3,
+        "maxDepth": 8,
+        "callTimeoutMs": 30000,
+        "theoremTimeoutMs": 900000,
+        "heartbeats": 400000,
+        "maxModelTokens": 200000
+      },
+      "proofFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/remove_all_starts_waiting_executions.lean",
+      "resultFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/remove_all_starts_waiting_executions/result.json",
+      "verification": {
+        "statementHash": "8588f8431996ac539ae3d26b97ed675c74c9d54996ba10359a85339fa09fb87f",
+        "sourceHash": "2376f2dd4413acef5e30f6d6c84c09a07cce903bbde229e67317d92b5310d02a",
+        "zeroPlaceholders": true,
+        "exitCode": 0,
+        "audit": {
+          "axioms": [],
+          "declaration": "remove_all_starts_waiting_executions",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 2)\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 3)\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4)\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 5) List.nil.{0})))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  3",
+          "universe_parameters": [],
+          "version": 1
+        },
+        "compileEvidence": [
+          "ev_33422eb2bfa3b59096c7bcc26d802426acba2c23d2bf4e7acd6f67d8ce82dce8",
+          "ev_3fb22c950c2d1956cc863cfbc3060697ba368ea964cf55f7cdf7c2fcc018a1b8"
+        ],
+        "standaloneRecheck": true,
+        "policy": "lean-kernel-v2-unused-variable-lint",
+        "warnings": []
+      },
+      "exploration": {
+        "backend": "lean-persistent-v1",
+        "cleanup": {
+          "ownership": "engine",
+          "status": "closed"
+        }
+      }
+    },
+    {
+      "id": "current_queue_exceeds_limit",
+      "status": "FAILED",
+      "failure": "compiler_budget",
+      "policy": "claude-v1",
+      "metrics": {
+        "compilerCalls": 62,
+        "steps": 56,
+        "maxDepth": 3,
+        "elapsedMs": 158002,
+        "firstCandidateSolved": false,
+        "modelTokens": 50493,
+        "modelTokensKnown": 50493,
+        "modelUsageComplete": true,
+        "proposerCalls": 12,
+        "finalCandidates": 0
+      },
+      "budget": {
+        "maxCompilerCalls": 64,
+        "maxSteps": 64,
+        "maxProposalRounds": 3,
+        "maxDepth": 8,
+        "callTimeoutMs": 30000,
+        "theoremTimeoutMs": 900000,
+        "heartbeats": 400000,
+        "maxModelTokens": 200000
+      },
+      "proofFile": null,
+      "resultFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/result.json",
+      "verification": null,
+      "exploration": {
+        "backend": "lean-persistent-v1",
+        "cleanup": {
+          "ownership": "engine",
+          "status": "closed"
+        }
+      }
+    },
+    {
+      "id": "n8n_unit_test_fixed_runs_one",
+      "status": "SOLVED",
+      "failure": null,
+      "policy": "claude-v1",
+      "metrics": {
+        "compilerCalls": 4,
+        "steps": 1,
+        "maxDepth": 0,
+        "elapsedMs": 17479,
+        "firstCandidateSolved": true,
+        "modelTokens": 4616,
+        "modelTokensKnown": 4616,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "budget": {
+        "maxCompilerCalls": 64,
+        "maxSteps": 64,
+        "maxProposalRounds": 3,
+        "maxDepth": 8,
+        "callTimeoutMs": 30000,
+        "theoremTimeoutMs": 900000,
+        "heartbeats": 400000,
+        "maxModelTokens": 200000
+      },
+      "proofFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_fixed_runs_one/n8n_unit_test_fixed_runs_one.lean",
+      "resultFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_fixed_runs_one/result.json",
+      "verification": {
+        "statementHash": "1e139240dc0f800c98d3f43860f236b8c35917cfd21b76e0e26998d53ec86d0e",
+        "sourceHash": "7dc05afd339d234fd3cb23d0824747a9d69122d24531a06cc663ade8ebf7bff4",
+        "zeroPlaceholders": true,
+        "exitCode": 0,
+        "audit": {
+          "axioms": [],
+          "declaration": "n8n_unit_test_fixed_runs_one",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  1",
+          "universe_parameters": [],
+          "version": 1
+        },
+        "compileEvidence": [
+          "ev_0129058f31ebcea601261875e8b600741be7668e8078adb2c43dcb5238873bad",
+          "ev_60bd93e34e7dc1827ea1d089c01f3632c1216e2c51674cc4914c205503f69864"
+        ],
+        "standaloneRecheck": true,
+        "policy": "lean-kernel-v2-unused-variable-lint",
+        "warnings": []
+      },
+      "exploration": {
+        "backend": "lean-persistent-v1",
+        "cleanup": {
+          "ownership": "engine",
+          "status": "closed"
+        }
+      }
+    },
+    {
+      "id": "capacity_accounting",
+      "status": "SOLVED",
+      "failure": null,
+      "policy": "claude-v1",
+      "metrics": {
+        "compilerCalls": 28,
+        "steps": 20,
+        "maxDepth": 2,
+        "elapsedMs": 114363,
+        "firstCandidateSolved": false,
+        "modelTokens": 53672,
+        "modelTokensKnown": 53672,
+        "modelUsageComplete": true,
+        "proposerCalls": 8,
+        "finalCandidates": 1
+      },
+      "budget": {
+        "maxCompilerCalls": 64,
+        "maxSteps": 64,
+        "maxProposalRounds": 3,
+        "maxDepth": 8,
+        "callTimeoutMs": 30000,
+        "theoremTimeoutMs": 900000,
+        "heartbeats": 400000,
+        "maxModelTokens": 200000
+      },
+      "proofFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/capacity_accounting.lean",
+      "resultFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/result.json",
+      "verification": {
+        "statementHash": "1f25496b1f2778775ae830bb1bb8d996bb42bc639a4f8b374eda1734e3198c7f",
+        "sourceHash": "46773a57354bd278cbb198157ec88c6463a3cba12cf22f6afb40272c3bd80223",
+        "zeroPlaceholders": true,
+        "exitCode": 0,
+        "audit": {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "declaration": "capacity_accounting",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "∀ (v : FormalVerify.Examples.ConcurrencyQueue.Variant) {limit : Nat} {q : FormalVerify.Examples.ConcurrencyQueue.Queue},\n  FormalVerify.Examples.ConcurrencyQueue.Reachable v limit q →\n    Eq.{1}\n      (HAdd.hAdd.{0, 0, 0}\n        (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity q)\n          ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running q))\n        ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting q)))\n      ↑limit",
+          "universe_parameters": [],
+          "version": 1
+        },
+        "compileEvidence": [
+          "ev_7f11c574dd454baabc61e967ad97fd4fef39de1a116f3675c7ad84a392084cda",
+          "ev_22c412a5197574a6157b70d8e432bc24b82f08d4afe0c12d5abcd45c8d140ce3"
+        ],
+        "standaloneRecheck": true,
+        "policy": "lean-kernel-v2-unused-variable-lint",
+        "warnings": []
+      },
+      "exploration": {
+        "backend": "lean-persistent-v1",
+        "cleanup": {
+          "ownership": "engine",
+          "status": "closed"
+        }
+      }
+    },
+    {
+      "id": "fixed_queue_respects_limit",
+      "status": "FAILED",
+      "failure": "compiler_budget",
+      "policy": "claude-v1",
+      "metrics": {
+        "compilerCalls": 62,
+        "steps": 50,
+        "maxDepth": 7,
+        "elapsedMs": 215602,
+        "firstCandidateSolved": false,
+        "modelTokens": 111934,
+        "modelTokensKnown": 111934,
+        "modelUsageComplete": true,
+        "proposerCalls": 18,
+        "finalCandidates": 0
+      },
+      "budget": {
+        "maxCompilerCalls": 64,
+        "maxSteps": 64,
+        "maxProposalRounds": 3,
+        "maxDepth": 8,
+        "callTimeoutMs": 30000,
+        "theoremTimeoutMs": 900000,
+        "heartbeats": 400000,
+        "maxModelTokens": 200000
+      },
+      "proofFile": null,
+      "resultFile": "/home/user/Formal-Verify-Anything/examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/result.json",
+      "verification": null,
+      "exploration": {
+        "backend": "lean-persistent-v1",
+        "cleanup": {
+          "ownership": "engine",
+          "status": "closed"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "p6",
+  "nodeId": "n8",
+  "stateHash": "fb74390c75ae7f34a0cf12aff87fe903c4ce2d35138ed89edf9d4c8f5614407a",
+  "round": 0,
+  "requestDigest": "7fd1a8ef580f4096abd370b1123cc32a7fd0930e2c0640bc3a038cf8116998b5",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/proposals/0007-context.json",
+  "modelTokens": 5021,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3573,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 754
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "24cb4eb612a028e68ee170dd99516bbfb67df3b5a5db013af27eccd4d1dddebe",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "0a75614deb6fe0b1e04bb48eee1fb771b3f0e7e91c7507b9a3c0b0948feaeba3",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.0438104,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 11706,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "0a75614deb6fe0b1e04bb48eee1fb771b3f0e7e91c7507b9a3c0b0948feaeba3",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "intro s hs\ninduction hs <;> simp_all <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "intro s hs\ninduction hs with\n| _ => simp_all <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "intro s hs\ncases hs <;> simp_all <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "intro s hs\ninduction hs <;> simp_all <;> norm_num <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "intro s hs"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "intro s hs\ninduction hs <;> aesop"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 11707,
+  "evidenceId": "ev_0f609b8831c668eceee3f2907c7e309e6c1426541196d3960113caa669cb3c30"
+}

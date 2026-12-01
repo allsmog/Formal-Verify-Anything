@@ -1,0 +1,90 @@
+{
+  "id": "p8",
+  "nodeId": "n10",
+  "stateHash": "a73299e8d24bb530474928949965e26d0a0a1fdfa5cfca256428e4db08d09a56",
+  "round": 1,
+  "requestDigest": "4487d5b54647100c0aa87aa159c51f7448f675a13e60c4e86c36b31ef9eb470a",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/proposals/0009-context.json",
+  "modelTokens": 6950,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5003,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 1253
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "13b1c5926f3ff0a2f3081bdecdd108c3280b3b329ce197abf8d57e8d6a409261",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "994866453b565b13a97ca5a8b1f35593d8af61800e35237ba17820c793a1437a",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.0652304,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 17465,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "994866453b565b13a97ca5a8b1f35593d8af61800e35237ba17820c793a1437a",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "induction hs <;> (try (rename_i hst; cases hst)) <;> (try simp_all) <;> (try omega)"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction hs <;> (try (rename_i hst _; cases hst)) <;> (try simp_all) <;> (try omega)"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction hs <;> (try rfl) <;> (try dsimp at *) <;> (try simp_all) <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction hs <;> (first | (rename_i _ hst _; cases hst) | (rename_i hst _; cases hst) | skip) <;> (try simp_all) <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction hs <;> (try (rename_i _ hst; cases hst)) <;> (try simp_all) <;> (try omega)"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction hs <;> (try unfold_let) <;> (try simp only at *) <;> omega"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 17466,
+  "evidenceId": "ev_cfe2694488616f608f3cce7d7af33c596f64baab9dd72415d5c27782b572f1db"
+}

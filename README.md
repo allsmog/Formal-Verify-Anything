@@ -28,7 +28,8 @@
 State a theorem in Lean. Let an AI agent search for the proof. Keep only what the
 Lean kernel accepts.
 
-An agent (through the Codex CLI) or a deterministic tactic policy proposes proof
+An agent (Claude through the Claude Code CLI, or Codex through the Codex CLI) or a
+deterministic tactic policy proposes proof
 steps. Lean compiles every step and reports the new goals, failed branches roll
 back to the exact parent plan, and a proof is accepted only after two fresh
 compilations and a kernel dependency audit. Every attempt, goal state and
@@ -39,7 +40,7 @@ deterministic baseline **11/24**. Every accepted proof passed a kernel audit and
 an independent recompile. See [Results](#results).
 
 **The default solver is a deterministic tactic-search baseline.** It makes no
-model calls. An explicit Codex CLI adapter or a trusted local command can supply
+model calls. An explicit Claude or Codex CLI adapter, or a trusted local command, can supply
 model-generated proposals with scoped goal context and compiler feedback; those
 proposals receive the same validation. Deterministic scores and fixture tests
 are never presented as measured model performance.
@@ -69,22 +70,63 @@ The `formal/` runtime is plain JavaScript with no npm dependencies.
 
 ## Use it with your agent
 
-The CLI takes a JSON problem manifest and prints a JSON result, so any coding
-agent that can run terminal commands can drive it. Point your agent at this
-repository and ask:
+FVA plugs into the agent you already use, as an MCP server plus a skill. Your
+agent is the prover: it reads your code, writes a Lean model of it, states the
+properties, and builds the proofs. FVA's tools let Lean check each step, and
+only the final gate can call a proof verified. No extra model account is needed.
+
+**Claude Code plugin:**
 
 ```text
-Write my lemma as a Formal Verify Anything problem manifest, run
-`node formal/src/cli.mjs solve` on it with `--proposer codex`, and show me the
-accepted proof, the attempts it pruned, and the kernel audit.
+/plugin marketplace add allsmog/Formal-Verify-Anything
+/plugin install formal-verify-anything --marketplace allsmog/Formal-Verify-Anything
 ```
 
-To use an agent as the proposer inside the search loop, authenticate the Codex
-CLI (a ChatGPT login or an API key) and pass `--proposer codex`. Any other model
-can plug in through `--proposer-command`, a local program that reads one JSON
-request on stdin and returns proposals; see [formal/README.md](formal/README.md).
-Whatever proposes the steps, only proofs that pass Lean and the kernel audit are
-accepted.
+**Or from a checkout** (Claude Code, Codex, or any MCP client), after the
+[Quick start](#quick-start) build:
+
+```sh
+node formal/src/cli.mjs setup --agent claude          # prints the plan
+node formal/src/cli.mjs setup --agent claude --apply  # registers the server and installs the skill
+```
+
+Then restart your agent and ask, from your own project:
+
+```text
+Use Formal Verify Anything to check that src/queue.ts never runs more jobs than
+its limit. Prove it, or find a counterexample and confirm it against the real code.
+```
+
+The server gives your agent eleven tools:
+
+| Tool | What it does |
+| --- | --- |
+| `fva_doctor` | Checks that Lean, Mathlib and the bridge are ready. |
+| `fva_write_model` | Writes and builds a definitions-only Lean model of your code. Theorems, axioms, `sorry`, `#` commands and macros are refused. |
+| `fva_read_model` | Reads a model back with its hash. |
+| `fva_check` | Elaborates a partial proof and returns the open goals, or the errors by proof line. |
+| `fva_solve` | Runs the built-in bounded search on easy goals. |
+| `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. Writes a receipt and can export it into your project. A counterexample receipt is marked as evidence about the model only. |
+| `fva_cite_source` | Records that a real file holds a quote on given lines, and links model definitions to the source they model. |
+| `fva_search_prior_art` | Searches advisories, changelogs or commit logs and records what was covered. |
+| `fva_record_finding` | The filing gate. A finding cites sealed evidence IDs per claim; the gate decides whether it is a vulnerability, a hardening note, or not established, and whether it is ready to report. |
+| `fva_record_review` | A reviewer's verdict on one claim. A contradiction blocks it. |
+| `fva_ledger` | Verifies the evidence ledger or reads one record. |
+
+The [skill](skills/formal-verify-anything/SKILL.md) teaches the workflow: model
+each method faithfully, state safety and counterexample theorems, prove them,
+confirm a counterexample against the real code, prove the fix, and write a
+report. Its [security mode](skills/formal-verify-anything/security.md) adds a
+threat model and the filing gate before any finding leaves the project. The [MCP guide](formal/docs/mcp-server.md) covers manual registration.
+
+### Model proposers inside the search loop
+
+The bounded search can also ask a model for each step. Pass `--proposer claude`
+(a Claude Code login or `ANTHROPIC_API_KEY`) or `--proposer codex` (a ChatGPT
+login or an OpenAI API key). Any other model can plug in through
+`--proposer-command`, a local program that reads one JSON request on stdin and
+returns proposals; see [formal/README.md](formal/README.md). Whatever proposes
+the steps, only proofs that pass Lean and the kernel audit are accepted.
 
 ## How it works
 
@@ -174,7 +216,12 @@ node formal/scripts/recheck.mjs
 ## Select a proposer or compiler
 
 ```sh
-# Existing Codex authentication (ChatGPT login or API key) is required
+# Claude: an existing Claude Code login or ANTHROPIC_API_KEY is required
+node formal/src/cli.mjs doctor --proposer claude
+node formal/src/cli.mjs solve benchmarks/tier1.json \
+  --id conjunction_commutation --proposer claude --compiler worker
+
+# Codex: existing Codex authentication (ChatGPT login or API key) is required
 node formal/src/cli.mjs doctor --proposer codex
 node formal/src/cli.mjs solve benchmarks/tier1.json \
   --id conjunction_commutation --proposer codex --compiler worker \
@@ -188,7 +235,8 @@ The CLI supports a trusted local command that receives one scoped JSON request
 on stdin and returns proposals plus measured token usage. It is launched with an
 argument vector, without a shell. See [formal/README.md](formal/README.md) for the
 protocol, command-line options, and independent proof verification.
-The [Codex adapter](formal/docs/codex-proposer.md) records actual provider usage,
+The [Claude adapter](formal/docs/claude-proposer.md) and the
+[Codex adapter](formal/docs/codex-proposer.md) record actual provider usage,
 malformed responses and unavailable usage without inventing zero-cost requests.
 The token allowance is an admission threshold, not a provider billing cap.
 The [worker guide](formal/docs/persistent-worker.md) documents cache isolation,
@@ -213,6 +261,25 @@ reuse the example's completed proof module. The claims concern this abstract
 atomic model; they do not establish correctness of a Rust implementation or
 exactly-once network delivery.
 
+## n8n example
+
+**[An agent run](examples/agent-run-n8n-concurrency/README.md):** Claude Code with
+only the FVA tools and skill got the unfixed n8n queue code and a one-line
+question. In 8 minutes and for $1.39 it found the bug, proved it for every limit,
+proved the fix, and confirmed the bug against the real TypeScript. All five
+proofs pass an independent recheck.
+
+**[A defensive run](examples/agent-run-n8n-path-util/README.md):** an agent proved
+that n8n's path-containment check, which its file-access restrictions use, is
+sound for every path and working directory. It also proved that an allowed path
+of `/` blocks every file, and proved a one-line change exact for all inputs.
+
+[The hand-written n8n ConcurrencyQueue example](examples/n8n-concurrency/README.md) models the
+queue that caps concurrent production executions in the n8n workflow engine. The
+proofs show that the shipped `remove()` can run more executions than the limit.
+They also prove that a one-line fix keeps `running ≤ limit` in every reachable
+state, without stalling the queue.
+
 ## Scope and limits
 
 This is a working bounded proof-search system, not a guarantee that arbitrary
@@ -234,6 +301,7 @@ macOS; Windows process-family cleanup has not been validated.
 - [FormalVerify/Bridge.lean](FormalVerify/Bridge.lean): Lean goal observations and the kernel audit.
 - [benchmarks/](benchmarks/): the v1 and v2 suites, protocols, results and full run traces.
 - [examples/security/](examples/security/): the atomic-token model and its proof tasks.
+- [examples/n8n-concurrency/](examples/n8n-concurrency/): the n8n ConcurrencyQueue model, its proofs and proof tasks.
 - [site/](site/): sources for the [website](https://allsmog.github.io/Formal-Verify-Anything/); `node site/build.mjs` writes the published pages to `docs/`.
 - [i18n/](i18n/): translations of this README.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability and what the runner does not protect against.

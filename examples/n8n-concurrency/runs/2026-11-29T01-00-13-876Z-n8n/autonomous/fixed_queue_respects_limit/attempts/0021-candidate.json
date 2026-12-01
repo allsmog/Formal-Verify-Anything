@@ -1,0 +1,143 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `assumption` failed\\n\\ncase zero\\nq : Queue\\nreach : Reachable Variant.fixed 0 q\\n⊢ q.running = 0\",\"endPos\":{\"column\":16,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0021-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":6,\"line\":14},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[{\\\"binder\\\":\\\"implicit\\\",\\\"dependencies\\\":[],\\\"has_metavariables\\\":false,\\\"id\\\":\\\"_uniq.20\\\",\\\"isProp\\\":false,\\\"is_implementation_detail\\\":false,\\\"name\\\":\\\"q\\\",\\\"type\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"typeHead\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"value\\\":null},{\\\"binder\\\":\\\"explicit\\\",\\\"dependencies\\\":[],\\\"has_metavariables\\\":false,\\\"id\\\":\\\"_uniq.43\\\",\\\"isProp\\\":false,\\\"is_implementation_detail\\\":false,\\\"name\\\":\\\"n._@.examples.n8n-concurrency.runs.2026-11-29T01-00-13-876Z-n8n.autonomous.fixed_queue_respects_limit.attempts.0021-candidate.1845062802._hygCtx._hyg.18\\\",\\\"type\\\":\\\"Nat\\\",\\\"typeHead\\\":\\\"Nat\\\",\\\"value\\\":null},{\\\"binder\\\":\\\"explicit\\\",\\\"dependencies\\\":[\\\"_uniq.43\\\",\\\"_uniq.20\\\"],\\\"has_metavariables\\\":false,\\\"id\\\":\\\"_uniq.44\\\",\\\"isProp\\\":true,\\\"is_implementation_detail\\\":false,\\\"name\\\":\\\"a._@._internal.0.examples.n8n-concurrency.runs.2026-11-29T01-00-13-876Z-n8n.autonomous.fixed_queue_respects_limit.attempts.0021-candidate.1845062802._hygCtx._hyg.19\\\",\\\"type\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed n✝ q →\\\\n  LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) n✝\\\",\\\"typeHead\\\":\\\"forall\\\",\\\"value\\\":null},{\\\"binder\\\":\\\"explicit\\\",\\\"dependencies\\\":[\\\"_uniq.43\\\",\\\"_uniq.20\\\"],\\\"has_metavariables\\\":false,\\\"id\\\":\\\"_uniq.48\\\",\\\"isProp\\\":true,\\\"is_implementation_detail\\\":false,\\\"name\\\":\\\"reach\\\",\\\"type\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\\\\n  (HAdd.hAdd.{0, 0, 0} n✝ 1) q\\\",\\\"typeHead\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Reachable\\\",\\\"value\\\":null}],\\\"id\\\":\\\"_uniq.51\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case succ\\\\nq : FormalVerify.Examples.ConcurrencyQueue.Queue\\\\nn✝ : Nat\\\\na✝ :\\\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed n✝ q →\\\\n    LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) n✝\\\\nreach :\\\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\\\\n    (HAdd.hAdd.{0, 0, 0} n✝ 1) q\\\\n⊢ LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) (HAdd.hAdd.{0, 0, 0} n✝ 1)\\\",\\\"target\\\":\\\"LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) (HAdd.hAdd.{0, 0, 0} n✝ 1)\\\",\\\"targetArgs\\\":[\\\"Nat\\\",\\\"instLENat\\\",\\\"FormalVerify.Examples.ConcurrencyQueue.Queue.running q\\\",\\\"HAdd.hAdd.{0, 0, 0} n✝ 1\\\"],\\\"targetHead\\\":\\\"LE.le\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n2\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":18,\"line\":17},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0021-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":17},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n2\",\"endPos\":{\"column\":18,\"line\":17},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0021-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":17},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1561,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `assumption` failed\n\ncase zero\nq : Queue\nreach : Reachable Variant.fixed 0 q\n⊢ q.running = 0",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0021-candidate.lean",
+      "start": {
+        "column": 6,
+        "line": 14
+      },
+      "end": {
+        "column": 16,
+        "line": 14
+      },
+      "category": "missing_hypothesis_or_instance"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[{\"binder\":\"implicit\",\"dependencies\":[],\"has_metavariables\":false,\"id\":\"_uniq.20\",\"isProp\":false,\"is_implementation_detail\":false,\"name\":\"q\",\"type\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"typeHead\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"value\":null},{\"binder\":\"explicit\",\"dependencies\":[],\"has_metavariables\":false,\"id\":\"_uniq.43\",\"isProp\":false,\"is_implementation_detail\":false,\"name\":\"n._@.examples.n8n-concurrency.runs.2026-11-29T01-00-13-876Z-n8n.autonomous.fixed_queue_respects_limit.attempts.0021-candidate.1845062802._hygCtx._hyg.18\",\"type\":\"Nat\",\"typeHead\":\"Nat\",\"value\":null},{\"binder\":\"explicit\",\"dependencies\":[\"_uniq.43\",\"_uniq.20\"],\"has_metavariables\":false,\"id\":\"_uniq.44\",\"isProp\":true,\"is_implementation_detail\":false,\"name\":\"a._@._internal.0.examples.n8n-concurrency.runs.2026-11-29T01-00-13-876Z-n8n.autonomous.fixed_queue_respects_limit.attempts.0021-candidate.1845062802._hygCtx._hyg.19\",\"type\":\"FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed n✝ q →\\n  LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) n✝\",\"typeHead\":\"forall\",\"value\":null},{\"binder\":\"explicit\",\"dependencies\":[\"_uniq.43\",\"_uniq.20\"],\"has_metavariables\":false,\"id\":\"_uniq.48\",\"isProp\":true,\"is_implementation_detail\":false,\"name\":\"reach\",\"type\":\"FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\\n  (HAdd.hAdd.{0, 0, 0} n✝ 1) q\",\"typeHead\":\"FormalVerify.Examples.ConcurrencyQueue.Reachable\",\"value\":null}],\"id\":\"_uniq.51\",\"omitted_implementation_details\":1,\"pretty\":\"case succ\\nq : FormalVerify.Examples.ConcurrencyQueue.Queue\\nn✝ : Nat\\na✝ :\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed n✝ q →\\n    LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) n✝\\nreach :\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\\n    (HAdd.hAdd.{0, 0, 0} n✝ 1) q\\n⊢ LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) (HAdd.hAdd.{0, 0, 0} n✝ 1)\",\"target\":\"LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) (HAdd.hAdd.{0, 0, 0} n✝ 1)\",\"targetArgs\":[\"Nat\",\"instLENat\",\"FormalVerify.Examples.ConcurrencyQueue.Queue.running q\",\"HAdd.hAdd.{0, 0, 0} n✝ 1\"],\"targetHead\":\"LE.le\",\"universe_parameters\":[]}],\"node_id\":\"n2\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0021-candidate.lean",
+      "start": {
+        "column": 4,
+        "line": 17
+      },
+      "end": {
+        "column": 18,
+        "line": 17
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n2",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0021-candidate.lean",
+      "start": {
+        "column": 4,
+        "line": 17
+      },
+      "end": {
+        "column": 18,
+        "line": 17
+      },
+      "category": "probe_stop"
+    }
+  ],
+  "states": [
+    {
+      "goals": [
+        {
+          "has_metavariables": false,
+          "hypotheses": [
+            {
+              "binder": "implicit",
+              "dependencies": [],
+              "has_metavariables": false,
+              "id": "_uniq.20",
+              "isProp": false,
+              "is_implementation_detail": false,
+              "name": "q",
+              "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+              "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+              "value": null
+            },
+            {
+              "binder": "explicit",
+              "dependencies": [],
+              "has_metavariables": false,
+              "id": "_uniq.43",
+              "isProp": false,
+              "is_implementation_detail": false,
+              "name": "n._@.examples.n8n-concurrency.runs.2026-11-29T01-00-13-876Z-n8n.autonomous.fixed_queue_respects_limit.attempts.0021-candidate.1845062802._hygCtx._hyg.18",
+              "type": "Nat",
+              "typeHead": "Nat",
+              "value": null
+            },
+            {
+              "binder": "explicit",
+              "dependencies": [
+                "_uniq.43",
+                "_uniq.20"
+              ],
+              "has_metavariables": false,
+              "id": "_uniq.44",
+              "isProp": true,
+              "is_implementation_detail": false,
+              "name": "a._@._internal.0.examples.n8n-concurrency.runs.2026-11-29T01-00-13-876Z-n8n.autonomous.fixed_queue_respects_limit.attempts.0021-candidate.1845062802._hygCtx._hyg.19",
+              "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed n✝ q →\n  LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) n✝",
+              "typeHead": "forall",
+              "value": null
+            },
+            {
+              "binder": "explicit",
+              "dependencies": [
+                "_uniq.43",
+                "_uniq.20"
+              ],
+              "has_metavariables": false,
+              "id": "_uniq.48",
+              "isProp": true,
+              "is_implementation_detail": false,
+              "name": "reach",
+              "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\n  (HAdd.hAdd.{0, 0, 0} n✝ 1) q",
+              "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+              "value": null
+            }
+          ],
+          "id": "_uniq.51",
+          "omitted_implementation_details": 1,
+          "pretty": "case succ\nq : FormalVerify.Examples.ConcurrencyQueue.Queue\nn✝ : Nat\na✝ :\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed n✝ q →\n    LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) n✝\nreach :\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\n    (HAdd.hAdd.{0, 0, 0} n✝ 1) q\n⊢ LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) (HAdd.hAdd.{0, 0, 0} n✝ 1)",
+          "target": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running q) (HAdd.hAdd.{0, 0, 0} n✝ 1)",
+          "targetArgs": [
+            "Nat",
+            "instLENat",
+            "FormalVerify.Examples.ConcurrencyQueue.Queue.running q",
+            "HAdd.hAdd.{0, 0, 0} n✝ 1"
+          ],
+          "targetHead": "LE.le",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n2",
+      "version": 1
+    }
+  ],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 21,
+  "kind": "candidate",
+  "nodeId": "n3",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0021-candidate.lean",
+  "sourceHash": "8786633610624a658c646a9f5ea3fc98df9f446cc38dff1f097e5c7c18f08e16",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_8d7c2163b7cb8678f915c25dabf298db2bc6e6d0ee575b9bb10460004c4e3c91"
+}

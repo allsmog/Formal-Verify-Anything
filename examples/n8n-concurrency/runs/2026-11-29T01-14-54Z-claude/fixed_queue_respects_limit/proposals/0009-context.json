@@ -1,0 +1,350 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.18",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.19",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.47",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "b",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.18",
+          "_uniq.47"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.49",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "hr",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.47",
+          "_uniq.18"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.51",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "ih",
+        "type": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit",
+        "typeHead": "LE.le",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.238",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "id._@.FVAExploration.1845062802._hygCtx._hyg.43",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.1373",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "s",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.18",
+          "_uniq.1373"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.1376",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "hs",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit s",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      }
+    ],
+    "id": "_uniq.1377",
+    "omitted_implementation_details": 1,
+    "pretty": "limit : Nat\nq b : FormalVerify.Examples.ConcurrencyQueue.Queue\nhr : FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b\nih : LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit\nid✝ : Nat\ns : FormalVerify.Examples.ConcurrencyQueue.Queue\nhs : FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit s\n⊢ Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running s))\n        (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity s))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting s)))\n    ↑limit",
+    "target": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running s))\n      (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity s))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting s)))\n  ↑limit",
+    "targetArgs": [
+      "Int",
+      "HAdd.hAdd.{0, 0, 0}\n  (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running s))\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity s))\n  ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting s))",
+      "↑limit"
+    ],
+    "targetHead": "Eq",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 28,
+    "maxDepth": 8,
+    "depth": 5,
+    "modelTokensRemaining": 161054,
+    "remainingMs": 799488
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "induction hs <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0030-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 21
+          },
+          "end": {
+            "column": 37,
+            "line": 21
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0030-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 21
+          },
+          "end": {
+            "column": 37,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "induction hs <;> simp_all [FormalVerify.Examples.ConcurrencyQueue.Reachable] <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0031-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 21
+          },
+          "end": {
+            "column": 88,
+            "line": 21
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0031-candidate.lean",
+          "start": {
+            "column": 29,
+            "line": 21
+          },
+          "end": {
+            "column": 88,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "induction hs with\n| _ => simp_all <;> (try split at * ) <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0032-candidate.lean",
+          "start": {
+            "column": 19,
+            "line": 22
+          },
+          "end": {
+            "column": 27,
+            "line": 22
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0032-candidate.lean",
+          "start": {
+            "column": 19,
+            "line": 22
+          },
+          "end": {
+            "column": 27,
+            "line": 22
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "induction hs <;> (try rename_i h1 h2 h3) <;> (try cases h2) <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "too many variable names provided",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0033-candidate.lean",
+          "start": {
+            "column": 34,
+            "line": 21
+          },
+          "end": {
+            "column": 51,
+            "line": 21
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0033-candidate.lean",
+          "start": {
+            "column": 76,
+            "line": 21
+          },
+          "end": {
+            "column": 84,
+            "line": 21
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0033-candidate.lean",
+          "start": {
+            "column": 76,
+            "line": 21
+          },
+          "end": {
+            "column": 84,
+            "line": 21
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0033-candidate.lean",
+          "start": {
+            "column": 76,
+            "line": 21
+          },
+          "end": {
+            "column": 84,
+            "line": 21
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0033-candidate.lean",
+          "start": {
+            "column": 76,
+            "line": 21
+          },
+          "end": {
+            "column": 84,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "exact?"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "`exact?` could not close the goal. Try `apply?` to see partial suggestions.",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0034-candidate.lean",
+          "start": {
+            "column": 12,
+            "line": 21
+          },
+          "end": {
+            "column": 18,
+            "line": 21
+          },
+          "category": "compiler_error"
+        }
+      ]
+    }
+  ]
+}

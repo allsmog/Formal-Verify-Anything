@@ -1,0 +1,63 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `split_ifs` failed: no if-then-else conditions to split\\n\\ncase step.dequeue\\nv : Variant\\nlimit : ℕ\\nq before✝ : Queue\\nhr : Reachable v limit before✝\\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\\nbusy✝ : 0 < before✝.running\\n⊢ (resolveNext\\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\\n        ↑(resolveNext\\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\\n                running := before✝.running - 1 }).running +\\n      ↑(resolveNext\\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\\n                running := before✝.running - 1 }).waiting.length =\\n    ↑limit\",\"endPos\":{\"column\":194,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0014-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":180,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"Tactic `split_ifs` failed: no if-then-else conditions to split\\n\\ncase step.remove\\nv : Variant\\nlimit : ℕ\\nq before✝ : Queue\\nhr : Reachable v limit before✝\\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\\nid✝ : ℕ\\n⊢ ((match (motive := Variant → ℕ → Queue → Queue) v with\\n            | Variant.current => removeCurrent\\n            | Variant.fixed => removeFixed)\\n            id✝ before✝).capacity +\\n        ↑((match (motive := Variant → ℕ → Queue → Queue) v with\\n              | Variant.current => removeCurrent\\n              | Variant.fixed => removeFixed)\\n              id✝ before✝).running +\\n      ↑((match (motive := Variant → ℕ → Queue → Queue) v with\\n              | Variant.current => removeCurrent\\n              | Variant.fixed => removeFixed)\\n              id✝ before✝).waiting.length =\\n    ↑limit\",\"endPos\":{\"column\":194,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0014-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":180,\"line\":16},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `split_ifs` failed: no if-then-else conditions to split\n\ncase step.dequeue\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nbusy✝ : 0 < before✝.running\n⊢ (resolveNext\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\n        ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).running +\n      ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).waiting.length =\n    ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0014-candidate.lean",
+      "start": {
+        "column": 180,
+        "line": 16
+      },
+      "end": {
+        "column": 194,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "Tactic `split_ifs` failed: no if-then-else conditions to split\n\ncase step.remove\nv : Variant\nlimit : ℕ\nq before✝ : Queue\nhr : Reachable v limit before✝\nih : before✝.capacity + ↑before✝.running + ↑before✝.waiting.length = ↑limit\nid✝ : ℕ\n⊢ ((match (motive := Variant → ℕ → Queue → Queue) v with\n            | Variant.current => removeCurrent\n            | Variant.fixed => removeFixed)\n            id✝ before✝).capacity +\n        ↑((match (motive := Variant → ℕ → Queue → Queue) v with\n              | Variant.current => removeCurrent\n              | Variant.fixed => removeFixed)\n              id✝ before✝).running +\n      ↑((match (motive := Variant → ℕ → Queue → Queue) v with\n              | Variant.current => removeCurrent\n              | Variant.fixed => removeFixed)\n              id✝ before✝).waiting.length =\n    ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0014-candidate.lean",
+      "start": {
+        "column": 180,
+        "line": 16
+      },
+      "end": {
+        "column": 194,
+        "line": 16
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 14,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "4007f332b34cdc4fdc1522b87b6c94315872c590ab9b5f5d3dde6aa3692c420f",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 53,
+    "elaborationMs": 95,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 164,
+  "sequence": 14,
+  "kind": "candidate",
+  "nodeId": "n2",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0014-candidate.lean",
+  "sourceHash": "34b9af99fc1486d2f319565e461571c50ccc80bfe5c454c9d9caca388752d6b3",
+  "evidenceId": "ev_aa11856e11788ae59592018ad9459a1450aa5a62a502380a2342291403bf4550"
+}

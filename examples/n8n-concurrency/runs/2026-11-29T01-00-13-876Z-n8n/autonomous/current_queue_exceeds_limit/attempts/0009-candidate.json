@@ -1,0 +1,48 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"unknown tactic\",\"endPos\":null,\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0009-candidate.lean\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":3,\"line\":10},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unsolved goals\\n⊢ ∃ q, Reachable Variant.current 1 q ∧ 1 < q.running\",\"endPos\":{\"column\":11,\"line\":10},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0009-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":52,\"line\":9},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1633,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "unknown tactic",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0009-candidate.lean",
+      "start": {
+        "column": 3,
+        "line": 10
+      },
+      "end": null,
+      "category": "unknown_tactic_or_identifier"
+    },
+    {
+      "severity": "error",
+      "message": "unsolved goals\n⊢ ∃ q, Reachable Variant.current 1 q ∧ 1 < q.running",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0009-candidate.lean",
+      "start": {
+        "column": 52,
+        "line": 9
+      },
+      "end": {
+        "column": 11,
+        "line": 10
+      },
+      "category": "unsolved_goals"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 9,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/attempts/0009-candidate.lean",
+  "sourceHash": "b239a543f6a821353917767b71979f45ab548b7c9503521cc96a919d856d1927",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_b594be1815cb8708ed7171029fb58627fdee056444c1fb46aba3284c29952e84"
+}

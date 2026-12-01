@@ -1,0 +1,29 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": true,
+    "hypotheses": [],
+    "id": "_uniq.74",
+    "omitted_implementation_details": 1,
+    "pretty": "case h.refine_1\n⊢ FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+    "target": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+    "targetArgs": [
+      "FormalVerify.Examples.ConcurrencyQueue.Variant.current",
+      "1",
+      "?w"
+    ],
+    "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 16,
+    "maxDepth": 8,
+    "depth": 2,
+    "modelTokensRemaining": 166567,
+    "remainingMs": 796940
+  }
+}

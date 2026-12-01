@@ -1,0 +1,48 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"unknown tactic\",\"endPos\":null,\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0013-candidate.lean\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":3,\"line\":10},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unsolved goals\\nlimit : ℕ\\nq : Queue\\nreach : Reachable Variant.fixed limit q\\n⊢ q.running ≤ limit\",\"endPos\":{\"column\":9,\"line\":10},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0013-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":63,\"line\":9},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1456,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "unknown tactic",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0013-candidate.lean",
+      "start": {
+        "column": 3,
+        "line": 10
+      },
+      "end": null,
+      "category": "unknown_tactic_or_identifier"
+    },
+    {
+      "severity": "error",
+      "message": "unsolved goals\nlimit : ℕ\nq : Queue\nreach : Reachable Variant.fixed limit q\n⊢ q.running ≤ limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0013-candidate.lean",
+      "start": {
+        "column": 63,
+        "line": 9
+      },
+      "end": {
+        "column": 9,
+        "line": 10
+      },
+      "category": "unsolved_goals"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 13,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/attempts/0013-candidate.lean",
+  "sourceHash": "51470cce70e7b12160abfe6e6dda396c1c3c66160819b4b1de30b0f3d571d555",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_a1b54f090654c68bbc8f8114b38858d5604e613a5d557d0350088caebf9d7c09"
+}

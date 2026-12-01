@@ -1,0 +1,78 @@
+{
+  "id": "p14",
+  "nodeId": "n14",
+  "stateHash": "518d95aa2a0a4b2258840af594ca389bfb570d74538d17fd58ad4dd8409a9359",
+  "round": 0,
+  "requestDigest": "4b36b44b7a2db4e3f6db06ce2e6c23df5527dc3bbaf569fb565c41547dcc5d20",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/proposals/0015-context.json",
+  "modelTokens": 6508,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5093,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 721
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "a58aeabfd1331fb64b349b52f01dc7164172390ef1447708aea9d13bf7f52aa7",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "1a436515a94a8c0e6b5dbe69120a30c85672cbc1a7a638b6f54b53ee4da9f668",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.0553104,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 10997,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "1a436515a94a8c0e6b5dbe69120a30c85672cbc1a7a638b6f54b53ee4da9f668",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hm\nhave hpos := List.length_pos_of_mem hm\nomega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hm\nhave hpos : 1 ≤ (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting _).length := List.length_pos_of_mem hm\nrw [Nat.cast_sub hpos]\npush_cast\nlinarith"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "rename_i hm\nhave hpos := List.length_pos_iff_exists_mem.mpr ⟨_, hm⟩\nomega"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 10999,
+  "evidenceId": "ev_0fd12ec7e83fc478ca6f104617b071092b4bdce40d7fec66b288bb9a9231e0c9"
+}

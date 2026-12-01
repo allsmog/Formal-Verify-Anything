@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "safeJoinPath_sound",
+  "statement": "theorem safeJoinPath_sound : ∀ (join : RawPath → List RawPath → RawPath) (cwd parent : RawPath) (paths : List RawPath) (r : RawPath), safeJoinPath join cwd parent paths = some r → r = join parent paths ∧ Contained cwd parent r",
+  "statementHash": "4b0c754bc718636cf340651de625264706fbe913c6d7cc7f498ed45637b71c75",
+  "sourceHash": "e2c0b6c042a620f1b7c6c2445d20b4e665ba61cc41cad30644a99a76e85025b0",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "safeJoinPath_sound",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀\n  (join :\n    FormalVerify.Models.PathUtil.RawPath →\n      List.{0} FormalVerify.Models.PathUtil.RawPath → FormalVerify.Models.PathUtil.RawPath)\n  (cwd parent : FormalVerify.Models.PathUtil.RawPath) (paths : List.{0} FormalVerify.Models.PathUtil.RawPath)\n  (r : FormalVerify.Models.PathUtil.RawPath),\n  Eq.{1} (FormalVerify.Models.PathUtil.safeJoinPath join cwd parent paths) (Option.some.{0} r) →\n    And (Eq.{1} r (join parent paths)) (FormalVerify.Models.PathUtil.Contained cwd parent r)",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "safeJoinPath_sound",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀\n  (join :\n    FormalVerify.Models.PathUtil.RawPath →\n      List.{0} FormalVerify.Models.PathUtil.RawPath → FormalVerify.Models.PathUtil.RawPath)\n  (cwd parent : FormalVerify.Models.PathUtil.RawPath) (paths : List.{0} FormalVerify.Models.PathUtil.RawPath)\n  (r : FormalVerify.Models.PathUtil.RawPath),\n  Eq.{1} (FormalVerify.Models.PathUtil.safeJoinPath join cwd parent paths) (Option.some.{0} r) →\n    And (Eq.{1} r (join parent paths)) (FormalVerify.Models.PathUtil.Contained cwd parent r)",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.PathUtil",
+      "path": "FormalVerify/Models/PathUtil.lean",
+      "sha256": "ae01927b371220be5b1f97598e6f2a2a2021aadbcaadb7e26efcee4b88b0eea5",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T05:25:21.772Z"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "conformance_jest_cases",
+  "statement": "theorem conformance_jest_cases : resolve ['/', 'w'] ['/', 'a', '/', '.', '/', 'b', '/', '.', '.', '/', '.', '.', '/', '.', '.', '/', '/', 'c', '/'] = ['/', 'c'] ∧ isContainedWithin ['/', 'w'] ['/', 'p'] ['/', 'p', '/', '.', '.', '/', 'p', '/', 's'] = true ∧ isContainedWithin ['/', 'w'] ['/', 'p', '/'] ['/', 'p', '/', 's'] = true ∧ isContainedWithin ['/', 'w'] ['/', 'p'] ['/', 'p', '_', 'x'] = false ∧ isContainedWithin ['/', 'w'] ['/', 'p'] ['/', 'q', '/', 'p'] = false ∧ safeJoinPath joinRaw ['/', 'w'] ['p'] [['.', '.', '/', 'o']] = none ∧ safeJoinPath joinRaw ['/', 'w'] ['p'] [['.', '/', 'f', '/', '.', '.', '/', 'x']] = some ['p', '/', '.', '/', 'f', '/', '.', '.', '/', 'x'] ∧ safeJoinPath joinRaw ['/', 'w'] ['/', 'f'] [['/', 'b']] = some ['/', 'f', '/', '/', 'b'] ∧ safeJoinPath joinRaw ['/', 'w'] ['/', 'f', '/', 'b'] [['.', '.']] = none ∧ pathSegmentsBetween ['/', 'w'] ['/', 'a'] ['/', 'a', '/', 'b', '/', '.', '.', '/', 'b', '/', 'c', '/'] = some [['b'], ['c']] ∧ pathSegmentsBetween ['/', 'w'] ['/', 'a', '/', 'b'] ['/', 'a', '/', 'b', 'x'] = none ∧ pathSegmentsBetween ['/', 'w'] ['/', 'a', '/', 'b'] ['/', 'a', '/', 'b'] = some []",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "statementSha256": "dec76721f1843d6aa9ea29788364c39e1c9abcf974443154aae6b9a2402caf60"
+}

@@ -1,0 +1,180 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":true,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.74\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case h.refine_1\\\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w\\\",\\\"target\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w\\\",\\\"targetArgs\\\":[\\\"FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\",\\\"1\\\",\\\"?w\\\"],\\\"targetHead\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Reachable\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n8\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":20,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":6,\"line\":14},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n8\",\"endPos\":{\"column\":20,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":6,\"line\":14},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":true,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.75\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case h.refine_2\\\\n⊢ LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\\\",\\\"target\\\":\\\"LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\\\",\\\"targetArgs\\\":[\\\"Nat\\\",\\\"instLTNat\\\",\\\"1\\\",\\\"FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w\\\"],\\\"targetHead\\\":\\\"LT.lt\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n9\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":20,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":6,\"line\":16},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n9\",\"endPos\":{\"column\":20,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":6,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.64\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"case w\\\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"target\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"targetArgs\\\":[],\\\"targetHead\\\":\\\"FormalVerify.Examples.ConcurrencyQueue.Queue\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n2\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":18,\"line\":18},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":18},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n2\",\"endPos\":{\"column\":18,\"line\":18},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":18},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":true,\"hypotheses\":[],\"id\":\"_uniq.74\",\"omitted_implementation_details\":1,\"pretty\":\"case h.refine_1\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w\",\"target\":\"FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w\",\"targetArgs\":[\"FormalVerify.Examples.ConcurrencyQueue.Variant.current\",\"1\",\"?w\"],\"targetHead\":\"FormalVerify.Examples.ConcurrencyQueue.Reachable\",\"universe_parameters\":[]}],\"node_id\":\"n8\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean",
+      "start": {
+        "column": 6,
+        "line": 14
+      },
+      "end": {
+        "column": 20,
+        "line": 14
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n8",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean",
+      "start": {
+        "column": 6,
+        "line": 14
+      },
+      "end": {
+        "column": 20,
+        "line": 14
+      },
+      "category": "probe_stop"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":true,\"hypotheses\":[],\"id\":\"_uniq.75\",\"omitted_implementation_details\":1,\"pretty\":\"case h.refine_2\\n⊢ LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\",\"target\":\"LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)\",\"targetArgs\":[\"Nat\",\"instLTNat\",\"1\",\"FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w\"],\"targetHead\":\"LT.lt\",\"universe_parameters\":[]}],\"node_id\":\"n9\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean",
+      "start": {
+        "column": 6,
+        "line": 16
+      },
+      "end": {
+        "column": 20,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n9",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean",
+      "start": {
+        "column": 6,
+        "line": 16
+      },
+      "end": {
+        "column": 20,
+        "line": 16
+      },
+      "category": "probe_stop"
+    },
+    {
+      "severity": "information",
+      "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[],\"id\":\"_uniq.64\",\"omitted_implementation_details\":1,\"pretty\":\"case w\\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue\",\"target\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"targetArgs\":[],\"targetHead\":\"FormalVerify.Examples.ConcurrencyQueue.Queue\",\"universe_parameters\":[]}],\"node_id\":\"n2\",\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean",
+      "start": {
+        "column": 4,
+        "line": 18
+      },
+      "end": {
+        "column": 18,
+        "line": 18
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "FVA_PROBE_STOP:n2",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean",
+      "start": {
+        "column": 4,
+        "line": 18
+      },
+      "end": {
+        "column": 18,
+        "line": 18
+      },
+      "category": "probe_stop"
+    }
+  ],
+  "states": [
+    {
+      "goals": [
+        {
+          "has_metavariables": true,
+          "hypotheses": [],
+          "id": "_uniq.74",
+          "omitted_implementation_details": 1,
+          "pretty": "case h.refine_1\n⊢ FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+          "target": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+          "targetArgs": [
+            "FormalVerify.Examples.ConcurrencyQueue.Variant.current",
+            "1",
+            "?w"
+          ],
+          "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n8",
+      "version": 1
+    },
+    {
+      "goals": [
+        {
+          "has_metavariables": true,
+          "hypotheses": [],
+          "id": "_uniq.75",
+          "omitted_implementation_details": 1,
+          "pretty": "case h.refine_2\n⊢ LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)",
+          "target": "LT.lt.{0} 1 (FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w)",
+          "targetArgs": [
+            "Nat",
+            "instLTNat",
+            "1",
+            "FormalVerify.Examples.ConcurrencyQueue.Queue.running ?w"
+          ],
+          "targetHead": "LT.lt",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n9",
+      "version": 1
+    },
+    {
+      "goals": [
+        {
+          "has_metavariables": false,
+          "hypotheses": [],
+          "id": "_uniq.64",
+          "omitted_implementation_details": 1,
+          "pretty": "case w\n⊢ FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "target": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "targetArgs": [],
+          "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+          "universe_parameters": []
+        }
+      ],
+      "node_id": "n2",
+      "version": 1
+    }
+  ],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 46,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "b2a77c86e688ef885d057f081b61c90461c1920d47d36598ccf820491d5d8cda",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 42,
+    "elaborationMs": 21,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 65,
+  "sequence": 46,
+  "kind": "state",
+  "nodeId": "n8",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0046-state.lean",
+  "sourceHash": "474ac8a78f3d82ae0845ad95c8bb92dc530c49c590a3843debb7e2b3d6958fb1",
+  "evidenceId": "ev_dc9bb81515c2f25803855086496ed647afd861f1158c0108d2dc32f4a6235e29"
+}

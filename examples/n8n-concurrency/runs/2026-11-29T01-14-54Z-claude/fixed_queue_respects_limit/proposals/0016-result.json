@@ -1,0 +1,74 @@
+{
+  "id": "p15",
+  "nodeId": "n9",
+  "stateHash": "c3b7e28fe35a4d09d085435114a2ff354998af99b413641324af7dc27d879716",
+  "round": 0,
+  "requestDigest": "dcdbadbbd1207e43431973f76c73d85600d579971976b645610d8925295c8259",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/proposals/0016-context.json",
+  "modelTokens": 4837,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4022,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 121
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "de9ac783d538e28489759ee39770406e53ddda5f378a8e9ee63bd2c589c65aa7",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "de1ae7b730f84c893c2d7bc030241a3d3768e297e420b818a4c0d6bf156f9b03",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.03474240000000001,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 7171,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "de1ae7b730f84c893c2d7bc030241a3d3768e297e420b818a4c0d6bf156f9b03",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "exact hcons b hr"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "simpa using hcons b hr"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 7172,
+  "evidenceId": "ev_564c1a660f89eb2a946655d0b8d61ce278662043dbabb44e50468cc042d178cc"
+}

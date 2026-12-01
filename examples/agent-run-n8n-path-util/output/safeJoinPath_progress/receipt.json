@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "safeJoinPath_progress",
+  "statement": "theorem safeJoinPath_progress : ∀ cwd parent : RawPath, ∀ paths : List RawPath, parent ≠ [] → resolveSegs cwd parent ≠ [] → (∀ q ∈ paths, ∀ s ∈ splitSlash q, s ≠ ['.', '.']) → safeJoinPath joinRaw cwd parent paths = some (joinRaw parent paths)",
+  "statementHash": "2668209d80f8473387517899b0852531399c9768d83cbd09e646a100a3e90c27",
+  "sourceHash": "e0d4d61ca24ff4f3b643d6965f3b7016aff8a473e685f670200694d934f9c223",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "safeJoinPath_progress",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd parent : FormalVerify.Models.PathUtil.RawPath) (paths : List.{0} FormalVerify.Models.PathUtil.RawPath),\n  Ne.{1} parent List.nil.{0} →\n    Ne.{1} (FormalVerify.Models.PathUtil.resolveSegs cwd parent) List.nil.{0} →\n      (∀ (q : FormalVerify.Models.PathUtil.RawPath),\n          Membership.mem.{0, 0} paths q →\n            ∀ (s : FormalVerify.Models.PathUtil.RawPath),\n              Membership.mem.{0, 0} (FormalVerify.Models.PathUtil.splitSlash q) s →\n                Ne.{1} s (List.cons.{0} '.' (List.cons.{0} '.' List.nil.{0}))) →\n        Eq.{1} (FormalVerify.Models.PathUtil.safeJoinPath FormalVerify.Models.PathUtil.joinRaw cwd parent paths)\n          (Option.some.{0} (FormalVerify.Models.PathUtil.joinRaw parent paths))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "safeJoinPath_progress",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd parent : FormalVerify.Models.PathUtil.RawPath) (paths : List.{0} FormalVerify.Models.PathUtil.RawPath),\n  Ne.{1} parent List.nil.{0} →\n    Ne.{1} (FormalVerify.Models.PathUtil.resolveSegs cwd parent) List.nil.{0} →\n      (∀ (q : FormalVerify.Models.PathUtil.RawPath),\n          Membership.mem.{0, 0} paths q →\n            ∀ (s : FormalVerify.Models.PathUtil.RawPath),\n              Membership.mem.{0, 0} (FormalVerify.Models.PathUtil.splitSlash q) s →\n                Ne.{1} s (List.cons.{0} '.' (List.cons.{0} '.' List.nil.{0}))) →\n        Eq.{1} (FormalVerify.Models.PathUtil.safeJoinPath FormalVerify.Models.PathUtil.joinRaw cwd parent paths)\n          (Option.some.{0} (FormalVerify.Models.PathUtil.joinRaw parent paths))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.PathUtil",
+      "path": "FormalVerify/Models/PathUtil.lean",
+      "sha256": "ae01927b371220be5b1f97598e6f2a2a2021aadbcaadb7e26efcee4b88b0eea5",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T05:26:46.668Z"
+}

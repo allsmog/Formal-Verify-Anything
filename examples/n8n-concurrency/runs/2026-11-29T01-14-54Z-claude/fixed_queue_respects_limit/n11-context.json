@@ -1,0 +1,108 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.18",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.19",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.47",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "b",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.18",
+          "_uniq.47"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.49",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "hr",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.47",
+          "_uniq.18"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.51",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "ih",
+        "type": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit",
+        "typeHead": "LE.le",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.1373",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "s",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      }
+    ],
+    "id": "_uniq.1443",
+    "omitted_implementation_details": 1,
+    "pretty": "case initial.zero\nlimit : Nat\nq b : FormalVerify.Examples.ConcurrencyQueue.Queue\nhr : FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b\nih : LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit\ns : FormalVerify.Examples.ConcurrencyQueue.Queue\n⊢ Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0}\n        (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.initial limit)))\n        (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity (FormalVerify.Examples.ConcurrencyQueue.initial limit)))\n      ↑(List.length.{0}\n          (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting\n            (FormalVerify.Examples.ConcurrencyQueue.initial limit))))\n    ↑limit",
+    "target": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0}\n      (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.initial limit)))\n      (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity (FormalVerify.Examples.ConcurrencyQueue.initial limit)))\n    ↑(List.length.{0}\n        (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting (FormalVerify.Examples.ConcurrencyQueue.initial limit))))\n  ↑limit",
+    "targetArgs": [
+      "Int",
+      "HAdd.hAdd.{0, 0, 0}\n  (HAdd.hAdd.{0, 0, 0}\n    (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running (FormalVerify.Examples.ConcurrencyQueue.initial limit)))\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity (FormalVerify.Examples.ConcurrencyQueue.initial limit)))\n  ↑(List.length.{0}\n      (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting (FormalVerify.Examples.ConcurrencyQueue.initial limit)))",
+      "↑limit"
+    ],
+    "targetHead": "Eq",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 26,
+    "maxDepth": 8,
+    "depth": 6,
+    "modelTokensRemaining": 154104,
+    "remainingMs": 781624
+  }
+}

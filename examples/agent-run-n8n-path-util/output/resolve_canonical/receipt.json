@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "resolve_canonical",
+  "statement": "theorem resolve_canonical : ∀ cwd p : RawPath, ∀ s ∈ resolveSegs cwd p, GoodSeg s",
+  "statementHash": "5ac96465f397e46eb5790a263ca05b94d931e89c72f2fe5712269a97348d0261",
+  "sourceHash": "ddc81138cd0db34bf409a5c3a5e65425a68d4f989073081a0797e6e7b47359ad",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "declaration": "resolve_canonical",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd p s : FormalVerify.Models.PathUtil.RawPath),\n  Membership.mem.{0, 0} (FormalVerify.Models.PathUtil.resolveSegs cwd p) s → FormalVerify.Models.PathUtil.GoodSeg s",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "declaration": "resolve_canonical",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd p s : FormalVerify.Models.PathUtil.RawPath),\n  Membership.mem.{0, 0} (FormalVerify.Models.PathUtil.resolveSegs cwd p) s → FormalVerify.Models.PathUtil.GoodSeg s",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.PathUtil",
+      "path": "FormalVerify/Models/PathUtil.lean",
+      "sha256": "ae01927b371220be5b1f97598e6f2a2a2021aadbcaadb7e26efcee4b88b0eea5",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T05:26:55.230Z"
+}

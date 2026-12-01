@@ -1,0 +1,119 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `unfold` failed to unfold `dequeue` in\\n  (if before✝.capacity - 1 < 0 then\\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\\n          else\\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\\n        ↑(if before✝.capacity - 1 < 0 then\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\\n            else\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\\n                running := before✝.running + 1 }).running +\\n      ↑(if before✝.capacity - 1 < 0 then\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\\n            else\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\\n                running := before✝.running + 1 }).waiting.length =\\n    ↑limit\",\"endPos\":{\"column\":129,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":83,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"Tactic `unfold` failed to unfold `enqueue` in\\n  (dequeue before✝).capacity + ↑(dequeue before✝).running + ↑(dequeue before✝).waiting.length = ↑limit\",\"endPos\":{\"column\":82,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":36,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"Tactic `unfold` failed to unfold `enqueue` in\\n  (remove Variant.current id✝ before✝).capacity + ↑(remove Variant.current id✝ before✝).running +\\n      ↑(remove Variant.current id✝ before✝).waiting.length =\\n    ↑limit\",\"endPos\":{\"column\":82,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":36,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"Tactic `unfold` failed to unfold `dequeue` in\\n  (if before✝.capacity - 1 < 0 then\\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\\n          else\\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\\n        ↑(if before✝.capacity - 1 < 0 then\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\\n            else\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\\n                running := before✝.running + 1 }).running +\\n      ↑(if before✝.capacity - 1 < 0 then\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\\n            else\\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\\n                running := before✝.running + 1 }).waiting.length =\\n    ↑limit\",\"endPos\":{\"column\":129,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":83,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"Tactic `unfold` failed to unfold `enqueue` in\\n  (dequeue before✝).capacity + ↑(dequeue before✝).running + ↑(dequeue before✝).waiting.length = ↑limit\",\"endPos\":{\"column\":82,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":36,\"line\":16},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"Tactic `unfold` failed to unfold `enqueue` in\\n  (remove Variant.fixed id✝ before✝).capacity + ↑(remove Variant.fixed id✝ before✝).running +\\n      ↑(remove Variant.fixed id✝ before✝).waiting.length =\\n    ↑limit\",\"endPos\":{\"column\":82,\"line\":16},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":36,\"line\":16},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `unfold` failed to unfold `dequeue` in\n  (if before✝.capacity - 1 < 0 then\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n          else\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\n        ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).running +\n      ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).waiting.length =\n    ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+      "start": {
+        "column": 83,
+        "line": 16
+      },
+      "end": {
+        "column": 129,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (dequeue before✝).capacity + ↑(dequeue before✝).running + ↑(dequeue before✝).waiting.length = ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+      "start": {
+        "column": 36,
+        "line": 16
+      },
+      "end": {
+        "column": 82,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (remove Variant.current id✝ before✝).capacity + ↑(remove Variant.current id✝ before✝).running +\n      ↑(remove Variant.current id✝ before✝).waiting.length =\n    ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+      "start": {
+        "column": 36,
+        "line": 16
+      },
+      "end": {
+        "column": 82,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "Tactic `unfold` failed to unfold `dequeue` in\n  (if before✝.capacity - 1 < 0 then\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n          else\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\n        ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).running +\n      ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).waiting.length =\n    ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+      "start": {
+        "column": 83,
+        "line": 16
+      },
+      "end": {
+        "column": 129,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (dequeue before✝).capacity + ↑(dequeue before✝).running + ↑(dequeue before✝).waiting.length = ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+      "start": {
+        "column": 36,
+        "line": 16
+      },
+      "end": {
+        "column": 82,
+        "line": 16
+      },
+      "category": "compiler_error"
+    },
+    {
+      "severity": "error",
+      "message": "Tactic `unfold` failed to unfold `enqueue` in\n  (remove Variant.fixed id✝ before✝).capacity + ↑(remove Variant.fixed id✝ before✝).running +\n      ↑(remove Variant.fixed id✝ before✝).waiting.length =\n    ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+      "start": {
+        "column": 36,
+        "line": 16
+      },
+      "end": {
+        "column": 82,
+        "line": 16
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "backend": "lean-persistent-v1",
+  "backendMetadata": {
+    "requestId": 19,
+    "generation": 1,
+    "restarts": 0,
+    "sourceSha256": "70c62421589330fe7e6007b8f5c2e7970579b0789bb103814574f3c436605553",
+    "leanVersion": "4.24.0",
+    "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+    "cacheHit": true,
+    "importMs": 38,
+    "elaborationMs": 35,
+    "artifactCount": 9340
+  },
+  "elapsedMs": 88,
+  "sequence": 19,
+  "kind": "candidate",
+  "nodeId": "n2",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/attempts/0019-candidate.lean",
+  "sourceHash": "20e6401ac8547e3b64de8725a5d5cf5f1adc3d96520fa9073715873e11265576",
+  "evidenceId": "ev_02db7e478f067dda8d021118e9683c4b14f0a65d215b822df7e45400e1022570"
+}

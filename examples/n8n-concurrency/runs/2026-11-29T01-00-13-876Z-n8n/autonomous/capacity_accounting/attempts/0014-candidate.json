@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"tactic 'aesop' failed, made no progress\\nInitial goal:\\n  v : Variant\\n  limit : ℕ\\n  q : Queue\\n  reach : Reachable v limit q\\n  ⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑limit\",\"endPos\":{\"column\":7,\"line\":11},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0014-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":11},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1660,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "tactic 'aesop' failed, made no progress\nInitial goal:\n  v : Variant\n  limit : ℕ\n  q : Queue\n  reach : Reachable v limit q\n  ⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0014-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 11
+      },
+      "end": {
+        "column": 7,
+        "line": 11
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 14,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0014-candidate.lean",
+  "sourceHash": "99eb9d58911c94bdc7d421fd1084ed6aced44706c8afa4ef33623ae25403d10c",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_644164e474370e8a9172b0a56f243d2c56d814ff2739170205cb0102da4fd038"
+}

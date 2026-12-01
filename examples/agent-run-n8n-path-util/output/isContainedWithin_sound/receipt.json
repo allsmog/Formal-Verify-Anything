@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "isContainedWithin_sound",
+  "statement": "theorem isContainedWithin_sound : ∀ cwd parent child : RawPath, isContainedWithin cwd parent child = true → Contained cwd parent child",
+  "statementHash": "3013fb6d81178008e5d1890a04ca21c39f045bbfcdd6ae8b310b7cc96c071c54",
+  "sourceHash": "a460b05a70b19b0c3a1e37fefee2f5c4dc3d99b75086dcbb5685cd785ecc326e",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "isContainedWithin_sound",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd parent child : FormalVerify.Models.PathUtil.RawPath),\n  Eq.{1} (FormalVerify.Models.PathUtil.isContainedWithin cwd parent child) Bool.true →\n    FormalVerify.Models.PathUtil.Contained cwd parent child",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "isContainedWithin_sound",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd parent child : FormalVerify.Models.PathUtil.RawPath),\n  Eq.{1} (FormalVerify.Models.PathUtil.isContainedWithin cwd parent child) Bool.true →\n    FormalVerify.Models.PathUtil.Contained cwd parent child",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.PathUtil",
+      "path": "FormalVerify/Models/PathUtil.lean",
+      "sha256": "ae01927b371220be5b1f97598e6f2a2a2021aadbcaadb7e26efcee4b88b0eea5",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T05:22:49.291Z"
+}

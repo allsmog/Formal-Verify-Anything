@@ -1,0 +1,52 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[\\\"propext\\\",\\\"Classical.choice\\\",\\\"Quot.sound\\\"],\\\"declaration\\\":\\\"capacity_accounting\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"∀ (v : FormalVerify.Examples.ConcurrencyQueue.Variant) {limit : Nat} {q : FormalVerify.Examples.ConcurrencyQueue.Queue},\\\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable v limit q →\\\\n    Eq.{1}\\\\n      (HAdd.hAdd.{0, 0, 0}\\\\n        (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity q)\\\\n          ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running q))\\\\n        ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting q)))\\\\n      ↑limit\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":30,\"line\":49},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/capacity_accounting/attempts/0004-recheck.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":49},\"severity\":\"information\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 2378,
+  "diagnostics": [
+    {
+      "severity": "information",
+      "message": "FVA_AUDIT:{\"axioms\":[\"propext\",\"Classical.choice\",\"Quot.sound\"],\"declaration\":\"capacity_accounting\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"∀ (v : FormalVerify.Examples.ConcurrencyQueue.Variant) {limit : Nat} {q : FormalVerify.Examples.ConcurrencyQueue.Queue},\\n  FormalVerify.Examples.ConcurrencyQueue.Reachable v limit q →\\n    Eq.{1}\\n      (HAdd.hAdd.{0, 0, 0}\\n        (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity q)\\n          ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running q))\\n        ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting q)))\\n      ↑limit\",\"universe_parameters\":[],\"version\":1}",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/capacity_accounting/attempts/0004-recheck.lean",
+      "start": {
+        "column": 0,
+        "line": 49
+      },
+      "end": {
+        "column": 30,
+        "line": 49
+      },
+      "category": "compiler_error"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "capacity_accounting",
+      "kernel_checked": true,
+      "kind": "theorem",
+      "passed": true,
+      "type": "∀ (v : FormalVerify.Examples.ConcurrencyQueue.Variant) {limit : Nat} {q : FormalVerify.Examples.ConcurrencyQueue.Queue},\n  FormalVerify.Examples.ConcurrencyQueue.Reachable v limit q →\n    Eq.{1}\n      (HAdd.hAdd.{0, 0, 0}\n        (HAdd.hAdd.{0, 0, 0} (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity q)\n          ↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running q))\n        ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting q)))\n      ↑limit",
+      "universe_parameters": [],
+      "version": 1
+    }
+  ],
+  "unparsed": [],
+  "sequence": 4,
+  "kind": "recheck",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/capacity_accounting/attempts/0004-recheck.lean",
+  "sourceHash": "638cc500389881b656d71383ae0c67bc0660fda8998d286562e65d868f21d919",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_e7f52fa4fc9604e2e373b322e42c45791f15a30b9919b5a8be8ec95bf17e5577"
+}

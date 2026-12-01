@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "tool": "fva_verify",
+  "toolVersion": 1,
+  "status": "VERIFIED",
+  "id": "pathSegmentsBetween_correct",
+  "statement": "theorem pathSegmentsBetween_correct : ∀ cwd ancestor descendant : RawPath, (∀ segs, pathSegmentsBetween cwd ancestor descendant = some segs → resolveSegs cwd ancestor ++ segs = resolveSegs cwd descendant ∧ ∀ s ∈ segs, GoodSeg s) ∧ (resolveSegs cwd ancestor ≠ [] → Contained cwd ancestor descendant → pathSegmentsBetween cwd ancestor descendant = some ((resolveSegs cwd descendant).drop (resolveSegs cwd ancestor).length))",
+  "statementHash": "116bdfa3df8d4f2670db0cb00a51fba4fb97ec15fa3c424d4e64b9fae8dc91fe",
+  "sourceHash": "ddcdde5be1811982d9671e6cee3f1a34024f1b2396a5019795a44ca6c70c14dd",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "heartbeats": 400000,
+  "checks": [
+    {
+      "kind": "final",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "pathSegmentsBetween_correct",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd ancestor descendant : FormalVerify.Models.PathUtil.RawPath),\n  And\n    (∀ (segs : List.{0} FormalVerify.Models.PathUtil.RawPath),\n      Eq.{1} (FormalVerify.Models.PathUtil.pathSegmentsBetween cwd ancestor descendant) (Option.some.{0} segs) →\n        And\n          (Eq.{1} (HAppend.hAppend.{0, 0, 0} (FormalVerify.Models.PathUtil.resolveSegs cwd ancestor) segs)\n            (FormalVerify.Models.PathUtil.resolveSegs cwd descendant))\n          (∀ (s : FormalVerify.Models.PathUtil.RawPath),\n            Membership.mem.{0, 0} segs s → FormalVerify.Models.PathUtil.GoodSeg s))\n    (Ne.{1} (FormalVerify.Models.PathUtil.resolveSegs cwd ancestor) List.nil.{0} →\n      FormalVerify.Models.PathUtil.Contained cwd ancestor descendant →\n        Eq.{1} (FormalVerify.Models.PathUtil.pathSegmentsBetween cwd ancestor descendant)\n          (Option.some.{0}\n            (List.drop.{0} (List.length.{0} (FormalVerify.Models.PathUtil.resolveSegs cwd ancestor))\n              (FormalVerify.Models.PathUtil.resolveSegs cwd descendant))))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    },
+    {
+      "kind": "recheck",
+      "exitCode": 0,
+      "accepted": true,
+      "reason": null,
+      "audit": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declaration": "pathSegmentsBetween_correct",
+        "kernel_checked": true,
+        "kind": "theorem",
+        "passed": true,
+        "type": "∀ (cwd ancestor descendant : FormalVerify.Models.PathUtil.RawPath),\n  And\n    (∀ (segs : List.{0} FormalVerify.Models.PathUtil.RawPath),\n      Eq.{1} (FormalVerify.Models.PathUtil.pathSegmentsBetween cwd ancestor descendant) (Option.some.{0} segs) →\n        And\n          (Eq.{1} (HAppend.hAppend.{0, 0, 0} (FormalVerify.Models.PathUtil.resolveSegs cwd ancestor) segs)\n            (FormalVerify.Models.PathUtil.resolveSegs cwd descendant))\n          (∀ (s : FormalVerify.Models.PathUtil.RawPath),\n            Membership.mem.{0, 0} segs s → FormalVerify.Models.PathUtil.GoodSeg s))\n    (Ne.{1} (FormalVerify.Models.PathUtil.resolveSegs cwd ancestor) List.nil.{0} →\n      FormalVerify.Models.PathUtil.Contained cwd ancestor descendant →\n        Eq.{1} (FormalVerify.Models.PathUtil.pathSegmentsBetween cwd ancestor descendant)\n          (Option.some.{0}\n            (List.drop.{0} (List.length.{0} (FormalVerify.Models.PathUtil.resolveSegs cwd ancestor))\n              (FormalVerify.Models.PathUtil.resolveSegs cwd descendant))))",
+        "universe_parameters": [],
+        "version": 1
+      },
+      "permittedWarnings": [],
+      "errors": []
+    }
+  ],
+  "modelsUnchanged": true,
+  "models": [
+    {
+      "module": "FormalVerify.Models.PathUtil",
+      "path": "FormalVerify/Models/PathUtil.lean",
+      "sha256": "ae01927b371220be5b1f97598e6f2a2a2021aadbcaadb7e26efcee4b88b0eea5",
+      "reviewed": false
+    }
+  ],
+  "trust": "The kernel checked this proof about the models listed. A person must still review that each model matches the real code.",
+  "verifiedAt": "2026-11-29T05:26:05.094Z"
+}

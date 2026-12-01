@@ -1,0 +1,535 @@
+{
+  "id": "n8n_unit_test_runs_two_with_limit_one",
+  "tier": 0,
+  "status": "SOLVED",
+  "proofFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/n8n_unit_test_runs_two_with_limit_one.lean",
+  "engineVersion": "fva-search-v2",
+  "validationPolicy": "lean-kernel-v2-unused-variable-lint",
+  "statementHash": "0932f7ccdde04ee029a2b9ba9265bd6c96c0cc1aec46dd3c2d1832e3c2cca181",
+  "provenance": {
+    "origin": "Model of packages/cli/src/concurrency/concurrency-queue.ts in n8n (n8n-io/n8n@5ddb1317d). Not a public benchmark item.",
+    "statementSha256": "0932f7ccdde04ee029a2b9ba9265bd6c96c0cc1aec46dd3c2d1832e3c2cca181",
+    "trustedModelPath": "FormalVerify/Examples/ConcurrencyQueueModel.lean",
+    "trustedModelSha256": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+    "proofFileIsNotImported": "examples/n8n-concurrency/ConcurrencyQueue.lean"
+  },
+  "metrics": {
+    "compilerCalls": 4,
+    "steps": 1,
+    "maxDepth": 0,
+    "elapsedMs": 18128,
+    "firstCandidateSolved": true,
+    "modelTokens": 4565,
+    "modelTokensKnown": 4565,
+    "modelUsageComplete": true,
+    "proposerCalls": 1,
+    "finalCandidates": 1
+  },
+  "budget": {
+    "maxCompilerCalls": 64,
+    "maxSteps": 64,
+    "maxProposalRounds": 3,
+    "maxDepth": 8,
+    "callTimeoutMs": 30000,
+    "theoremTimeoutMs": 900000,
+    "heartbeats": 400000,
+    "maxModelTokens": 200000
+  },
+  "policy": "claude-v1",
+  "failure": null,
+  "exploration": {
+    "backend": "lean-persistent-v1",
+    "cleanup": {
+      "ownership": "engine",
+      "status": "closed"
+    }
+  },
+  "verification": {
+    "statementHash": "0932f7ccdde04ee029a2b9ba9265bd6c96c0cc1aec46dd3c2d1832e3c2cca181",
+    "sourceHash": "f578315e66c33c5a4fe131381d58f5f7db7c3618efe3d8ae7e156dd420b28281",
+    "zeroPlaceholders": true,
+    "exitCode": 0,
+    "audit": {
+      "axioms": [],
+      "declaration": "n8n_unit_test_runs_two_with_limit_one",
+      "kernel_checked": true,
+      "kind": "theorem",
+      "passed": true,
+      "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+      "universe_parameters": [],
+      "version": 1
+    },
+    "compileEvidence": [
+      "ev_6bac0d1450f51e233a25d4fc4be0f2d30ff92176ee45336054f8217b5572bfef",
+      "ev_7d85e2a54985790061ac9791c9703a35f48917f9a36da12b5680e91df6222d44"
+    ],
+    "standaloneRecheck": true,
+    "policy": "lean-kernel-v2-unused-variable-lint",
+    "warnings": []
+  },
+  "tree": {
+    "finalPlan": {
+      "id": "n0",
+      "depth": 0,
+      "kind": "tactic",
+      "children": [],
+      "tactic": "rfl"
+    },
+    "nodes": [
+      {
+        "id": "n0",
+        "visit": 0,
+        "depth": 0,
+        "stateHash": "46ca2236017daa41220bd09309a8c15b78a9b8a88204ecbfde543cfe162b6b65",
+        "goal": {
+          "has_metavariables": false,
+          "hypotheses": [],
+          "id": "_uniq.87",
+          "omitted_implementation_details": 1,
+          "pretty": "⊢ Eq.{1}\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n      (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n        (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n    2",
+          "target": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+          "targetArgs": [
+            "Nat",
+            "FormalVerify.Examples.ConcurrencyQueue.Queue.running\n  (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n              (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n    (FormalVerify.Examples.ConcurrencyQueue.initial 1))",
+            "2"
+          ],
+          "targetHead": "Eq",
+          "universe_parameters": []
+        },
+        "status": "VERIFIED_IN_FINAL_PROOF",
+        "evidenceId": "ev_233abd5321025f9f686c3cee93d149afa8d7ee7a3db8b3f61d654540dfbdc2c7"
+      }
+    ],
+    "branches": [
+      {
+        "parent": "n0",
+        "visit": 0,
+        "stateHash": "46ca2236017daa41220bd09309a8c15b78a9b8a88204ecbfde543cfe162b6b65",
+        "proposal": {
+          "kind": "tactic",
+          "tactic": "rfl"
+        },
+        "beforeHash": "effb21bedbb01e118e12b154e97a40009553ee79603d0603d82bbbcecadf336a",
+        "status": "RETAINED",
+        "children": [],
+        "evidenceId": "ev_3077dbf176a5bbb3bfd4589d8b58c1652bc17d6931598886b22db5fd71a9ddf9"
+      }
+    ]
+  },
+  "finalCandidates": [
+    {
+      "id": "c0",
+      "planHash": "b379cefa5700e1ded87082d0eea7024ac9805ba3d5669b4d9133ebaf5ae52428",
+      "status": "ACCEPTED",
+      "policy": "lean-kernel-v2-unused-variable-lint",
+      "evidenceIds": [
+        "ev_6bac0d1450f51e233a25d4fc4be0f2d30ff92176ee45336054f8217b5572bfef",
+        "ev_7d85e2a54985790061ac9791c9703a35f48917f9a36da12b5680e91df6222d44"
+      ],
+      "sourceHash": "f578315e66c33c5a4fe131381d58f5f7db7c3618efe3d8ae7e156dd420b28281",
+      "explorationSuspension": {
+        "status": "SUSPENDED",
+        "elapsedMs": 154
+      },
+      "checks": [
+        {
+          "kind": "final",
+          "evidenceId": "ev_6bac0d1450f51e233a25d4fc4be0f2d30ff92176ee45336054f8217b5572bfef",
+          "accepted": true,
+          "reason": null,
+          "audit": {
+            "axioms": [],
+            "declaration": "n8n_unit_test_runs_two_with_limit_one",
+            "kernel_checked": true,
+            "kind": "theorem",
+            "passed": true,
+            "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+            "universe_parameters": [],
+            "version": 1
+          },
+          "policy": "lean-kernel-v2-unused-variable-lint",
+          "permittedWarnings": [],
+          "rejectedWarnings": []
+        },
+        {
+          "kind": "recheck",
+          "evidenceId": "ev_7d85e2a54985790061ac9791c9703a35f48917f9a36da12b5680e91df6222d44",
+          "accepted": true,
+          "reason": null,
+          "audit": {
+            "axioms": [],
+            "declaration": "n8n_unit_test_runs_two_with_limit_one",
+            "kernel_checked": true,
+            "kind": "theorem",
+            "passed": true,
+            "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+            "universe_parameters": [],
+            "version": 1
+          },
+          "policy": "lean-kernel-v2-unused-variable-lint",
+          "permittedWarnings": [],
+          "rejectedWarnings": []
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "proposerCalls": [
+    {
+      "id": "p0",
+      "nodeId": "n0",
+      "stateHash": "46ca2236017daa41220bd09309a8c15b78a9b8a88204ecbfde543cfe162b6b65",
+      "round": 0,
+      "requestDigest": "f46d883845aab5f6baa544f98292439f2692c4da35e645342808fa93e8a7ab9e",
+      "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/proposals/0001-context.json",
+      "modelTokens": 4565,
+      "usageKnown": true,
+      "tokenBudgetExceeded": false,
+      "policy": "claude-v1",
+      "provider": "claude-code-cli",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3585,
+        "cache_read_input_tokens": 692,
+        "output_tokens": 286
+      },
+      "metadata": {
+        "provider": "claude-code-cli",
+        "model": null,
+        "modelSelection": "claude-configured-default",
+        "effort": null,
+        "promptDigest": "9276d6b72d6204f93a7909395b4e036a0a7edd1e748bf92f8a04b6befd8d90fc",
+        "promptVersion": 1,
+        "toolPolicy": "disabled",
+        "ephemeral": true,
+        "cliVersion": "2.1.332 (Claude Code)",
+        "eventTypes": [
+          "active_goal",
+          "autocompact_state",
+          "system",
+          "stream_event",
+          "assistant",
+          "user",
+          "rate_limit_event",
+          "result"
+        ],
+        "responseDigest": "ca9058337423fe90b05c86534d9fcca2a91b4247da08cb236c245bfe30d65d18",
+        "sessionModel": "claude-opus-5-5",
+        "servedModels": [
+          "claude-opus-5-5"
+        ],
+        "toolSurface": [
+          "StructuredOutput"
+        ],
+        "mcpServers": [],
+        "toolUses": [
+          "StructuredOutput"
+        ],
+        "costUsd": 0.034546400000000005,
+        "stopReason": "tool_use",
+        "numTurns": 2,
+        "elapsedMs": 8446,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutDigest": "ca9058337423fe90b05c86534d9fcca2a91b4247da08cb236c245bfe30d65d18",
+        "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrDiagnostic": ""
+      },
+      "proposals": [
+        {
+          "kind": "tactic",
+          "tactic": "rfl"
+        },
+        {
+          "kind": "tactic",
+          "tactic": "decide"
+        },
+        {
+          "kind": "tactic",
+          "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.runCalls]"
+        },
+        {
+          "kind": "tactic",
+          "tactic": "norm_num [FormalVerify.Examples.ConcurrencyQueue.runCalls, FormalVerify.Examples.ConcurrencyQueue.initial]"
+        },
+        {
+          "kind": "tactic",
+          "tactic": "unfold FormalVerify.Examples.ConcurrencyQueue.runCalls; rfl"
+        }
+      ],
+      "status": "RETURNED",
+      "elapsedMs": 8453,
+      "evidenceId": "ev_6f42ac76b74fb923dab406358581ffe1ecc738a146729e2811902806454b6979"
+    }
+  ],
+  "attempts": [
+    {
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[{\\\"has_metavariables\\\":false,\\\"hypotheses\\\":[],\\\"id\\\":\\\"_uniq.87\\\",\\\"omitted_implementation_details\\\":1,\\\"pretty\\\":\\\"⊢ Eq.{1}\\\\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\\\n      (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\\\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                    (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\\\n        (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\\\n    2\\\",\\\"target\\\":\\\"Eq.{1}\\\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\\\n  2\\\",\\\"targetArgs\\\":[\\\"Nat\\\",\\\"FormalVerify.Examples.ConcurrencyQueue.Queue.running\\\\n  (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\\n    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\\\n              (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\\\n    (FormalVerify.Examples.ConcurrencyQueue.initial 1))\\\",\\\"2\\\"],\\\"targetHead\\\":\\\"Eq\\\",\\\"universe_parameters\\\":[]}],\\\"node_id\\\":\\\"n0\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":16,\"line\":12},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0001-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":12},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n0\",\"endPos\":{\"column\":16,\"line\":12},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0001-state.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":12},\"severity\":\"error\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_STATE:{\"goals\":[{\"has_metavariables\":false,\"hypotheses\":[],\"id\":\"_uniq.87\",\"omitted_implementation_details\":1,\"pretty\":\"⊢ Eq.{1}\\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\n      (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                    (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\n        (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\n    2\",\"target\":\"Eq.{1}\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\n  2\",\"targetArgs\":[\"Nat\",\"FormalVerify.Examples.ConcurrencyQueue.Queue.running\\n  (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\n    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\n              (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\n    (FormalVerify.Examples.ConcurrencyQueue.initial 1))\",\"2\"],\"targetHead\":\"Eq\",\"universe_parameters\":[]}],\"node_id\":\"n0\",\"version\":1}",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0001-state.lean",
+          "start": {
+            "column": 2,
+            "line": 12
+          },
+          "end": {
+            "column": 16,
+            "line": 12
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "FVA_PROBE_STOP:n0",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0001-state.lean",
+          "start": {
+            "column": 2,
+            "line": 12
+          },
+          "end": {
+            "column": 16,
+            "line": 12
+          },
+          "category": "probe_stop"
+        }
+      ],
+      "states": [
+        {
+          "goals": [
+            {
+              "has_metavariables": false,
+              "hypotheses": [],
+              "id": "_uniq.87",
+              "omitted_implementation_details": 1,
+              "pretty": "⊢ Eq.{1}\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n      (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n        (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n    2",
+              "target": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+              "targetArgs": [
+                "Nat",
+                "FormalVerify.Examples.ConcurrencyQueue.Queue.running\n  (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n              (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n    (FormalVerify.Examples.ConcurrencyQueue.initial 1))",
+                "2"
+              ],
+              "targetHead": "Eq",
+              "universe_parameters": []
+            }
+          ],
+          "node_id": "n0",
+          "version": 1
+        }
+      ],
+      "closed": [],
+      "audits": [],
+      "unparsed": [],
+      "backend": "lean-persistent-v1",
+      "backendMetadata": {
+        "requestId": 1,
+        "generation": 1,
+        "restarts": 0,
+        "sourceSha256": "e3bf6170c2dff57ebfd7e1dbd3e005a8dd266f7be5d7e060d1cc4c404ddfb15b",
+        "leanVersion": "4.24.0",
+        "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+        "cacheHit": false,
+        "importMs": 3128,
+        "elaborationMs": 70,
+        "artifactCount": 9340
+      },
+      "elapsedMs": 5140,
+      "sequence": 1,
+      "kind": "state",
+      "nodeId": "n0",
+      "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0001-state.lean",
+      "sourceHash": "4b672aa661c8aaeac152c0b59b48aaf5792657d544ac8e11a72af66c472890bb",
+      "evidenceId": "ev_233abd5321025f9f686c3cee93d149afa8d7ee7a3db8b3f61d654540dfbdc2c7"
+    },
+    {
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_STATE:{\\\"goals\\\":[],\\\"node_id\\\":\\\"n0\\\",\\\"version\\\":1}\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_CLOSED:{\\\"node_id\\\":\\\"n0\\\"}\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"information\"}\n{\"caption\":\"\",\"data\":\"FVA_PROBE_STOP:n0\",\"endPos\":{\"column\":15,\"line\":13},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":13},\"severity\":\"error\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_STATE:{\"goals\":[],\"node_id\":\"n0\",\"version\":1}",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0002-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 13
+          },
+          "end": {
+            "column": 15,
+            "line": 13
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "information",
+          "message": "FVA_CLOSED:{\"node_id\":\"n0\"}",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0002-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 13
+          },
+          "end": {
+            "column": 15,
+            "line": 13
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "FVA_PROBE_STOP:n0",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0002-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 13
+          },
+          "end": {
+            "column": 15,
+            "line": 13
+          },
+          "category": "probe_stop"
+        }
+      ],
+      "states": [
+        {
+          "goals": [],
+          "node_id": "n0",
+          "version": 1
+        }
+      ],
+      "closed": [
+        {
+          "node_id": "n0"
+        }
+      ],
+      "audits": [],
+      "unparsed": [],
+      "backend": "lean-persistent-v1",
+      "backendMetadata": {
+        "requestId": 2,
+        "generation": 1,
+        "restarts": 0,
+        "sourceSha256": "34448fb7d3e6fd90496707f43c2c547732a33e171cbb7980231f9a9f02dade64",
+        "leanVersion": "4.24.0",
+        "environmentFingerprint": "746a8388cbdff4be7b3470aea1e3b91524638b7485e855c9d3e402cb205d3115",
+        "cacheHit": true,
+        "importMs": 58,
+        "elaborationMs": 29,
+        "artifactCount": 9340
+      },
+      "elapsedMs": 89,
+      "sequence": 2,
+      "kind": "candidate",
+      "nodeId": "n0",
+      "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0002-candidate.lean",
+      "sourceHash": "fc440e0a690da65a77cd36a8206a2aaf577f7deb738fb31bc9d08a06c4588ca9",
+      "evidenceId": "ev_3077dbf176a5bbb3bfd4589d8b58c1652bc17d6931598886b22db5fd71a9ddf9"
+    },
+    {
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[],\\\"declaration\\\":\\\"n8n_unit_test_runs_two_with_limit_one\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"Eq.{1}\\\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\\\n  2\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":48,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0003-final.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":14},\"severity\":\"information\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "elapsedMs": 2165,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_AUDIT:{\"axioms\":[],\"declaration\":\"n8n_unit_test_runs_two_with_limit_one\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"Eq.{1}\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\n  2\",\"universe_parameters\":[],\"version\":1}",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0003-final.lean",
+          "start": {
+            "column": 0,
+            "line": 14
+          },
+          "end": {
+            "column": 48,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ],
+      "states": [],
+      "closed": [],
+      "audits": [
+        {
+          "axioms": [],
+          "declaration": "n8n_unit_test_runs_two_with_limit_one",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+          "universe_parameters": [],
+          "version": 1
+        }
+      ],
+      "unparsed": [],
+      "sequence": 3,
+      "kind": "final",
+      "nodeId": "n0",
+      "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0003-final.lean",
+      "sourceHash": "1f8303143774e60bba2dc3cfda410becce99ec5b2b23d17c8321e987b79e75fc",
+      "backend": "fresh-lean-cli",
+      "evidenceId": "ev_6bac0d1450f51e233a25d4fc4be0f2d30ff92176ee45336054f8217b5572bfef"
+    },
+    {
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "launchError": null,
+      "stdout": "{\"caption\":\"\",\"data\":\"FVA_AUDIT:{\\\"axioms\\\":[],\\\"declaration\\\":\\\"n8n_unit_test_runs_two_with_limit_one\\\",\\\"kernel_checked\\\":true,\\\"kind\\\":\\\"theorem\\\",\\\"passed\\\":true,\\\"type\\\":\\\"Eq.{1}\\\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\\\n  2\\\",\\\"universe_parameters\\\":[],\\\"version\\\":1}\",\"endPos\":{\"column\":48,\"line\":14},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0004-recheck.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":14},\"severity\":\"information\"}\n",
+      "stderr": "",
+      "truncated": false,
+      "elapsedMs": 2107,
+      "diagnostics": [
+        {
+          "severity": "information",
+          "message": "FVA_AUDIT:{\"axioms\":[],\"declaration\":\"n8n_unit_test_runs_two_with_limit_one\",\"kernel_checked\":true,\"kind\":\"theorem\",\"passed\":true,\"type\":\"Eq.{1}\\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\\n  2\",\"universe_parameters\":[],\"version\":1}",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0004-recheck.lean",
+          "start": {
+            "column": 0,
+            "line": 14
+          },
+          "end": {
+            "column": 48,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ],
+      "states": [],
+      "closed": [],
+      "audits": [
+        {
+          "axioms": [],
+          "declaration": "n8n_unit_test_runs_two_with_limit_one",
+          "kernel_checked": true,
+          "kind": "theorem",
+          "passed": true,
+          "type": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.current\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  2",
+          "universe_parameters": [],
+          "version": 1
+        }
+      ],
+      "unparsed": [],
+      "sequence": 4,
+      "kind": "recheck",
+      "nodeId": "n0",
+      "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/n8n_unit_test_runs_two_with_limit_one/attempts/0004-recheck.lean",
+      "sourceHash": "1f8303143774e60bba2dc3cfda410becce99ec5b2b23d17c8321e987b79e75fc",
+      "backend": "fresh-lean-cli",
+      "evidenceId": "ev_7d85e2a54985790061ac9791c9703a35f48917f9a36da12b5680e91df6222d44"
+    }
+  ]
+}

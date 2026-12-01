@@ -1,0 +1,169 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": true,
+    "hypotheses": [],
+    "id": "_uniq.74",
+    "omitted_implementation_details": 1,
+    "pretty": "case h.refine_1\n⊢ FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+    "target": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+    "targetArgs": [
+      "FormalVerify.Examples.ConcurrencyQueue.Variant.current",
+      "1",
+      "?w"
+    ],
+    "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 10,
+    "maxDepth": 8,
+    "depth": 2,
+    "modelTokensRemaining": 162994,
+    "remainingMs": 784933
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "constructor"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0047-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 18
+          },
+          "end": {
+            "column": 18,
+            "line": 19
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "econstructor"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0048-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 18
+          },
+          "end": {
+            "column": 18,
+            "line": 19
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "repeat' econstructor"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0049-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 18
+          },
+          "end": {
+            "column": 18,
+            "line": 19
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "unfold FormalVerify.Examples.ConcurrencyQueue.Reachable"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed to unfold `Reachable` in\n  Reachable Variant.current 1 ?w",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0050-candidate.lean",
+          "start": {
+            "column": 13,
+            "line": 14
+          },
+          "end": {
+            "column": 61,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.Reachable]"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "`simp` made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0051-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 14
+          },
+          "end": {
+            "column": 61,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "solve_by_elim"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0052-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 18
+          },
+          "end": {
+            "column": 18,
+            "line": 19
+          },
+          "category": "compiler_error"
+        }
+      ]
+    }
+  ]
+}

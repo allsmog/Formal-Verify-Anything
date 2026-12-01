@@ -1,0 +1,11 @@
+{
+  "id": "isContainedWithin_complete_nonroot",
+  "statement": "theorem isContainedWithin_complete_nonroot : ∀ cwd parent child : RawPath, resolveSegs cwd parent ≠ [] → Contained cwd parent child → isContainedWithin cwd parent child = true",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "statementSha256": "cc79ea1fd9000b08abb5150f6ddea815a3272ef3f7425f7b642ffc8d7e84005f"
+}

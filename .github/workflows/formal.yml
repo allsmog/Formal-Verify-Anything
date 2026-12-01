@@ -8,6 +8,7 @@ on:
       - 'FormalVerify/**'
       - 'benchmarks/**'
       - 'examples/security/**'
+      - 'examples/n8n-concurrency/**'
       - 'lean-toolchain'
       - 'lake*'
       - '.github/workflows/formal.yml'
@@ -49,9 +50,13 @@ jobs:
           lake build
       - name: Check admission, rollback, and actual kernel rejection
         run: FVA_INTEGRATION=1 npm test --prefix formal
+      - name: Measure the filing gate against its labelled cases
+        run: node formal/scripts/bench-gate.mjs
       - name: Check frozen evaluation accounting and cleanup
         run: node --test benchmarks/v2/integrity.test.mjs
       - name: Recompile every recorded successful proof
         run: node formal/scripts/recheck.mjs
       - name: Recheck the abstract security-model proofs
         run: node formal/scripts/check-security.mjs
+      - name: Recheck the n8n ConcurrencyQueue proofs
+        run: node formal/scripts/check-n8n-concurrency.mjs

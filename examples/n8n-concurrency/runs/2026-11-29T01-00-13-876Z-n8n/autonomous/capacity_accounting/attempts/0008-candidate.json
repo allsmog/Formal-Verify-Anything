@@ -1,0 +1,48 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"unknown tactic\",\"endPos\":null,\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0008-candidate.lean\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":3,\"line\":11},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unsolved goals\\nv : Variant\\nlimit : ℕ\\nq : Queue\\nreach : Reachable v limit q\\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑limit\",\"endPos\":{\"column\":10,\"line\":11},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0008-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":58,\"line\":10},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1560,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "unknown tactic",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0008-candidate.lean",
+      "start": {
+        "column": 3,
+        "line": 11
+      },
+      "end": null,
+      "category": "unknown_tactic_or_identifier"
+    },
+    {
+      "severity": "error",
+      "message": "unsolved goals\nv : Variant\nlimit : ℕ\nq : Queue\nreach : Reachable v limit q\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑limit",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0008-candidate.lean",
+      "start": {
+        "column": 58,
+        "line": 10
+      },
+      "end": {
+        "column": 10,
+        "line": 11
+      },
+      "category": "unsolved_goals"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 8,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0008-candidate.lean",
+  "sourceHash": "db18feb31266bbe2f0ae03d5fe1434e8a365a5c7a9359ac1f00917396de7f6b7",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_b314c113ee8c5c0cdcf6826a1d142ef13b90c51e85bd7f5dfc9fdedc195cf64d"
+}

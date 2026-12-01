@@ -1,0 +1,20 @@
+{
+  "name": "formal-verify-anything",
+  "version": "0.4.0",
+  "description": "Formally verify code with your agent: it models the code in Lean 4, states the properties, and proves them or finds a counterexample. Lean's kernel decides.",
+  "author": {
+    "name": "allsmog",
+    "url": "https://github.com/allsmog"
+  },
+  "homepage": "https://allsmog.github.io/Formal-Verify-Anything/",
+  "repository": "https://github.com/allsmog/Formal-Verify-Anything",
+  "license": "MIT",
+  "keywords": ["formal-verification", "lean4", "mathlib", "theorem-proving", "mcp-server"],
+  "skills": "./skills",
+  "mcpServers": {
+    "fva": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/formal/src/mcp-server.mjs"]
+    }
+  }
+}

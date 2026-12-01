@@ -1,0 +1,30 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [],
+    "id": "_uniq.90",
+    "omitted_implementation_details": 1,
+    "pretty": "⊢ Eq.{1}\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n      (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n                (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n        (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n    1",
+    "target": "Eq.{1}\n  (FormalVerify.Examples.ConcurrencyQueue.Queue.running\n    (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n              (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n      (FormalVerify.Examples.ConcurrencyQueue.initial 1)))\n  1",
+    "targetArgs": [
+      "Nat",
+      "FormalVerify.Examples.ConcurrencyQueue.Queue.running\n  (FormalVerify.Examples.ConcurrencyQueue.runCalls FormalVerify.Examples.ConcurrencyQueue.Variant.fixed\n    (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 1)\n      (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 2)\n        (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 3)\n          (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 4)\n            (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.enqueue 5)\n              (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                (List.cons.{0} FormalVerify.Examples.ConcurrencyQueue.Call.dequeue\n                  (List.cons.{0} (FormalVerify.Examples.ConcurrencyQueue.Call.remove 4) List.nil.{0}))))))))\n    (FormalVerify.Examples.ConcurrencyQueue.initial 1))",
+      "1"
+    ],
+    "targetHead": "Eq",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 61,
+    "maxDepth": 8,
+    "depth": 0,
+    "modelTokensRemaining": 0,
+    "remainingMs": 298406
+  },
+  "feedback": []
+}

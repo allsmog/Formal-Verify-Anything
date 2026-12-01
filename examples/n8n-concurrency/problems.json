@@ -1,0 +1,124 @@
+{
+  "problems": [
+    {
+      "id": "n8n_unit_test_runs_two_with_limit_one",
+      "tier": 0,
+      "category": "n8n_concurrency_model",
+      "statement": "theorem n8n_unit_test_runs_two_with_limit_one :\n    (runCalls .current\n      [.enqueue 1, .enqueue 2, .enqueue 3, .enqueue 4, .enqueue 5,\n       .dequeue, .dequeue, .remove 4] (initial 1)).running = 2 ",
+      "imports": [
+        "FormalVerify.Examples.ConcurrencyQueueModel",
+        "Mathlib.Tactic.NormNum"
+      ],
+      "opens": [
+        "FormalVerify.Examples.ConcurrencyQueue"
+      ],
+      "provenance": {
+        "origin": "Model of packages/cli/src/concurrency/concurrency-queue.ts in n8n (n8n-io/n8n@5ddb1317d). Not a public benchmark item.",
+        "statementSha256": "0932f7ccdde04ee029a2b9ba9265bd6c96c0cc1aec46dd3c2d1832e3c2cca181",
+        "trustedModelPath": "FormalVerify/Examples/ConcurrencyQueueModel.lean",
+        "trustedModelSha256": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+        "proofFileIsNotImported": "examples/n8n-concurrency/ConcurrencyQueue.lean"
+      }
+    },
+    {
+      "id": "remove_all_starts_waiting_executions",
+      "tier": 0,
+      "category": "n8n_concurrency_model",
+      "statement": "theorem remove_all_starts_waiting_executions :\n    (runCalls .current\n      [.enqueue 1, .enqueue 2, .enqueue 3, .enqueue 4, .enqueue 5,\n       .remove 2, .remove 3, .remove 4, .remove 5] (initial 1)).running = 3 ",
+      "imports": [
+        "FormalVerify.Examples.ConcurrencyQueueModel",
+        "Mathlib.Tactic.NormNum"
+      ],
+      "opens": [
+        "FormalVerify.Examples.ConcurrencyQueue"
+      ],
+      "provenance": {
+        "origin": "Model of packages/cli/src/concurrency/concurrency-queue.ts in n8n (n8n-io/n8n@5ddb1317d). Not a public benchmark item.",
+        "statementSha256": "8588f8431996ac539ae3d26b97ed675c74c9d54996ba10359a85339fa09fb87f",
+        "trustedModelPath": "FormalVerify/Examples/ConcurrencyQueueModel.lean",
+        "trustedModelSha256": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+        "proofFileIsNotImported": "examples/n8n-concurrency/ConcurrencyQueue.lean"
+      }
+    },
+    {
+      "id": "current_queue_exceeds_limit",
+      "tier": 0,
+      "category": "n8n_concurrency_model",
+      "statement": "theorem current_queue_exceeds_limit :\n    ∃ q, Reachable .current 1 q ∧ 1 < q.running ",
+      "imports": [
+        "FormalVerify.Examples.ConcurrencyQueueModel",
+        "Mathlib.Tactic.NormNum"
+      ],
+      "opens": [
+        "FormalVerify.Examples.ConcurrencyQueue"
+      ],
+      "provenance": {
+        "origin": "Model of packages/cli/src/concurrency/concurrency-queue.ts in n8n (n8n-io/n8n@5ddb1317d). Not a public benchmark item.",
+        "statementSha256": "7e850f5283048141f3bcd72d7bfb154b6728d4cbe10e1ab795f8fcb62974ce4a",
+        "trustedModelPath": "FormalVerify/Examples/ConcurrencyQueueModel.lean",
+        "trustedModelSha256": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+        "proofFileIsNotImported": "examples/n8n-concurrency/ConcurrencyQueue.lean"
+      }
+    },
+    {
+      "id": "n8n_unit_test_fixed_runs_one",
+      "tier": 0,
+      "category": "n8n_concurrency_model",
+      "statement": "theorem n8n_unit_test_fixed_runs_one :\n    (runCalls .fixed\n      [.enqueue 1, .enqueue 2, .enqueue 3, .enqueue 4, .enqueue 5,\n       .dequeue, .dequeue, .remove 4] (initial 1)).running = 1 ",
+      "imports": [
+        "FormalVerify.Examples.ConcurrencyQueueModel",
+        "Mathlib.Tactic.NormNum"
+      ],
+      "opens": [
+        "FormalVerify.Examples.ConcurrencyQueue"
+      ],
+      "provenance": {
+        "origin": "Model of packages/cli/src/concurrency/concurrency-queue.ts in n8n (n8n-io/n8n@5ddb1317d). Not a public benchmark item.",
+        "statementSha256": "1e139240dc0f800c98d3f43860f236b8c35917cfd21b76e0e26998d53ec86d0e",
+        "trustedModelPath": "FormalVerify/Examples/ConcurrencyQueueModel.lean",
+        "trustedModelSha256": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+        "proofFileIsNotImported": "examples/n8n-concurrency/ConcurrencyQueue.lean"
+      }
+    },
+    {
+      "id": "capacity_accounting",
+      "tier": 0,
+      "category": "n8n_concurrency_model",
+      "statement": "theorem capacity_accounting (v : Variant) {limit : Nat} {q : Queue}\n    (reach : Reachable v limit q) :\n    q.capacity + q.running + q.waiting.length = limit ",
+      "imports": [
+        "FormalVerify.Examples.ConcurrencyQueueModel",
+        "Mathlib.Tactic.NormNum"
+      ],
+      "opens": [
+        "FormalVerify.Examples.ConcurrencyQueue"
+      ],
+      "provenance": {
+        "origin": "Model of packages/cli/src/concurrency/concurrency-queue.ts in n8n (n8n-io/n8n@5ddb1317d). Not a public benchmark item.",
+        "statementSha256": "1f25496b1f2778775ae830bb1bb8d996bb42bc639a4f8b374eda1734e3198c7f",
+        "trustedModelPath": "FormalVerify/Examples/ConcurrencyQueueModel.lean",
+        "trustedModelSha256": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+        "proofFileIsNotImported": "examples/n8n-concurrency/ConcurrencyQueue.lean"
+      }
+    },
+    {
+      "id": "fixed_queue_respects_limit",
+      "tier": 0,
+      "category": "n8n_concurrency_model",
+      "statement": "theorem fixed_queue_respects_limit {limit : Nat} {q : Queue}\n    (reach : Reachable .fixed limit q) : q.running ≤ limit ",
+      "imports": [
+        "FormalVerify.Examples.ConcurrencyQueueModel",
+        "Mathlib.Tactic.NormNum"
+      ],
+      "opens": [
+        "FormalVerify.Examples.ConcurrencyQueue"
+      ],
+      "provenance": {
+        "origin": "Model of packages/cli/src/concurrency/concurrency-queue.ts in n8n (n8n-io/n8n@5ddb1317d). Not a public benchmark item.",
+        "statementSha256": "3ba8ae395a91a175143690ebb423efaead43fef202b85de19963e0dacfcca563",
+        "trustedModelPath": "FormalVerify/Examples/ConcurrencyQueueModel.lean",
+        "trustedModelSha256": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+        "proofFileIsNotImported": "examples/n8n-concurrency/ConcurrencyQueue.lean"
+      }
+    }
+  ]
+}

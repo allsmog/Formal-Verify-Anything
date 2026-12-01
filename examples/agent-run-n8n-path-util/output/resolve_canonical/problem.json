@@ -1,0 +1,11 @@
+{
+  "id": "resolve_canonical",
+  "statement": "theorem resolve_canonical : ∀ cwd p : RawPath, ∀ s ∈ resolveSegs cwd p, GoodSeg s",
+  "imports": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "opens": [
+    "FormalVerify.Models.PathUtil"
+  ],
+  "statementSha256": "5ac96465f397e46eb5790a263ca05b94d931e89c72f2fe5712269a97348d0261"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "p0",
+  "nodeId": "n0",
+  "stateHash": "3c9666baea823848c1a86e502958f04f6ea732a87bef58dff1d680998fe243dc",
+  "round": 0,
+  "requestDigest": "2c0d22a1a9574ab1c88db499aee31916f3e16ddbde66ddd70c3ac9cfca6ecc6e",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/capacity_accounting/proposals/0001-context.json",
+  "modelTokens": 0,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "guided-n8n-concurrency-v1",
+  "provider": "static-guided-policy",
+  "metadata": {
+    "manualGuidance": true,
+    "benchmarkEligible": false
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "have total : ∀ q : Queue,\n    (resolveNext q).capacity + (resolveNext q).running + ((resolveNext q).waiting.length : Int)\n      = q.capacity + q.running + q.waiting.length := by\n  intro q\n  unfold resolveNext\n  split <;> (simp_all; try omega)\nhave erased : ∀ (l : List Nat) (id : Nat), l.contains id = true →\n    ((l.erase id).length : Int) = l.length - 1 := by\n  intro l id h\n  have mem : id ∈ l := by simpa using h\n  have pos : 0 < l.length := List.length_pos_of_mem mem\n  rw [List.length_erase_of_mem mem]\n  omega\ninduction reach with\n| initial => simp [initial]\n| @step q _ _ step ih =>\n  cases step with\n  | enqueue id =>\n    unfold enqueue; split <;> (simp_all; try omega)\n  | dequeue busy =>\n    unfold dequeue\n    rw [total]\n    dsimp only\n    omega\n  | remove id =>\n    cases v <;> simp only [remove, removeCurrent, removeFixed] <;> split\n    · rename_i h\n      have := erased _ _ h\n      rw [total]\n      dsimp only\n      omega\n    · exact ih\n    · rename_i h\n      have := erased _ _ h\n      dsimp only\n      omega\n    · exact ih"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 0,
+  "evidenceId": "ev_7317978f21dfdee65ed77716ece935a4c5fa2fa47c7790055efc2c88388e5649"
+}

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-11-29T01-00-13-876Z-n8n",
+  "budget": {
+    "maxCompilerCalls": 64,
+    "maxSteps": 64,
+    "maxProposalRounds": 3,
+    "maxDepth": 8,
+    "callTimeoutMs": 60000,
+    "theoremTimeoutMs": 300000,
+    "heartbeats": 400000,
+    "maxModelTokens": 0
+  },
+  "guidedPolicy": "guided-n8n-concurrency-v1",
+  "rows": [
+    {
+      "id": "n8n_unit_test_runs_two_with_limit_one",
+      "phase": "autonomous",
+      "status": "SOLVED",
+      "verified": true,
+      "failure": null,
+      "metrics": {
+        "compilerCalls": 5,
+        "steps": 2,
+        "maxDepth": 0,
+        "elapsedMs": 8131,
+        "firstCandidateSolved": false,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "proofFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/n8n_unit_test_runs_two_with_limit_one/n8n_unit_test_runs_two_with_limit_one.lean",
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/n8n_unit_test_runs_two_with_limit_one/result.json"
+    },
+    {
+      "id": "remove_all_starts_waiting_executions",
+      "phase": "autonomous",
+      "status": "SOLVED",
+      "verified": true,
+      "failure": null,
+      "metrics": {
+        "compilerCalls": 5,
+        "steps": 2,
+        "maxDepth": 0,
+        "elapsedMs": 7615,
+        "firstCandidateSolved": false,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "proofFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/remove_all_starts_waiting_executions/remove_all_starts_waiting_executions.lean",
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/remove_all_starts_waiting_executions/result.json"
+    },
+    {
+      "id": "current_queue_exceeds_limit",
+      "phase": "autonomous",
+      "status": "FAILED",
+      "verified": false,
+      "failure": "compiler_error",
+      "metrics": {
+        "compilerCalls": 14,
+        "steps": 13,
+        "maxDepth": 0,
+        "elapsedMs": 21721,
+        "firstCandidateSolved": false,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 0
+      },
+      "proofFile": null,
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/current_queue_exceeds_limit/result.json"
+    },
+    {
+      "id": "current_queue_exceeds_limit",
+      "phase": "guided",
+      "status": "SOLVED",
+      "verified": true,
+      "failure": null,
+      "metrics": {
+        "compilerCalls": 4,
+        "steps": 1,
+        "maxDepth": 0,
+        "elapsedMs": 6632,
+        "firstCandidateSolved": true,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "proofFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/current_queue_exceeds_limit/current_queue_exceeds_limit.lean",
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/current_queue_exceeds_limit/result.json"
+    },
+    {
+      "id": "n8n_unit_test_fixed_runs_one",
+      "phase": "autonomous",
+      "status": "SOLVED",
+      "verified": true,
+      "failure": null,
+      "metrics": {
+        "compilerCalls": 5,
+        "steps": 2,
+        "maxDepth": 0,
+        "elapsedMs": 8008,
+        "firstCandidateSolved": false,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "proofFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/n8n_unit_test_fixed_runs_one/n8n_unit_test_fixed_runs_one.lean",
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/n8n_unit_test_fixed_runs_one/result.json"
+    },
+    {
+      "id": "capacity_accounting",
+      "phase": "autonomous",
+      "status": "FAILED",
+      "verified": false,
+      "failure": "compiler_budget",
+      "metrics": {
+        "compilerCalls": 62,
+        "steps": 57,
+        "maxDepth": 2,
+        "elapsedMs": 102261,
+        "firstCandidateSolved": false,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 5,
+        "finalCandidates": 0
+      },
+      "proofFile": null,
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/result.json"
+    },
+    {
+      "id": "capacity_accounting",
+      "phase": "guided",
+      "status": "SOLVED",
+      "verified": true,
+      "failure": null,
+      "metrics": {
+        "compilerCalls": 4,
+        "steps": 1,
+        "maxDepth": 0,
+        "elapsedMs": 9009,
+        "firstCandidateSolved": true,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 1,
+        "finalCandidates": 1
+      },
+      "proofFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/capacity_accounting/capacity_accounting.lean",
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/capacity_accounting/result.json"
+    },
+    {
+      "id": "fixed_queue_respects_limit",
+      "phase": "autonomous",
+      "status": "FAILED",
+      "verified": false,
+      "failure": "compiler_budget",
+      "metrics": {
+        "compilerCalls": 62,
+        "steps": 57,
+        "maxDepth": 2,
+        "elapsedMs": 102691,
+        "firstCandidateSolved": false,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 5,
+        "finalCandidates": 0
+      },
+      "proofFile": null,
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/fixed_queue_respects_limit/result.json"
+    },
+    {
+      "id": "fixed_queue_respects_limit",
+      "phase": "guided",
+      "status": "SOLVED",
+      "verified": true,
+      "failure": null,
+      "metrics": {
+        "compilerCalls": 7,
+        "steps": 3,
+        "maxDepth": 1,
+        "elapsedMs": 14742,
+        "firstCandidateSolved": false,
+        "modelTokens": 0,
+        "modelTokensKnown": 0,
+        "modelUsageComplete": true,
+        "proposerCalls": 3,
+        "finalCandidates": 1
+      },
+      "proofFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/fixed_queue_respects_limit/fixed_queue_respects_limit.lean",
+      "detailsFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/guided/fixed_queue_respects_limit/result.json"
+    }
+  ],
+  "executionBytesUnchanged": true,
+  "hashes": {
+    "examples/n8n-concurrency/run.mjs": "f4b71ce16421b138f95fcfd5369ad8d2dce2f877352d3a891f8123eb5a32cb41",
+    "examples/n8n-concurrency/problems.json": "a6315f279352df5acb81c3371e6326c8c99d8a8d19283848507b3e6027df40c3",
+    "FormalVerify/Examples/ConcurrencyQueueModel.lean": "977d0bbaf347899ab446f51deed9401be5082618b71dcfb4235c97db9c1b788b",
+    ".lake/build/lib/lean/FormalVerify/Examples/ConcurrencyQueueModel.olean": "0913136e3920a6ae0c5923d4d7a46da80ba57b6b6ce1988546c2ac337bcd2550",
+    "FormalVerify/Bridge.lean": "cfaab974a2739bbe0c0f3d37f3fba25e30a543aaaecdd5cb808691dc7e2345a0",
+    "formal/src/engine.mjs": "80dc47e71f48dc40230dd7edc5d5332acc220acaa4ac30194196ebdcb3eaf2cb",
+    "formal/src/compiler.mjs": "e29119889f06fcb23567662b3c8ecb84b166657fb4f69e0861bfb1c211a3d5c7",
+    "formal/src/guard.mjs": "17ced1c7b951b59d9c435a27a591ef703a3a9e4c65099cbadda065adbe5c8c24",
+    "formal/src/proposers.mjs": "5f24afd71634780178d07ece9d7d594d6ea37a07b6140a4cc037bbef608922b4",
+    "lean-toolchain": "42779d67b81608af8a12aa4328d2ab47ca201925b3b2bd68369587b5340bb434",
+    "lake-manifest.json": "7f7c30da83bb8dbbd9915a1c1952c55efdc2326bfd77432a2fa29470c51f7e85"
+  }
+}

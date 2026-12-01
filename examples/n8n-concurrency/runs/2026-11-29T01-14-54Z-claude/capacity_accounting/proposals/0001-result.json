@@ -1,0 +1,86 @@
+{
+  "id": "p0",
+  "nodeId": "n0",
+  "stateHash": "3c9666baea823848c1a86e502958f04f6ea732a87bef58dff1d680998fe243dc",
+  "round": 0,
+  "requestDigest": "ec7357b3f99c04f60bc2d727d7b65cac8c80db5e347cfc8f9d368a980ad2e4f0",
+  "contextFile": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/capacity_accounting/proposals/0001-context.json",
+  "modelTokens": 4169,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "claude-v1",
+  "provider": "claude-code-cli",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3216,
+    "cache_read_input_tokens": 692,
+    "output_tokens": 259
+  },
+  "metadata": {
+    "provider": "claude-code-cli",
+    "model": null,
+    "modelSelection": "claude-configured-default",
+    "effort": null,
+    "promptDigest": "63f11e3be393d26fbc4bb4f23672ea83ae520a9c7e3eea3827fca1bdea170743",
+    "promptVersion": 1,
+    "toolPolicy": "disabled",
+    "ephemeral": true,
+    "cliVersion": "2.1.332 (Claude Code)",
+    "eventTypes": [
+      "active_goal",
+      "autocompact_state",
+      "system",
+      "stream_event",
+      "assistant",
+      "user",
+      "rate_limit_event",
+      "result"
+    ],
+    "responseDigest": "4faa48d3b60595847c355cf7eba98473d818c49745e2a4b3d7a2a6cdb39c22d0",
+    "sessionModel": "claude-opus-5-5",
+    "servedModels": [
+      "claude-opus-5-5"
+    ],
+    "toolSurface": [
+      "StructuredOutput"
+    ],
+    "mcpServers": [],
+    "toolUses": [
+      "StructuredOutput"
+    ],
+    "costUsd": 0.031054400000000003,
+    "stopReason": "tool_use",
+    "numTurns": 2,
+    "elapsedMs": 5118,
+    "exitCode": 0,
+    "signal": null,
+    "stdoutDigest": "4faa48d3b60595847c355cf7eba98473d818c49745e2a4b3d7a2a6cdb39c22d0",
+    "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrDiagnostic": ""
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "induction reach <;> simp_all [FormalVerify.Examples.ConcurrencyQueue.Queue.capacity] <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction reach with\n| _ => simp_all <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction reach <;> simp_all <;> omega"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "induction reach"
+    },
+    {
+      "kind": "tactic",
+      "tactic": "cases reach"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 5120,
+  "evidenceId": "ev_1287f6948c294d8c0ad91b1ed3e301a187605df4542af832aa41a2e949657244"
+}

@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"Tactic `assumption` failed\\n\\n⊢ (runCalls Variant.fixed\\n        [Call.enqueue 1, Call.enqueue 2, Call.enqueue 3, Call.enqueue 4, Call.enqueue 5, Call.dequeue, Call.dequeue,\\n          Call.remove 4]\\n        (initial 1)).running =\\n    1\",\"endPos\":{\"column\":12,\"line\":12},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/n8n_unit_test_fixed_runs_one/attempts/0002-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":2,\"line\":12},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1560,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "Tactic `assumption` failed\n\n⊢ (runCalls Variant.fixed\n        [Call.enqueue 1, Call.enqueue 2, Call.enqueue 3, Call.enqueue 4, Call.enqueue 5, Call.dequeue, Call.dequeue,\n          Call.remove 4]\n        (initial 1)).running =\n    1",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/n8n_unit_test_fixed_runs_one/attempts/0002-candidate.lean",
+      "start": {
+        "column": 2,
+        "line": 12
+      },
+      "end": {
+        "column": 12,
+        "line": 12
+      },
+      "category": "missing_hypothesis_or_instance"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 2,
+  "kind": "candidate",
+  "nodeId": "n0",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/n8n_unit_test_fixed_runs_one/attempts/0002-candidate.lean",
+  "sourceHash": "b5da4502d8e74757a3c4feb6c4c166567ba8cfb952b36a613b4de1312673bc33",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_adbfcac11bf72e9b2455107e115535fc2dac0f517f802d0a963227b8dd29bf22"
+}

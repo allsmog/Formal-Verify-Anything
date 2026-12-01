@@ -1,0 +1,599 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.18",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "limit",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.19",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "q",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.47",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "b",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.18",
+          "_uniq.47"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.49",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "hr",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.47",
+          "_uniq.18"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.51",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "ih",
+        "type": "LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit",
+        "typeHead": "LE.le",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.238",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "id._@.FVAExploration.1845062802._hygCtx._hyg.43",
+        "type": "Nat",
+        "typeHead": "Nat",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.1373",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "s",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.1404",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "before._@.FVAExploration.1845062802._hygCtx._hyg.264",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "implicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.1405",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "after._@.FVAExploration.1845062802._hygCtx._hyg.265",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Queue",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.18",
+          "_uniq.1404"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.1406",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a._@._internal.0.FVAExploration.1845062802._hygCtx._hyg.266",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit before✝",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.1404",
+          "_uniq.1405"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.1407",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a._@._internal.0.FVAExploration.1845062802._hygCtx._hyg.267",
+        "type": "FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.fixed before✝ after✝",
+        "typeHead": "FormalVerify.Examples.ConcurrencyQueue.Step",
+        "value": null
+      },
+      {
+        "binder": "explicit",
+        "dependencies": [
+          "_uniq.1404",
+          "_uniq.18"
+        ],
+        "has_metavariables": false,
+        "id": "_uniq.1408",
+        "isProp": true,
+        "is_implementation_detail": false,
+        "name": "a_ih._@._internal.0.FVAExploration.1845062802._hygCtx._hyg.268",
+        "type": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n      (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n  ↑limit",
+        "typeHead": "Eq",
+        "value": null
+      }
+    ],
+    "id": "_uniq.1411",
+    "omitted_implementation_details": 1,
+    "pretty": "case step\nlimit : Nat\nq b : FormalVerify.Examples.ConcurrencyQueue.Queue\nhr : FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit b\nih : LE.le.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.running b) limit\nid✝ : Nat\ns before✝ after✝ : FormalVerify.Examples.ConcurrencyQueue.Queue\na✝¹ :\n  FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.fixed limit before✝\na✝ : FormalVerify.Examples.ConcurrencyQueue.Step FormalVerify.Examples.ConcurrencyQueue.Variant.fixed before✝ after✝\na_ih✝ :\n  Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running before✝))\n        (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity before✝))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting before✝)))\n    ↑limit\n⊢ Eq.{1}\n    (HAdd.hAdd.{0, 0, 0}\n      (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n        (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝))\n      ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝)))\n    ↑limit",
+    "target": "Eq.{1}\n  (HAdd.hAdd.{0, 0, 0}\n    (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n      (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝))\n    ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝)))\n  ↑limit",
+    "targetArgs": [
+      "Int",
+      "HAdd.hAdd.{0, 0, 0}\n  (HAdd.hAdd.{0, 0, 0} (↑(FormalVerify.Examples.ConcurrencyQueue.Queue.running after✝))\n    (FormalVerify.Examples.ConcurrencyQueue.Queue.capacity after✝))\n  ↑(List.length.{0} (FormalVerify.Examples.ConcurrencyQueue.Queue.waiting after✝))",
+      "↑limit"
+    ],
+    "targetHead": "Eq",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 13,
+    "maxDepth": 8,
+    "depth": 6,
+    "modelTokensRemaining": 125897,
+    "remainingMs": 748840
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> simp_all [FormalVerify.Examples.ConcurrencyQueue.Queue.running, FormalVerify.Examples.ConcurrencyQueue.Queue.capacity, FormalVerify.Examples.ConcurrencyQueue.Queue.waiting] <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0042-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 202,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0042-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 202,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0042-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 202,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> (simp only [List.length_cons, List.length_append, List.length_nil] at * ; push_cast at * ; omega)"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  h ≥ 0\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c + d + e ≥ 0\n  c + d + e - f - g - h ≥ 1\n  a ≥ 0\n  a - c - d - e ≤ 0\nwhere\n a := ↑b.running\n c := ↑before✝.running\n d := before✝.capacity\n e := ↑before✝.waiting.length\n f := ↑(enqueue id✝ before✝).running\n g := (enqueue id✝ before✝).capacity\n h := ↑(enqueue id✝ before✝).waiting.length",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0043-candidate.lean",
+          "start": {
+            "column": 121,
+            "line": 28
+          },
+          "end": {
+            "column": 126,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  h ≥ 0\n  f ≥ 0\n  e ≥ 0\n  c ≥ 1\n  c + d + e ≥ 0\n  c + d + e - f - g - h ≥ 1\n  a ≥ 0\n  a - c - d - e ≤ 0\nwhere\n a := ↑b.running\n c := ↑before✝.running\n d := before✝.capacity\n e := ↑before✝.waiting.length\n f := ↑(dequeue before✝).running\n g := (dequeue before✝).capacity\n h := ↑(dequeue before✝).waiting.length",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0043-candidate.lean",
+          "start": {
+            "column": 121,
+            "line": 28
+          },
+          "end": {
+            "column": 126,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  h ≥ 0\n  f ≥ 0\n  e ≥ 0\n  c ≥ 0\n  c + d + e ≥ 0\n  c + d + e - f - g - h ≥ 1\n  a ≥ 0\n  a - c - d - e ≤ 0\nwhere\n a := ↑b.running\n c := ↑before✝.running\n d := before✝.capacity\n e := ↑before✝.waiting.length\n f := ↑(remove Variant.fixed id✝ before✝).running\n g := (remove Variant.fixed id✝ before✝).capacity\n h := ↑(remove Variant.fixed id✝ before✝).waiting.length",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0043-candidate.lean",
+          "start": {
+            "column": 121,
+            "line": 28
+          },
+          "end": {
+            "column": 126,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "warning",
+          "message": "This simp argument is unused:\n  List.length_cons\n\nHint: Omit it from the simp argument list.\n  simp only [List.length_c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵append, List.length_nil] at *\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0043-candidate.lean",
+          "start": {
+            "column": 42,
+            "line": 28
+          },
+          "end": {
+            "column": 58,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "warning",
+          "message": "This simp argument is unused:\n  List.length_append\n\nHint: Omit it from the simp argument list.\n  simp only [List.length_cons, L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵a̵p̵p̵e̵n̵d̵,̵ ̵List.length_nil] at *\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0043-candidate.lean",
+          "start": {
+            "column": 60,
+            "line": 28
+          },
+          "end": {
+            "column": 78,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "warning",
+          "message": "This simp argument is unused:\n  List.length_nil\n\nHint: Omit it from the simp argument list.\n  simp only [List.length_cons, List.length_append,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵] at *\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0043-candidate.lean",
+          "start": {
+            "column": 80,
+            "line": 28
+          },
+          "end": {
+            "column": 95,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> simp_all <;> push_cast at * <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0044-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 38,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0044-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 38,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0044-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 38,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> grind"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "`grind` failed\ncase grind\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid : ℕ\ns before : Queue\nhreach : Reachable Variant.fixed limit before\nhih : before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\nid_1 : ℕ\nh :\n  ¬(enqueue id_1 before).capacity + -1 * ↑limit + ↑(enqueue id_1 before).running +\n        ↑(enqueue id_1 before).waiting.length =\n      0\n⊢ False\n[grind] Goal diagnostics\n  [facts] Asserted facts\n    [prop] Reachable Variant.fixed limit b\n    [prop] b.running ≤ limit\n    [prop] Reachable Variant.fixed limit before\n    [prop] before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\n    [prop] ¬(enqueue id_1 before).capacity + -1 * ↑limit + ↑(enqueue id_1 before).running +\n              ↑(enqueue id_1 before).waiting.length =\n            0\n  [eqc] True propositions\n    [prop] Reachable Variant.fixed limit b\n    [prop] Reachable Variant.fixed limit before\n    [prop] b.running ≤ limit\n  [eqc] False propositions\n    [prop] (enqueue id_1 before).capacity + -1 * ↑limit + ↑(enqueue id_1 before).running +\n            ↑(enqueue id_1 before).waiting.length =\n          0\n  [eqc] Equivalence classes\n    [eqc] {0, before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length}\n  [cutsat] Assignment satisfying linear constraints\n    [assign] limit := 0\n    [assign] id_1 := 7\n    [assign] before.capacity := 0\n    [assign] (enqueue id_1 before).capacity := 1\n    [assign] b.running := 0\n    [assign] before.running := 0\n    [assign] (enqueue id_1 before).running := 0\n    [assign] before.waiting.length := 0\n    [assign] (enqueue id_1 before).waiting.length := 0\n  [ring] Ring `ℤ`\n    [basis] Basis\n      [_] before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\n    [dis",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0045-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 35,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "`grind` failed\ncase grind\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid : ℕ\ns before : Queue\nhreach : Reachable Variant.fixed limit before\nhih : before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\nbusy : 1 ≤ before.running\nh : ¬(dequeue before).capacity + -1 * ↑limit + ↑(dequeue before).running + ↑(dequeue before).waiting.length = 0\n⊢ False\n[grind] Goal diagnostics\n  [facts] Asserted facts\n    [prop] Reachable Variant.fixed limit b\n    [prop] b.running ≤ limit\n    [prop] Reachable Variant.fixed limit before\n    [prop] before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\n    [prop] 1 ≤ before.running\n    [prop] ¬(dequeue before).capacity + -1 * ↑limit + ↑(dequeue before).running + ↑(dequeue before).waiting.length = 0\n  [eqc] True propositions\n    [prop] Reachable Variant.fixed limit b\n    [prop] Reachable Variant.fixed limit before\n    [prop] b.running ≤ limit\n    [prop] 1 ≤ before.running\n  [eqc] False propositions\n    [prop] (dequeue before).capacity + -1 * ↑limit + ↑(dequeue before).running + ↑(dequeue before).waiting.length = 0\n  [eqc] Equivalence classes\n    [eqc] {0, before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length}\n  [cutsat] Assignment satisfying linear constraints\n    [assign] limit := 0\n    [assign] before.capacity := -1\n    [assign] (dequeue before).capacity := 1\n    [assign] b.running := 0\n    [assign] before.running := 1\n    [assign] (dequeue before).running := 0\n    [assign] before.waiting.length := 0\n    [assign] (dequeue before).waiting.length := 0\n  [ring] Ring `ℤ`\n    [basis] Basis\n      [_] before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\n    [diseqs] Disequalities\n      [_] ¬-1 * ↑limit + (dequeue before).capacity",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0045-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 35,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "`grind` failed\ncase grind\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid : ℕ\ns before : Queue\nhreach : Reachable Variant.fixed limit before\nhih : before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\nid_1 : ℕ\nh :\n  ¬(remove Variant.fixed id_1 before).capacity + -1 * ↑limit + ↑(remove Variant.fixed id_1 before).running +\n        ↑(remove Variant.fixed id_1 before).waiting.length =\n      0\n⊢ False\n[grind] Goal diagnostics\n  [facts] Asserted facts\n    [prop] Reachable Variant.fixed limit b\n    [prop] b.running ≤ limit\n    [prop] Reachable Variant.fixed limit before\n    [prop] before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\n    [prop] ¬(remove Variant.fixed id_1 before).capacity + -1 * ↑limit + ↑(remove Variant.fixed id_1 before).running +\n              ↑(remove Variant.fixed id_1 before).waiting.length =\n            0\n  [eqc] True propositions\n    [prop] Reachable Variant.fixed limit b\n    [prop] Reachable Variant.fixed limit before\n    [prop] b.running ≤ limit\n  [eqc] False propositions\n    [prop] (remove Variant.fixed id_1 before).capacity + -1 * ↑limit + ↑(remove Variant.fixed id_1 before).running +\n            ↑(remove Variant.fixed id_1 before).waiting.length =\n          0\n  [eqc] Equivalence classes\n    [eqc] {0, before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length}\n  [cutsat] Assignment satisfying linear constraints\n    [assign] limit := 0\n    [assign] id_1 := 7\n    [assign] before.capacity := 0\n    [assign] (remove Variant.fixed id_1 before).capacity := 1\n    [assign] b.running := 0\n    [assign] before.running := 0\n    [assign] (remove Variant.fixed id_1 before).running := 0\n    [assign] before.waiting.length := 0\n    [assign] (remove Variant.fixed id_1 bef",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0045-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 35,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> simp only [FormalVerify.Examples.ConcurrencyQueue.enqueue, FormalVerify.Examples.ConcurrencyQueue.dequeue, FormalVerify.Examples.ConcurrencyQueue.remove] at * <;> (try split) <;> (try split) <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0046-candidate.lean",
+          "start": {
+            "column": 225,
+            "line": 28
+          },
+          "end": {
+            "column": 233,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "simp_all made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0046-candidate.lean",
+          "start": {
+            "column": 225,
+            "line": 28
+          },
+          "end": {
+            "column": 233,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> unfold FormalVerify.Examples.ConcurrencyQueue.enqueue FormalVerify.Examples.ConcurrencyQueue.dequeue FormalVerify.Examples.ConcurrencyQueue.remove at * <;> grind"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed: did not unfold 'FormalVerify.Examples.ConcurrencyQueue.dequeue'\n\ncase step.enqueue\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid✝¹ : ℕ\ns before✝ : Queue\nhreach : Reachable Variant.fixed limit before✝\nhih : ↑before✝.running + before✝.capacity + ↑before✝.waiting.length = ↑limit\nid✝ : ℕ\n⊢ ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).running +\n        (if before✝.capacity - 1 < 0 then\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n          else\n            { capacity := before✝.capacity - 1, waiting := before✝.waiting, running := before✝.running + 1 }).capacity +\n      ↑(if before✝.capacity - 1 < 0 then\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting ++ [id✝], running := before✝.running }\n            else\n              { capacity := before✝.capacity - 1, waiting := before✝.waiting,\n                running := before✝.running + 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0047-candidate.lean",
+          "start": {
+            "column": 84,
+            "line": 28
+          },
+          "end": {
+            "column": 130,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed: did not unfold 'FormalVerify.Examples.ConcurrencyQueue.remove'\n\ncase step.dequeue\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid✝ : ℕ\ns before✝ : Queue\nhreach : Reachable Variant.fixed limit before✝\nhih : ↑before✝.running + before✝.capacity + ↑before✝.waiting.length = ↑limit\nbusy✝ : 0 < before✝.running\n⊢ ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).running +\n        (resolveNext\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\n      ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0047-candidate.lean",
+          "start": {
+            "column": 131,
+            "line": 28
+          },
+          "end": {
+            "column": 176,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `unfold` failed: did not unfold 'FormalVerify.Examples.ConcurrencyQueue.dequeue'\n\ncase step.remove\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid✝¹ : ℕ\ns before✝ : Queue\nhreach : Reachable Variant.fixed limit before✝\nhih : ↑before✝.running + before✝.capacity + ↑before✝.waiting.length = ↑limit\nid✝ : ℕ\n⊢ ↑(remove Variant.fixed id✝ before✝).running + (remove Variant.fixed id✝ before✝).capacity +\n      ↑(remove Variant.fixed id✝ before✝).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0047-candidate.lean",
+          "start": {
+            "column": 84,
+            "line": 28
+          },
+          "end": {
+            "column": 130,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> grind [FormalVerify.Examples.ConcurrencyQueue.enqueue, FormalVerify.Examples.ConcurrencyQueue.dequeue, FormalVerify.Examples.ConcurrencyQueue.remove]"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "`grind` failed\ncase grind.1\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid : ℕ\ns before : Queue\nhreach : Reachable Variant.fixed limit before\nhih : before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\nbusy : 1 ≤ before.running\nh : ¬(dequeue before).capacity + -1 * ↑limit + ↑(dequeue before).running + ↑(dequeue before).waiting.length = 0\nh_1 : -1 * ↑before.running + 1 ≤ 0\n⊢ False\n[grind] Goal diagnostics\n  [facts] Asserted facts\n    [prop] Reachable Variant.fixed limit b\n    [prop] b.running ≤ limit\n    [prop] Reachable Variant.fixed limit before\n    [prop] before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\n    [prop] 1 ≤ before.running\n    [prop] ¬(dequeue before).capacity + -1 * ↑limit + ↑(dequeue before).running + ↑(dequeue before).waiting.length = 0\n    [prop] dequeue before =\n          resolveNext { capacity := before.capacity + 1, waiting := before.waiting, running := before.running - 1 }\n    [prop] ↑(before.running - 1) = if -1 * ↑before.running + 1 ≤ 0 then ↑before.running + -1 else 0\n    [prop] -1 * ↑before.running + 1 ≤ 0\n  [eqc] True propositions\n    [prop] Reachable Variant.fixed limit b\n    [prop] Reachable Variant.fixed limit before\n    [prop] -1 * ↑before.running + 1 ≤ 0\n    [prop] b.running ≤ limit\n    [prop] 1 ≤ before.running\n  [eqc] False propositions\n    [prop] (dequeue before).capacity + -1 * ↑limit + ↑(dequeue before).running + ↑(dequeue before).waiting.length = 0\n  [eqc] Equivalence classes\n    [eqc] {dequeue before,\n        resolveNext { capacity := before.capacity + 1, waiting := before.waiting, running := before.running - 1 }}\n    [eqc] {0, before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length}\n    [eqc] {if -1 * ↑before.running + 1 ≤ 0 the",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0048-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 179,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "`grind` failed\ncase grind\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid : ℕ\ns before : Queue\nhreach : Reachable Variant.fixed limit before\nhih : before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\nid_1 : ℕ\nh :\n  ¬(remove Variant.fixed id_1 before).capacity + -1 * ↑limit + ↑(remove Variant.fixed id_1 before).running +\n        ↑(remove Variant.fixed id_1 before).waiting.length =\n      0\n⊢ False\n[grind] Goal diagnostics\n  [facts] Asserted facts\n    [prop] Reachable Variant.fixed limit b\n    [prop] b.running ≤ limit\n    [prop] Reachable Variant.fixed limit before\n    [prop] before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length = 0\n    [prop] ¬(remove Variant.fixed id_1 before).capacity + -1 * ↑limit + ↑(remove Variant.fixed id_1 before).running +\n              ↑(remove Variant.fixed id_1 before).waiting.length =\n            0\n    [prop] remove Variant.fixed = removeFixed\n  [eqc] True propositions\n    [prop] Reachable Variant.fixed limit b\n    [prop] Reachable Variant.fixed limit before\n    [prop] b.running ≤ limit\n  [eqc] False propositions\n    [prop] (remove Variant.fixed id_1 before).capacity + -1 * ↑limit + ↑(remove Variant.fixed id_1 before).running +\n            ↑(remove Variant.fixed id_1 before).waiting.length =\n          0\n  [eqc] Equivalence classes\n    [eqc] {0, before.capacity + -1 * ↑limit + ↑before.running + ↑before.waiting.length}\n    [eqc] {removeFixed, remove Variant.fixed}\n  [ematch] E-matching patterns\n    [thm] enqueue.eq_1: [enqueue #1 #0]\n    [thm] dequeue.eq_1: [dequeue #0]\n    [thm] remove.eq_1: [remove `[Variant.current]]\n    [thm] remove.eq_2: [remove `[Variant.fixed]]\n  [cutsat] Assignment satisfying linear constraints\n    [assign] limit := 0\n    [assign] id_1 := 7\n ",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0048-candidate.lean",
+          "start": {
+            "column": 30,
+            "line": 28
+          },
+          "end": {
+            "column": 179,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "rename_i hreach hstep hih\ncases hstep <;> simp [FormalVerify.Examples.ConcurrencyQueue.enqueue, FormalVerify.Examples.ConcurrencyQueue.dequeue, FormalVerify.Examples.ConcurrencyQueue.remove] <;> split_ifs <;> simp_all <;> omega"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `split_ifs` failed: no if-then-else conditions to split\n\ncase step.dequeue\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid✝ : ℕ\ns before✝ : Queue\nhreach : Reachable Variant.fixed limit before✝\nhih : ↑before✝.running + before✝.capacity + ↑before✝.waiting.length = ↑limit\nbusy✝ : 0 < before✝.running\n⊢ ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).running +\n        (resolveNext\n            { capacity := before✝.capacity + 1, waiting := before✝.waiting, running := before✝.running - 1 }).capacity +\n      ↑(resolveNext\n              { capacity := before✝.capacity + 1, waiting := before✝.waiting,\n                running := before✝.running - 1 }).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0049-candidate.lean",
+          "start": {
+            "column": 183,
+            "line": 28
+          },
+          "end": {
+            "column": 192,
+            "line": 28
+          },
+          "category": "compiler_error"
+        },
+        {
+          "severity": "error",
+          "message": "Tactic `split_ifs` failed: no if-then-else conditions to split\n\ncase step.remove\nlimit : ℕ\nq b : Queue\nhr : Reachable Variant.fixed limit b\nih : b.running ≤ limit\nid✝¹ : ℕ\ns before✝ : Queue\nhreach : Reachable Variant.fixed limit before✝\nhih : ↑before✝.running + before✝.capacity + ↑before✝.waiting.length = ↑limit\nid✝ : ℕ\n⊢ ↑(removeFixed id✝ before✝).running + (removeFixed id✝ before✝).capacity + ↑(removeFixed id✝ before✝).waiting.length =\n    ↑limit",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/fixed_queue_respects_limit/attempts/0049-candidate.lean",
+          "start": {
+            "column": 183,
+            "line": 28
+          },
+          "end": {
+            "column": 192,
+            "line": 28
+          },
+          "category": "compiler_error"
+        }
+      ]
+    }
+  ]
+}

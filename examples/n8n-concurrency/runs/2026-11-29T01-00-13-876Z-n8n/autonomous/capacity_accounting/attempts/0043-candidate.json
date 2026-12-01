@@ -1,0 +1,62 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "launchError": null,
+  "stdout": "{\"caption\":\"\",\"data\":\"unknown tactic\",\"endPos\":null,\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0043-candidate.lean\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":7,\"line\":15},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unsolved goals\\ncase zero\\nv : Variant\\nq : Queue\\nreach : Reachable v 0 q\\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = 0\",\"endPos\":{\"column\":14,\"line\":15},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0043-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":4,\"line\":14},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unsolved goals\\ncase succ\\nv : Variant\\nq : Queue\\nn✝ : ℕ\\na✝ : Reachable v n✝ q → q.capacity + ↑q.running + ↑q.waiting.length = ↑n✝\\nreach : Reachable v (n✝ + 1) q\\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑(n✝ + 1)\",\"endPos\":{\"column\":14,\"line\":15},\"fileName\":\"examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0043-candidate.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":58,\"line\":10},\"severity\":\"error\"}\n",
+  "stderr": "",
+  "truncated": false,
+  "elapsedMs": 1754,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "unknown tactic",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0043-candidate.lean",
+      "start": {
+        "column": 7,
+        "line": 15
+      },
+      "end": null,
+      "category": "unknown_tactic_or_identifier"
+    },
+    {
+      "severity": "error",
+      "message": "unsolved goals\ncase zero\nv : Variant\nq : Queue\nreach : Reachable v 0 q\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = 0",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0043-candidate.lean",
+      "start": {
+        "column": 4,
+        "line": 14
+      },
+      "end": {
+        "column": 14,
+        "line": 15
+      },
+      "category": "unsolved_goals"
+    },
+    {
+      "severity": "error",
+      "message": "unsolved goals\ncase succ\nv : Variant\nq : Queue\nn✝ : ℕ\na✝ : Reachable v n✝ q → q.capacity + ↑q.running + ↑q.waiting.length = ↑n✝\nreach : Reachable v (n✝ + 1) q\n⊢ q.capacity + ↑q.running + ↑q.waiting.length = ↑(n✝ + 1)",
+      "file": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0043-candidate.lean",
+      "start": {
+        "column": 58,
+        "line": 10
+      },
+      "end": {
+        "column": 14,
+        "line": 15
+      },
+      "category": "unsolved_goals"
+    }
+  ],
+  "states": [],
+  "closed": [],
+  "audits": [],
+  "unparsed": [],
+  "sequence": 43,
+  "kind": "candidate",
+  "nodeId": "n4",
+  "sourceFile": "examples/n8n-concurrency/runs/2026-11-29T01-00-13-876Z-n8n/autonomous/capacity_accounting/attempts/0043-candidate.lean",
+  "sourceHash": "4c02ff0ebb29f481a70eae2bbf67bb012d11f70222e74a74919379c50463f214",
+  "backend": "fresh-lean-cli",
+  "evidenceId": "ev_026de350052ff940d49ad3612217040b25ad139216ad536c7762fc25add5a454"
+}

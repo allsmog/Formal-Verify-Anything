@@ -1,0 +1,215 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": true,
+    "hypotheses": [],
+    "id": "_uniq.74",
+    "omitted_implementation_details": 1,
+    "pretty": "case h.left\n⊢ FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+    "target": "FormalVerify.Examples.ConcurrencyQueue.Reachable FormalVerify.Examples.ConcurrencyQueue.Variant.current 1 ?w",
+    "targetArgs": [
+      "FormalVerify.Examples.ConcurrencyQueue.Variant.current",
+      "1",
+      "?w"
+    ],
+    "targetHead": "FormalVerify.Examples.ConcurrencyQueue.Reachable",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Examples.ConcurrencyQueueModel",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 23,
+    "maxDepth": 8,
+    "depth": 2,
+    "modelTokensRemaining": 171577,
+    "remainingMs": 813510
+  },
+  "feedback": [
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "simp only [FormalVerify.Examples.ConcurrencyQueue.Reachable]"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "`simp` made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0032-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 14
+          },
+          "end": {
+            "column": 66,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "econstructor"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0033-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 18
+          },
+          "end": {
+            "column": 18,
+            "line": 19
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "exact ⟨_, rfl⟩"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Invalid `⟨...⟩` notation: The expected type `Reachable Variant.current 1 ?w` has more than one constructor\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0034-candidate.lean",
+          "start": {
+            "column": 12,
+            "line": 14
+          },
+          "end": {
+            "column": 20,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "first | rfl | trivial"
+      },
+      "failure": "missing_hypothesis_or_instance",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Tactic `assumption` failed\n\ncase h.left\n⊢ Reachable Variant.current 1 ?w",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0035-candidate.lean",
+          "start": {
+            "column": 20,
+            "line": 14
+          },
+          "end": {
+            "column": 27,
+            "line": 14
+          },
+          "category": "missing_hypothesis_or_instance"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "simp [FormalVerify.Examples.ConcurrencyQueue.Reachable]"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "`simp` made no progress",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0036-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 14
+          },
+          "end": {
+            "column": 61,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "constructor <;> simp"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0037-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 18
+          },
+          "end": {
+            "column": 18,
+            "line": 19
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "repeat constructor"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "No goals to be solved",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0038-candidate.lean",
+          "start": {
+            "column": 2,
+            "line": 18
+          },
+          "end": {
+            "column": 18,
+            "line": 19
+          },
+          "category": "compiler_error"
+        }
+      ]
+    },
+    {
+      "proposal": {
+        "kind": "tactic",
+        "tactic": "decide"
+      },
+      "failure": "compiler_error",
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "Expected type must not contain metavariables\n  Reachable Variant.current 1 ?w",
+          "file": "examples/n8n-concurrency/runs/2026-11-29T01-14-54Z-claude/current_queue_exceeds_limit/attempts/0039-candidate.lean",
+          "start": {
+            "column": 6,
+            "line": 14
+          },
+          "end": {
+            "column": 12,
+            "line": 14
+          },
+          "category": "compiler_error"
+        }
+      ]
+    }
+  ]
+}
