@@ -1,0 +1,40 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [
+      {
+        "binder": "explicit",
+        "dependencies": [],
+        "has_metavariables": false,
+        "id": "_uniq.11",
+        "isProp": false,
+        "is_implementation_detail": false,
+        "name": "req",
+        "type": "FormalVerify.Examples.Sqli.Request",
+        "typeHead": "FormalVerify.Examples.Sqli.Request",
+        "value": null
+      }
+    ],
+    "id": "_uniq.70",
+    "omitted_implementation_details": 1,
+    "pretty": "case listProducts\nreq : FormalVerify.Examples.Sqli.Request\n⊢ Not\n    (FormalVerify.Security.Sql.hasInjectedClause\n      (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))",
+    "target": "Not\n  (FormalVerify.Security.Sql.hasInjectedClause\n    (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req))",
+    "targetArgs": [
+      "FormalVerify.Security.Sql.hasInjectedClause\n  (FormalVerify.Examples.Sqli.appFixed FormalVerify.Examples.Sqli.Endpoint.listProducts req)"
+    ],
+    "targetHead": "Not",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Security.Sql",
+    "FormalVerify.Examples.SqliModel"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 7,
+    "maxDepth": 2,
+    "depth": 1,
+    "modelTokensRemaining": 0,
+    "remainingMs": 132722
+  }
+}

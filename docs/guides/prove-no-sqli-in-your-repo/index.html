@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prove no SQL injection in your repository | Formal Verify Anything</title>
+  <meta name="description" content="Extract a SQL query model from your repository, cross-check file:line provenance, and verify no-injection claims in Lean 4.">
+  <link rel="canonical" href="https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Formal Verify Anything">
+  <meta property="og:title" content="Prove no SQL injection in your repository | Formal Verify Anything">
+  <meta property="og:description" content="Extract a SQL query model from your repository, cross-check file:line provenance, and verify no-injection claims in Lean 4.">
+  <meta property="og:url" content="https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/">
+  <meta property="og:image" content="https://allsmog.github.io/Formal-Verify-Anything/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Formal Verify Anything: AI agents propose, Lean checks, the kernel decides">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Prove no SQL injection in your repository | Formal Verify Anything">
+  <meta name="twitter:description" content="Extract a SQL query model from your repository, cross-check file:line provenance, and verify no-injection claims in Lean 4.">
+  <meta name="twitter:image" content="https://allsmog.github.io/Formal-Verify-Anything/assets/social-card.png">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap site-bar">
+      <a class="mark" href="../../"><span class="turnstile" aria-hidden="true">⊢</span> Formal Verify Anything</a>
+      <nav aria-label="Site">
+        <a href="../../how-it-works/">How it works</a>
+        <a href="../../results/">Results</a>
+        <a href="../../guides/" aria-current="page">Guides</a>
+        <a href="../../showcase/">Showcase</a>
+        <a href="https://github.com/allsmog/Formal-Verify-Anything">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<div class="prose page-head">
+  <h1>Prove no SQL injection in your repo</h1>
+  <p>Model your database query builders in Lean 4, check every sink against your source files, and verify the claim in the Lean kernel.</p>
+</div>
+
+<div class="prose">
+  <h2>1. Extract a query model and provenance</h2>
+  <p>Point your coding agent at the database query code in your repository. Ask it to produce three files using the shared definitions in <code>FormalVerify/Security/Sql.lean</code>:</p>
+  <ul>
+    <li><strong>A definitions-only Lean model</strong> (for example <code>FormalVerify/UserModels/MyAppModel.lean</code>) mapping each endpoint and helper function to <code>QueryCall</code> values built from <code>SqlPart.literal</code>, <code>SqlPart.placeholder</code>, and <code>SqlPart.interpolated</code>.</li>
+    <li><strong>A provenance file</strong> (<code>my-app.provenance.json</code>) listing SHA-256 hashes of every source file and model file, every database execution sink with its <code>file:line</code>, snippet, Lean symbol, and binding mode (<code>parameterized</code>, <code>interpolated</code>, or <code>allowlist</code>), plus explicit exclusions and assumptions.</li>
+    <li><strong>A problem manifest</strong> (<code>my-app-sqli.json</code>) stating the universal claim (<code>∀ ep req, ¬ hasInjectedClause (appQuery ep req)</code>) or an existential counterexample (<code>∃ ep req, hasInjectedClause (appQuery ep req)</code>), with <code>provenance.trustedModelPath</code> and <code>provenance.trustedModelSha256</code>.</li>
+  </ul>
+  <p>See <a href="https://github.com/allsmog/Formal-Verify-Anything/tree/main/examples/security/sqli">examples/security/sqli/</a> for a complete vulnerable and fixed Node.js + SQLite store example.</p>
+
+  <h2>2. Cross-check the model against the source</h2>
+<pre><code>node formal/src/cli.mjs check-model path/to/my-app.provenance.json</code></pre>
+  <p><code>check-model</code> verifies file SHA-256 hashes, checks that every recorded <code>file:line</code> matches its snippet, confirms each Lean symbol exists as a definition, rejects <code>theorem</code>, <code>lemma</code>, <code>axiom</code>, or <code>sorry</code> in the model file, scans the listed source files for unmodeled database sinks, and flags template interpolation or string concatenation at sinks marked <code>parameterized</code>.</p>
+
+  <h2>3. Compile the model and run proof search</h2>
+<pre><code>lake build FormalVerify.UserModels.MyAppModel
+node formal/src/cli.mjs solve path/to/my-app-sqli.json \
+  --allow-model FormalVerify.UserModels.MyAppModel \
+  --proposer codex --compiler worker --model-token-budget 50000</code></pre>
+  <p><code>--allow-model</code> admits one explicit model module only after verifying its SHA-256 hash in <code>provenance.trustedModelSha256</code> and checking that the file contains definitions only. It never admits proof files or benchmark answer modules.</p>
+
+  <h2>4. Verify the saved proof independently</h2>
+<pre><code>node formal/src/cli.mjs verify path/to/my-app-sqli.json \
+  .fva/runs/.../sqli_no_injection.lean \
+  --allow-model FormalVerify.UserModels.MyAppModel</code></pre>
+  <p>Verification compiles a read-only snapshot in a fresh Lean process and runs the kernel dependency audit, allowing only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.</p>
+
+  <h2>What this proves and what it assumes</h2>
+  <p>A passing proof establishes that no modeled request introduces an injected SQL clause <strong>in the extracted Lean model</strong>. It does not verify the JavaScript or application runtime, the database driver, or the SQLite or SQL parser. <code>check-model</code> catches missing sinks, stale hashes, wrong line numbers, and direct interpolation at claimed parameterized sinks, while cross-file dataflow equivalence still requires reviewing the provenance table.</p>
+</div>
+  </main>
+  <footer class="site">
+    <div class="wrap footer-grid">
+      <p>Formal Verify Anything is open source under the MIT license.</p>
+      <ul>
+        <li><a href="https://github.com/allsmog/Formal-Verify-Anything">Source on GitHub</a></li>
+        <li><a href="https://github.com/allsmog/Formal-Verify-Anything/releases">Releases</a></li>
+        <li><a href="https://github.com/allsmog/Formal-Verify-Anything/discussions">Discussions</a></li>
+        <li><a href="https://github.com/allsmog/Formal-Verify-Anything/blob/main/SECURITY.md">Report a vulnerability</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

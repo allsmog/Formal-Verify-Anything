@@ -19,7 +19,7 @@ Dies ist eine Übersetzung. Maßgeblich ist die englische README, die auch aktue
 
 **[Website](https://allsmog.github.io/Formal-Verify-Anything/) · [Anleitungen](https://allsmog.github.io/Formal-Verify-Anything/guides/) · [Showcase](https://allsmog.github.io/Formal-Verify-Anything/showcase/) · [Diskussionen](https://github.com/allsmog/Formal-Verify-Anything/discussions)**
 
-[Schnellstart](#quick-start) · [Mit deinem Agenten verwenden](#use-it-with-your-agent) · [Funktionsweise](#how-it-works) · [Ergebnisse](#results) · [Sicherheitsbeispiel](#security-example)
+[Schnellstart](#quick-start) · [Mit deinem Agenten verwenden](#use-it-with-your-agent) · [Funktionsweise](#how-it-works) · [Ergebnisse](#results) · [Sicherheitsbeispiele](#security-example)
 
 <img src="../assets/social-preview.png" alt="Formal Verify Anything: Ein KI-Agent schlägt Beweisschritte in einem Beweisbaum vor, fehlgeschlagene Zweige werden abgeschnitten, und akzeptierte Beweise bestehen den Lean-Kernel" width="1000" />
 
@@ -36,6 +36,8 @@ Auf einem eingefrorenen Holdout-Set aus 24 miniF2F-Problemen löste der Codex-Ag
 **Der Standard-Solver ist eine deterministische Taktiksuch-Baseline.** Sie ruft kein Modell auf. Ein explizit gewählter Codex-CLI-Adapter oder ein vertrauenswürdiger lokaler Befehl kann modellgenerierte Vorschläge mit eingegrenztem Zielkontext und Compiler-Feedback liefern; diese Vorschläge durchlaufen dieselbe Validierung. Deterministische Ergebnisse und Fixture-Tests werden nie als gemessene Modellleistung dargestellt.
 
 Version 0.2 enthält eine Reparatur, die die finale Verifikation berücksichtigt, einen optionalen persistenten Lean-Explorations-Worker, einen Vergleich auf einem eingefrorenen Holdout-Set aus 24 Problemen und ein auditiertes Sicherheitsmodell für atomare Token.
+
+Es kann auch Code prüfen. [Das SQL-Injection-Beispiel](../examples/security/sqli/README.md) modelliert den Code, mit dem eine kleine App ihre Abfragen baut, gleicht dieses Modell Zeile für Zeile mit dem Quellcode ab und beweist, dass die verwundbare Version eine Injektion zulässt und die korrigierte nicht. Dazu gibt es eine [Anleitung für dein eigenes Repository](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
 
 <a id="quick-start"></a>
 ## Schnellstart
@@ -142,9 +144,11 @@ Der [Worker-Leitfaden](../formal/docs/persistent-worker.md) dokumentiert Cache-I
 Der Policy stehen keine ursprünglichen Beweisrümpfe der Benchmarks zur Verfügung. Imports von `MiniF2F`-Modulen sind verboten, damit Benchmark-Antworten oder per admit angenommene Deklarationen nicht versehentlich wiederverwendet werden.
 
 <a id="security-example"></a>
-## Sicherheitsbeispiel
+## Sicherheitsbeispiele
 
 [Das Atomic-Token-Beispiel](../examples/security/README.md) definiert eine fresh/spent-Zustandsmaschine mit autorisiertem Verbrauch und abgelehnten Selbstschleifen. Seine vier auditierten Beweise zeigen Erhaltung über endliche Traces, höchstens einmaligen Erfolg, die Ablehnung einer Wiederverwendung nach dem Verbrauch und die Unmöglichkeit zweier Erfolge. Separate Problemmanifeste importieren nur Definitionen, sodass ein Beweissuchlauf das fertige Beweismodul des Beispiels nicht wiederverwenden kann. Die Aussagen betreffen dieses abstrakte atomare Modell; sie belegen weder die Korrektheit einer Rust-Implementierung noch eine Exactly-once-Zustellung im Netzwerk.
+
+[Das SQL-Injection-Beispiel](../examples/security/sqli/README.md) modelliert einen kleinen Node.js- und SQLite-Store mit [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) und [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean). Es stellt einer verwundbaren interpolierten Abfrage eine korrigierte Variante mit Parameterbindung und Allowlist gegenüber, beweist ein kernel-geprüftes Gegenbeispiel für die verwundbare Version sowie ein universelles Theorem ohne Injektion für die korrigierte Version und prüft die `file:line`-Provenienz der Sinks mit `node formal/src/cli.mjs check-model`. Eigene Benutzermodelle lassen sich nach Hash- und Definitionsprüfung explizit über `--allow-model` zulassen. Diese Beweise zeigen Eigenschaften des extrahierten Lean-Modells; sie verifizieren weder die JavaScript-Laufzeit noch den Datenbanktreiber oder den SQLite-C-Parser.
 
 <a id="scope-and-limits"></a>
 ## Umfang und Grenzen

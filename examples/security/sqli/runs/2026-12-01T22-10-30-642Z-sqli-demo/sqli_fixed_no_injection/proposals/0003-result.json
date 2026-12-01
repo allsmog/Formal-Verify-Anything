@@ -1,0 +1,26 @@
+{
+  "id": "p2",
+  "nodeId": "n2",
+  "stateHash": "d7bb9c9cbe87fa60bcfe15ac83e2a2c0c7e435ef56753a79012383d57d2b2206",
+  "round": 0,
+  "requestDigest": "f76b1287b4e80e8de584e06d43a5aaf799173ba6fa4ffdcbc6872df0511822a3",
+  "contextFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_fixed_no_injection/proposals/0003-context.json",
+  "modelTokens": 0,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "guided-sqli-demo-v1",
+  "provider": "static-guided-policy",
+  "metadata": {
+    "manualGuidance": true,
+    "benchmarkEligible": false
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "simp [hasInjectedClause, appFixed, getOrderByIdQuery, queryStructure, partToToken]"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 0,
+  "evidenceId": "ev_1bc672206981c1d02b7f955cc65cfabf89725c08157f272672ffb4e099e41f33"
+}

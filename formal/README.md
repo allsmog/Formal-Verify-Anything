@@ -168,6 +168,40 @@ and changes to the original statement.
 Exit codes are `0` for complete success, `1` for a failed proof attempt,
 verification, or doctor check, and `2` for malformed input or invocation errors.
 
+## Check a code model against its source
+
+Security examples model real source code in Lean. A provenance manifest ties the
+model to that code: the source root, the Lean model file, SHA-256 hashes of every
+source and model file, one entry per database sink (`file`, `line`, `api`,
+`snippet`, `leanSymbol`, and `mode` such as `parameterized`, `allowlist`, or
+`interpolated`), excluded calls with a reason, and stated assumptions.
+
+```sh
+node formal/src/cli.mjs check-model examples/security/sqli/sqli-fixed.provenance.json
+```
+
+`check-model` recomputes the hashes, confirms each snippet appears at its recorded
+`file:line`, checks that the Lean model contains definitions only, looks for
+database sinks in the source that the manifest does not cover, and flags sinks
+claimed as parameterized that still interpolate values. It prints a JSON report
+and exits `0` only when there are no errors. Cross-file dataflow and control-flow
+equivalence between the code and the model still need human review of the
+provenance table.
+
+To search for or verify proofs against your own model module, admit it
+explicitly:
+
+```sh
+node formal/src/cli.mjs solve my-claims.json --allow-model MyRepo.Model
+node formal/src/cli.mjs verify my-claims.json proof.lean --allow-model MyRepo.Model
+```
+
+`--allow-model` admits one module after checking its recorded hash and that it
+contains definitions only. A proof about a model establishes properties of that
+model, not of the runtime, driver, or database that executes the real code. See
+the [SQL injection example](../examples/security/sqli/README.md) and the
+[guide](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
+
 ## Connect an explicit proposer
 
 ### Claude Code CLI

@@ -1,0 +1,24 @@
+{
+  "id": "sqli_vuln_allows_injection",
+  "tier": 0,
+  "category": "security_model",
+  "statement": "theorem sqli_vuln_allows_injection :\n    ∃ (ep : Endpoint) (req : Request), hasInjectedClause (appVuln ep req)",
+  "imports": [
+    "FormalVerify.Security.Sql",
+    "FormalVerify.Examples.SqliModel"
+  ],
+  "opens": [
+    "FormalVerify.Security.Sql",
+    "FormalVerify.Examples.Sqli"
+  ],
+  "provenance": {
+    "origin": "Extracted SQL query model for examples/security/sqli/app-vuln/store.mjs; models query structure only, not the JS runtime or SQLite C parser.",
+    "statementSha256": "102c038ee8f183040570e0d3570641c7974abac12ed218f76cfbeb8e3a8303be",
+    "trustedModelPath": "FormalVerify/Examples/SqliModel.lean",
+    "trustedModelSha256": "ff4674453fd0b6084674964781650baac1d0e2a4b4855ab3638ed4e9cdad9d2d",
+    "coreSqlModulePath": "FormalVerify/Security/Sql.lean",
+    "coreSqlModuleSha256": "e1615217248ebd6e194584bb3d5e1e3f43ab3ce1d978f4d98573c256cfa19611",
+    "sourceProvenancePath": "examples/security/sqli/sqli-vuln.provenance.json",
+    "proofFileIsNotImported": "examples/security/sqli/SqliProofs.lean"
+  }
+}

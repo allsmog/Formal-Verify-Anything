@@ -1,0 +1,28 @@
+{
+  "protocol": 1,
+  "goal": {
+    "has_metavariables": false,
+    "hypotheses": [],
+    "id": "_uniq.16",
+    "omitted_implementation_details": 1,
+    "pretty": "⊢ Exists.{1} fun ep =>\n    Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+    "target": "Exists.{1} fun ep =>\n  Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)",
+    "targetArgs": [
+      "FormalVerify.Examples.Sqli.Endpoint",
+      "fun ep => Exists.{1} fun req => FormalVerify.Security.Sql.hasInjectedClause (FormalVerify.Examples.Sqli.appVuln ep req)"
+    ],
+    "targetHead": "Exists",
+    "universe_parameters": []
+  },
+  "imports": [
+    "FormalVerify.Security.Sql",
+    "FormalVerify.Examples.SqliModel"
+  ],
+  "budget": {
+    "compilerCallsRemaining": 13,
+    "maxDepth": 2,
+    "depth": 0,
+    "modelTokensRemaining": 0,
+    "remainingMs": 165380
+  }
+}

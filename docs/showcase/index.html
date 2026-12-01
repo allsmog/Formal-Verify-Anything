@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Showcase: proofs found by agent-driven search | Formal Verify Anything</title>
-  <meta name="description" content="Real Lean 4 proofs from recorded runs: an agent proving Bernoulli's inequality, and a kernel-checked single-use token security model.">
+  <meta name="description" content="Real Lean 4 proofs from recorded runs: Bernoulli's inequality, a single-use token security model, and a SQL injection proof for a small app.">
   <link rel="canonical" href="https://allsmog.github.io/Formal-Verify-Anything/showcase/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Formal Verify Anything">
   <meta property="og:title" content="Showcase: proofs found by agent-driven search | Formal Verify Anything">
-  <meta property="og:description" content="Real Lean 4 proofs from recorded runs: an agent proving Bernoulli's inequality, and a kernel-checked single-use token security model.">
+  <meta property="og:description" content="Real Lean 4 proofs from recorded runs: Bernoulli's inequality, a single-use token security model, and a SQL injection proof for a small app.">
   <meta property="og:url" content="https://allsmog.github.io/Formal-Verify-Anything/showcase/">
   <meta property="og:image" content="https://allsmog.github.io/Formal-Verify-Anything/assets/social-card.png">
   <meta property="og:image:width" content="1280">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Formal Verify Anything: AI agents propose, Lean checks, the kernel decides">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Showcase: proofs found by agent-driven search | Formal Verify Anything">
-  <meta name="twitter:description" content="Real Lean 4 proofs from recorded runs: an agent proving Bernoulli's inequality, and a kernel-checked single-use token security model.">
+  <meta name="twitter:description" content="Real Lean 4 proofs from recorded runs: Bernoulli's inequality, a single-use token security model, and a SQL injection proof for a small app.">
   <meta name="twitter:image" content="https://allsmog.github.io/Formal-Verify-Anything/assets/social-card.png">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +51,8 @@
     <dd>A Codex agent proved it in four compiler calls with an induction and a <code>calc</code> chain. Deterministic search pruned 52 branches and ran out of budget.</dd>
     <dt><a href="atomic-token/">A single-use token can succeed at most once</a></dt>
     <dd>A security property proved over every finite execution of an atomic token state machine, and what that proof does not cover.</dd>
+    <dt><a href="../guides/prove-no-sqli-in-your-repo/">A fixed query layer has no SQL injection</a></dt>
+    <dd>A kernel-checked counterexample for a vulnerable Node.js and SQLite store, and a proof that the fixed version admits no injection on any endpoint, with every database call tied to its source line.</dd>
   </dl>
 </div>
   </main>

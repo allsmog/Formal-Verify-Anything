@@ -1,4 +1,4 @@
-<!--{"title": "Showcase: proofs found by agent-driven search | Formal Verify Anything", "description": "Real Lean 4 proofs from recorded runs: an agent proving Bernoulli's inequality, and a kernel-checked single-use token security model.", "path": "/showcase/"}-->
+<!--{"title": "Showcase: proofs found by agent-driven search | Formal Verify Anything", "description": "Real Lean 4 proofs from recorded runs: Bernoulli's inequality, a single-use token security model, and a SQL injection proof for a small app.", "path": "/showcase/"}-->
 <div class="prose page-head">
   <h1>Showcase</h1>
   <p>Proofs from recorded runs, with the traces that produced them.</p>
@@ -10,5 +10,7 @@
     <dd>A Codex agent proved it in four compiler calls with an induction and a <code>calc</code> chain. Deterministic search pruned 52 branches and ran out of budget.</dd>
     <dt><a href="atomic-token/">A single-use token can succeed at most once</a></dt>
     <dd>A security property proved over every finite execution of an atomic token state machine, and what that proof does not cover.</dd>
+    <dt><a href="../guides/prove-no-sqli-in-your-repo/">A fixed query layer has no SQL injection</a></dt>
+    <dd>A kernel-checked counterexample for a vulnerable Node.js and SQLite store, and a proof that the fixed version admits no injection on any endpoint, with every database call tied to its source line.</dd>
   </dl>
 </div>

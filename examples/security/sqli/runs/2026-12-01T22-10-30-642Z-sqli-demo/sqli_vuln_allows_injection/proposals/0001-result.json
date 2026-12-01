@@ -1,0 +1,26 @@
+{
+  "id": "p0",
+  "nodeId": "n0",
+  "stateHash": "f2312017f1389bc9000d879fb45067c82e1d3c356ba1ebbc510695ea11cbfd5b",
+  "round": 0,
+  "requestDigest": "8b6729e72760c39eccbdb91c85ed516b6690a46cfd4612ea6dff48dd27ba723c",
+  "contextFile": "examples/security/sqli/runs/2026-12-01T22-10-30-642Z-sqli-demo/sqli_vuln_allows_injection/proposals/0001-context.json",
+  "modelTokens": 0,
+  "usageKnown": true,
+  "tokenBudgetExceeded": false,
+  "policy": "guided-sqli-demo-v1",
+  "provider": "static-guided-policy",
+  "metadata": {
+    "manualGuidance": true,
+    "benchmarkEligible": false
+  },
+  "proposals": [
+    {
+      "kind": "tactic",
+      "tactic": "refine ⟨.searchUsers, { username := .sqlBreakout, orderId := .benign, category := .benign, sortBy := .byName }, ?_⟩\nsimp [hasInjectedClause, appVuln, buildUserQueryVuln, queryStructure, partToToken]"
+    }
+  ],
+  "status": "RETURNED",
+  "elapsedMs": 0,
+  "evidenceId": "ev_5890c1eee8b5830aad8e468a3a0ad286156cfb53c95b67c8e7dcddc8de84c9b6"
+}
