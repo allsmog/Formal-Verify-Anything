@@ -50,7 +50,11 @@ jobs:
       - name: Replay both inputs without network access
         run: sudo env -i PATH=/usr/bin:/bin unshare --net --mount --fork /anneal-ci/native-check scalar
       - name: Compare independent captures, proof, behavior and edited source
-        run: node formal/scripts/check-anneal-pair.mjs /tmp/controls
+        run: |
+          # Receipts are mode 0600 and artifact directories are mode 0700.
+          # Hand off only the completed outputs without following symlinks.
+          sudo chown -hR "$(id -u):$(id -g)" /tmp/controls
+          node formal/scripts/check-anneal-pair.mjs /tmp/controls
       - name: Check the upstream correspondence closure independently
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: sudo env -i PATH=/usr/bin:/bin unshare --net --mount --fork /anneal-ci/native-check correspondence
