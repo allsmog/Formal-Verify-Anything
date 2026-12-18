@@ -2,7 +2,12 @@
 # Disposable Linux runner only. The outer job supplies read-only pinned tools
 # and sources. No network, model runtime, runner environment or signing keys.
 set -euo pipefail
-readonly tools=/anneal-ci/anneal
+# The compiler records its absolute sysroot in each capture. Reproduce the
+# control path in our private mount namespace. The mount root inherits the
+# protected directory's owner and mode instead of the host /opt permissions.
+mount --bind /anneal-ci /opt
+mount -o remount,bind,ro /opt
+readonly tools=/opt/anneal
 readonly source=/anneal-ci/anneal-source
 readonly scalar="$source/trusted/cargo-anneal/assets/scalar"
 # Only this private mount namespace sees the pinned, non-setuid build.
