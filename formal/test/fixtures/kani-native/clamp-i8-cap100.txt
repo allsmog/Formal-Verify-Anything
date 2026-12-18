@@ -1,0 +1,135 @@
+Kani Rust Verifier 0.68.0 (standalone)
+CBMC 6.11.0
+Checking harness fva_kani::check_clamp...
+CBMC 6.11.0 (cbmc-6.11.0)
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit arm64 macos
+Reading GOTO program from file /work/lib__RNvNtCs93VvMmNVVEc_3lib8fva_kani11check_clamp.out
+Generating GOTO Program
+Adding CPROVER library (arm64)
+Removal of function pointers and virtual functions
+Generic Property Instrumentation
+Running with 16 object bits, 48 offset bits (user-specified)
+Starting Bounded Model Checking
+Runtime Symex: 0.00360246s
+size of program expression: 228 steps
+simple slicing removed 4 assignments
+Generated 28 VCC(s), 4 remaining after simplification
+Runtime Postprocess Equation: 2.325e-05s
+Passing problem to propositional reduction
+converting SSA
+Runtime Convert SSA: 0.000924875s
+Running propositional reduction
+Post-processing
+Runtime Post-process: 1.3792e-05s
+Solving with CaDiCaL 3.0.0
+875 variables, 598 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 8.1625e-05s
+Runtime decision procedure: 0.00103604s
+Running propositional reduction
+Solving with CaDiCaL 3.0.0
+876 variables, 599 clauses
+SAT checker: instance is UNSATISFIABLE
+Runtime Solver: 0.000227792s
+Runtime decision procedure: 0.000240292s
+
+RESULTS:
+Check 1: fva_kani::check_clamp.cover.1
+	 - Status: SATISFIED
+	 - Description: "fva:reachable"
+	 - Location: lib.rs:17:9 in function fva_kani::check_clamp
+
+Check 2: fva_kani::check_clamp.assertion.1
+	 - Status: SUCCESS
+	 - Description: ""fva:property""
+	 - Location: lib.rs:19:9 in function fva_kani::check_clamp
+
+Check 3: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.1
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:50 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 4: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.2
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:50 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 5: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.3
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:50 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 6: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.4
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:50 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 7: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.5
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:50 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 8: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.6
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:50 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 9: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.7
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:59 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 10: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.8
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:59 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 11: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.9
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:59 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 12: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.10
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:59 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 13: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.11
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:59 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+Check 14: std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt.pointer_dereference.12
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: ../../../../../../../builder/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/cmp.rs:2192:59 in function std::cmp::impls::<impl std::cmp::PartialOrd for i8>::lt
+
+
+SUMMARY:
+ ** 0 of 13 failed
+
+ ** 1 of 1 cover properties satisfied
+
+
+VERIFICATION:- SUCCESSFUL
+Verification Time: 0.027780583s
+
+Concrete playback unit test for `fva_kani::check_clamp`:
+```
+/// Test generated for harness `fva_kani::check_clamp`
+///
+/// Check for `cover`: "fva:reachable"
+
+#[test]
+fn kani_concrete_playback_check_clamp_1052037455939788094() {
+    let concrete_vals: Vec<Vec<u8>> = vec![
+        // 0
+        vec![0],
+    ];
+    kani::concrete_playback_run(concrete_vals, check_clamp);
+}
+```
+INFO: To automatically add the concrete playback unit test(s) to the src code, run Kani with `--concrete-playback=inplace`.
+INFO: The concrete playback feature never generated unit tests because there were no failing harnesses.
+Manual Harness Summary:
+Complete - 1 successfully verified harnesses, 0 failures, 1 total.

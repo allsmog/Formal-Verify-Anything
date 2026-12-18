@@ -54,17 +54,36 @@ export function checkModelSource(source, name) {
   return { name, module: modelModule(name), sha256: sha256(source), imports };
 }
 
-/** Read and re-check each model module that a problem imports. */
+/**
+ * Read and re-check each model module that a problem imports, and every model
+ * those models import in turn. A proof depends on the whole model closure, so
+ * an edit to a nested model must change the returned digests. Direct imports
+ * come first in problem order; nested models follow in depth-first order and
+ * name the model that first imported them. A missing nested model or an
+ * import cycle is rejected rather than silently pruned.
+ */
 export async function assertModelImports(projectRoot, imports) {
   const models = [];
-  for (const module of imports) {
+  const seen = new Set();
+  const load = async (module, importedBy, stack) => {
     const match = MODEL_MODULE.exec(module);
-    if (!match) continue;
+    if (!match) return;
+    if (stack.includes(module)) throw new GuardError(`Model import cycle: ${[...stack, module].join(' -> ')}`);
+    if (seen.has(module)) return;
+    seen.add(module);
     let source;
     try { source = await readFile(modelPath(projectRoot, match[1]), 'utf8'); }
-    catch { throw new GuardError(`Model ${module} does not exist; write it with fva_write_model first`); }
-    models.push({ ...checkModelSource(source, match[1]), path: `${MODEL_DIRECTORY}/${match[1]}.lean`, reviewed: false });
-  }
+    catch {
+      throw new GuardError(importedBy === null
+        ? `Model ${module} does not exist; write it with fva_write_model first`
+        : `Model ${module}, imported by ${importedBy}, does not exist; write it with fva_write_model first`);
+    }
+    const checked = checkModelSource(source, match[1]);
+    models.push({ ...checked, path: `${MODEL_DIRECTORY}/${match[1]}.lean`, reviewed: false,
+      ...(importedBy === null ? {} : { importedBy }) });
+    for (const nested of checked.imports) await load(nested, module, [...stack, module]);
+  };
+  for (const module of imports) await load(module, null, []);
   return models;
 }
 

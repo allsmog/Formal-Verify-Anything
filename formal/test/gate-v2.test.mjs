@@ -5,7 +5,11 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gateFindingV2 } from '../src/claims.mjs';
+import { gateFindingV2, validateFindingV2 } from '../src/claims.mjs';
+import { createHmac } from 'node:crypto';
+import { chmod, readFile, stat, utimes } from 'node:fs/promises';
+import { GuardError } from '../src/guard.mjs';
+import { ledgerLockPath, withLedgerLock } from '../src/ledger.mjs';
 import { spawn } from 'node:child_process';
 import { makeEvidence } from '../src/evidence.mjs';
 import { openLedger } from '../src/ledger.mjs';
@@ -346,4 +350,168 @@ test('a damaged record in the ledger makes the gate report it, not crash', () =>
   assert.equal(result.ledger.ok, false);
   assert.equal(result.claims['claim-is-the-vendors'].status, 'open');
   assert.equal(result.fileableAs, null);
+}));
+
+// FVA-006 through the CLI: replay against a changed target is stale and blocks filing,
+// even though the harness still prints the same output.
+test('CLI replay of a run whose target changed is stale, not a match', () => world(async ({ finding, fvaRoot, src, dir }) => {
+  const env = { ...process.env, FVA_ROOT: fvaRoot };
+  const file = path.join(dir, 'finding.json');
+  await writeFile(file, JSON.stringify(finding));
+  const fresh = await runCli(['gate', file, '--replay'], { env });
+  assert.equal(fresh.exitCode, 0, fresh.stdout.slice(0, 2000));
+  await writeFile(path.join(src, 'approvals.ts'), 'export function canApprove() { return true; }\n');
+  const changed = await runCli(['gate', file, '--replay'], { env });
+  assert.equal(changed.exitCode, 1);
+  const out = JSON.parse(changed.stdout);
+  assert.equal(out.fileableAs, null);
+  assert.ok(out.replays.length > 0);
+  assert.ok(out.replays.every(r => r.stale && r.outputMatched && !r.matched && !r.eligible), JSON.stringify(out.replays));
+}));
+
+// FVA-014: killing assertions for the surviving mutants of the gate harness.
+
+// claims.mjs, the schemaVersion guard: every non-object, array or wrong version must
+// fail with the typed guard error, never with a TypeError that happens to mention a field.
+test('validateFindingV2 refuses non-findings with a typed guard error', () => world(async ({ finding }) => {
+  const asGuard = pattern => error => error instanceof GuardError && error.code === 'guard_rejected' && pattern.test(error.message);
+  const fn = () => {};
+  fn.schemaVersion = 2;
+  for (const input of [null, undefined, 0, 2, '', 'F-1', true, false, Symbol('x'), 2n, fn, [], [finding],
+    Object.assign([], clone(finding)), {}, { schemaVersion: 1 }, { schemaVersion: '2' }, { ...clone(finding), schemaVersion: 1 }])
+    assert.throws(() => validateFindingV2(input), asGuard(/^finding\.schemaVersion must be 2$/), String(typeof input));
+  // An incomplete object of the right version fails on its first missing field, still typed.
+  assert.throws(() => validateFindingV2({ schemaVersion: 2 }), asGuard(/^finding\.id must be a non-empty string$/));
+  assert.equal(validateFindingV2(clone(finding)).id, 'F-1');
+}));
+
+// claims.mjs, the isOperator check: the message names both accepted values exactly.
+test('a non-boolean isOperator is refused with the exact message', () => world(async ({ finding }) => {
+  for (const value of ['no', 0, 1, null, undefined, 'true']) {
+    const f = clone(finding);
+    f.attacker.isOperator = value;
+    assert.throws(() => validateFindingV2(f), { name: 'GuardError', message: 'finding.attacker.isOperator must be true or false' });
+  }
+}));
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function ledgerRoot(fn) {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'fva-lock-'));
+  try {
+    const ledger = await openLedger(root, { create: true });
+    const record = n => makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: 2 }, confidence: 'inferred',
+      payload: { status: 'VERIFIED', role: 'property', id: `lock_${n}`, statement: `theorem lock_${n} : True`, models: [], axioms: [] } });
+    return await fn({ root, ledger, record, lock: ledgerLockPath(root) });
+  } finally { await rm(root, { recursive: true, force: true }); }
+}
+const present = file => stat(file).then(() => true, () => false);
+
+test('ledger lock: a live lock makes a writer wait; it is never taken over', () => ledgerRoot(async ({ ledger, record, lock }) => {
+  await mkdir(lock, { recursive: true });
+  let done = false;
+  const pending = ledger.append(record(1)).then(value => { done = true; return value; });
+  await sleep(300);
+  assert.equal(done, false, 'the writer waits for the live lock');
+  assert.deepEqual(await ledger.entries(), []);
+  assert.equal(await present(lock), true, 'the live lock was not removed');
+  await rm(lock, { recursive: true });
+  assert.equal((await pending).entry.seq, 1);
+  assert.equal(await present(lock), false);
+}));
+
+test('ledger lock: a waiter gives up with a guard error and leaves the live lock alone', () => ledgerRoot(async ({ root, lock }) => {
+  await mkdir(lock, { recursive: true });
+  let called = false;
+  await assert.rejects(withLedgerLock(root, async () => { called = true; }, { timeoutMs: 200 }),
+    error => error instanceof GuardError && /locked by another writer/.test(error.message));
+  assert.equal(called, false);
+  assert.equal(await present(lock), true);
+}));
+
+test('ledger lock: a stale, nonempty lock is taken over and cleaned up', () => ledgerRoot(async ({ ledger, record, lock }) => {
+  await mkdir(lock, { recursive: true });
+  await writeFile(path.join(lock, 'owner'), 'a writer that crashed\n');
+  const past = new Date(Date.now() - 120000);
+  await utimes(lock, past, past);
+  const { entry } = await ledger.append(record(1));
+  assert.equal(entry.seq, 1);
+  assert.equal(await present(lock), false);
+  assert.equal((await ledger.verify()).ok, true);
+}));
+
+test('ledger lock: a stale lock removed by another owner before takeover is not an error', () => ledgerRoot(async ({ root, lock }) => {
+  await mkdir(lock, { recursive: true });
+  let checks = 0;
+  const statLock = async file => {
+    checks++;
+    const info = await stat(file);
+    await rm(file, { recursive: true }); // another owner cleans it up first
+    return { mtimeMs: info.mtimeMs - 120000 };
+  };
+  assert.equal(await withLedgerLock(root, async () => 'ran', { staleMs: 1000, statLock }), 'ran');
+  assert.equal(checks, 1);
+  assert.equal(await present(lock), false);
+}));
+
+test('ledger lock: a thrown callback releases the lock, and release tolerates a removed lock', () => ledgerRoot(async ({ root, ledger, record, lock }) => {
+  await assert.rejects(withLedgerLock(root, async () => { throw new Error('callback failed'); }), /callback failed/);
+  assert.equal(await present(lock), false);
+  assert.equal(await withLedgerLock(root, async () => { await rm(lock, { recursive: true }); return 7; }), 7);
+  assert.equal(await present(lock), false);
+  assert.equal((await ledger.append(record(1))).entry.seq, 1, 'the ledger stays usable');
+}));
+
+test('ledger lock: concurrent owners serialize into one intact chain', () => ledgerRoot(async ({ root, ledger, record }) => {
+  const other = await openLedger(root);
+  const appended = await Promise.all(Array.from({ length: 6 }, (_, n) => (n % 2 ? other : ledger).append(record(n))));
+  assert.deepEqual(appended.map(a => a.entry.seq).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6]);
+  const verified = await ledger.verify();
+  assert.equal(verified.ok, true, verified.problems.join('; '));
+  assert.equal(verified.length, 6);
+}));
+
+test('ledger get: tampered content fails even when its metadata and the chain are intact', () => ledgerRoot(async ({ root, ledger, record }) => {
+  const { record: sealed } = await ledger.append(record(1));
+  assert.equal((await ledger.get(sealed.evidenceId)).ok, true);
+  const file = path.join(root, '.fva/ledger/records', `${sealed.evidenceId}.json`);
+  const original = await readFile(file, 'utf8');
+  await chmod(file, 0o644);
+  // Same evidenceId and contentDigest fields, different payload.
+  await writeFile(file, original.replace('"lock_1"', '"lock_9"'));
+  let got = await ledger.get(sealed.evidenceId);
+  assert.equal(got.ok, false);
+  assert.match(got.reason, /content digest mismatch/);
+  await writeFile(file, original);
+  assert.equal((await ledger.get(sealed.evidenceId)).ok, true);
+
+  // A chain entry re-sealed with a valid MAC over a different digest: the intact
+  // record no longer matches what the chain sealed.
+  const key = Buffer.from((await readFile(path.join(root, '.fva/ledger.key'), 'utf8')).trim(), 'hex');
+  const chainFile = path.join(root, '.fva/ledger/chain.jsonl');
+  const [entry] = (await readFile(chainFile, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line));
+  entry.contentDigest = 'f'.repeat(64);
+  entry.mac = createHmac('sha256', key).update(`${entry.seq}\n${entry.evidenceId}\n${entry.contentDigest}\n${entry.previous}`).digest('hex');
+  await writeFile(chainFile, JSON.stringify(entry) + '\n');
+  got = await ledger.get(sealed.evidenceId);
+  assert.equal(got.ok, false);
+  assert.match(got.reason, /differs from the sealed digest/);
+  assert.equal((await ledger.verify()).ok, false);
+}));
+
+test('ledger export: an existing destination is overwritten with the sealed bytes', () => ledgerRoot(async ({ root, ledger, record }) => {
+  const { record: wanted } = await ledger.append(record(1));
+  const { record: unwanted } = await ledger.append(record(2));
+  const exportDir = path.join(root, 'export');
+  const records = path.join(exportDir, '.fva-ledger', 'records');
+  await mkdir(records, { recursive: true });
+  const target = path.join(records, `${wanted.evidenceId}.json`);
+  await writeFile(target, '{"stale":true}\n');
+  await writeFile(path.join(exportDir, '.fva-ledger', 'chain.jsonl'), 'stale\n');
+  const out = await ledger.exportTo(exportDir, [wanted.evidenceId]);
+  assert.equal(out, path.join(exportDir, '.fva-ledger'));
+  assert.equal(await readFile(target, 'utf8'), await readFile(path.join(root, '.fva/ledger/records', `${wanted.evidenceId}.json`), 'utf8'));
+  assert.equal(await present(path.join(records, `${unwanted.evidenceId}.json`)), false, 'only cited records are copied');
+  const chain = (await readFile(path.join(exportDir, '.fva-ledger', 'chain.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(chain.map(e => e.seq), [1, 2]);
+  await assert.rejects(ledger.exportTo('relative/dir', [wanted.evidenceId]), /absolute path/);
 }));

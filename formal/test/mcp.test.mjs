@@ -121,3 +121,38 @@ test('an agent can write a model, check a partial proof, and verify a proof with
     await rm(path.join(root, 'FormalVerify/Models/FvaTestCounter.lean'), { force: true });
   }
 });
+
+test('opt-in review tools agree with CLI data and cannot grant themselves execution', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'fva-read-'));
+  const { check, inspect } = await import('../src/review/service.mjs');
+  const bundle = path.join(root, 'current');
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await check({ target: 'builtin:queue.edited', contract: 'builtin:queue.base', out: bundle });
+  const client = connect({ FVA_REVIEW_ROOT: root });
+  t.after(client.close);
+  const expected = await inspect({ bundle });
+  const got = await client.tool('fva_inspect', { bundleId: 'current' });
+  assert.equal(got.isError, false, JSON.stringify(got));
+  assert.equal(got.reported.result, 'refuted');
+  assert.deepEqual(got.view, expected.view);
+  const receiptId = 'current';
+  assert.equal((await client.tool('fva_explain', { receiptId })).receiptSha256, got.receiptSha256);
+  const args = { receiptId, profile: 'finite-local' };
+  assert.equal((await client.tool('fva_replay', args)).executed, false);
+  for (const extra of [{ execute: true }, { grant: 'self' }, { receiptId: '../x' }, { profile: 'shell' }])
+    assert.equal((await client.tool('fva_replay', { ...args, ...extra })).isError, true);
+});
+
+test('the read-only review profile denies legacy tools and remains usable after refusal', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'fva-only-'));
+  t.after(() => rm(root, {recursive:true,force:true}));
+  const client = connect({FVA_REVIEW_ROOT:root,FVA_REVIEW_ONLY:'1'});
+  t.after(client.close);
+  const init = await client.call('initialize',{protocolVersion:'2025-06-18'});
+  assert.match(init.result.instructions,/cannot execute/);
+  const result = await client.call('tools/list',{});
+  assert.deepEqual(result.result.tools.map(t=>t.name),['fva_inspect','fva_explain','fva_replay']);
+  const denied = await client.call('tools/call',{name:'fva_solve',arguments:{}});
+  assert.equal(denied.error.code,-32602);
+  assert.deepEqual((await client.call('ping',{})).result,{});
+});

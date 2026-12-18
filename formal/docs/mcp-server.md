@@ -134,3 +134,13 @@ reproduction. Version-1 findings are still accepted for old records.
   exits 1 on any case whose tier or readiness changed.
 - `node formal/scripts/mutate-gate.mjs` flips one operator at a time in the gate,
   ledger and evidence code and reports any mutant the tests do not kill.
+
+## Opt-in offline review
+
+Set `FVA_REVIEW_ROOT` to an absolute, host-controlled directory of review bundles. Place each package in a direct child directory with a short alphanumeric ID (hyphen and underscore may follow the first character). Keep this registry separate from candidate-controlled files. Without this option the tool list stays unchanged.
+
+- `fva_inspect` takes `{"bundleId":"case01"}`.
+- `fva_explain` takes `{"receiptId":"case01"}`.
+- `fva_replay` takes `{"receiptId":"case01","profile":"finite-local"}` and returns a plan.
+
+The host maps these names to directories. Use the returned receipt digest to pin the actual record. The interface refuses execution, arbitrary paths, grants and custom profiles. Review tools return bounded summaries. Producer text is untrusted data. No tool approves a contract. Keep write access to the local trust store outside agent processes.

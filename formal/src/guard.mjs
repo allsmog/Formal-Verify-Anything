@@ -123,8 +123,57 @@ export function validateTactic(tactic) {
   return tactic;
 }
 
+// Every spelling of the statement digest that any FVA version has read or written.
+// Exported problem files use only `statementSha256`; the others stay readable so
+// older archives keep round-tripping. Every spelling that is present is checked.
+// None is ever selected over another, and an empty value is not treated as absent.
+export const STATEMENT_DIGEST_ALIASES = Object.freeze([
+  Object.freeze({ container: null, key: 'statementHash', label: 'statementHash' }),
+  Object.freeze({ container: null, key: 'statement_sha256', label: 'statement_sha256' }),
+  Object.freeze({ container: null, key: 'statementSha256', label: 'statementSha256' }),
+  Object.freeze({ container: 'provenance', key: 'statement_sha256', label: 'provenance.statement_sha256' }),
+  Object.freeze({ container: 'provenance', key: 'statementSha256', label: 'provenance.statementSha256' }),
+]);
+
+const isPlainRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * Check every supplied statement digest alias against the SHA-256 of the exact
+ * UTF-8 statement bytes. Returns the labels that were present and agreed. Throws
+ * on a malformed container, a malformed digest (null, empty, non-string,
+ * uppercase, wrong length) or any disagreement.
+ */
+export function checkStatementDigests(input, actualHash) {
+  if (!isPlainRecord(input)) throw new GuardError('A problem must be a JSON object');
+  if (typeof input.statement !== 'string') throw new GuardError('The original theorem statement is required');
+  if (Object.hasOwn(input, 'provenance') && !isPlainRecord(input.provenance))
+    throw new GuardError('Invalid provenance container: expected a JSON object');
+  actualHash ??= sha256(input.statement);
+  const bound = [];
+  for (const { container, key, label } of STATEMENT_DIGEST_ALIASES) {
+    const owner = container === null ? input : (Object.hasOwn(input, container) ? input[container] : null);
+    if (owner === null || !Object.hasOwn(owner, key)) continue;
+    const expectedHash = owner[key];
+    if (typeof expectedHash !== 'string' || !/^[0-9a-f]{64}$/.test(expectedHash))
+      throw new GuardError(`Invalid original statement hash in ${label}`);
+    if (expectedHash !== actualHash)
+      throw new GuardError(`Original statement hash mismatch in ${label}`);
+    bound.push(label);
+  }
+  return bound;
+}
+
+/**
+ * Historical linkage of a problem record to an earlier statement. A record with
+ * no stored digest can be checked afresh, but its link to any archived statement
+ * is unknown rather than assumed.
+ */
+export function statementLinkage(input) {
+  return checkStatementDigests(input).length ? 'bound' : 'unknown';
+}
+
 export function validateProblem(input, options = {}) {
-  if (!input || typeof input.id !== 'string' || !identifier.test(input.id)) throw new GuardError('A simple theorem identifier is required');
+  if (!isPlainRecord(input) || typeof input.id !== 'string' || !identifier.test(input.id)) throw new GuardError('A simple theorem identifier is required');
   if (typeof input.statement !== 'string') throw new GuardError('The original theorem statement is required');
   const header = new RegExp(`^theorem\\s+${input.id.replaceAll("'", "\\'")}(?=\\s|:|\\(|\\{|\\[)`);
   const match = input.statement.match(header);
@@ -143,23 +192,11 @@ export function validateProblem(input, options = {}) {
   if (!Array.isArray(opens) || opens.some(x => typeof x !== 'string' || !/^[A-Za-z0-9_. ]+$/.test(x)))
     throw new GuardError('Invalid open namespaces');
   const actualHash = sha256(input.statement);
-  // Every explicitly supplied provenance claim must agree. A newer alias
+  // Every explicitly supplied provenance claim must agree, including the
+  // top-level statementSha256 that exported problem files carry. A newer alias
   // cannot suppress an older authoritative digest, and empty values are not
   // treated as if no integrity check had been requested.
-  const hashClaims = [
-    [input, 'statementHash', 'statementHash'],
-    [input, 'statement_sha256', 'statement_sha256'],
-    [input.provenance, 'statement_sha256', 'provenance.statement_sha256'],
-    [input.provenance, 'statementSha256', 'provenance.statementSha256'],
-  ];
-  for (const [owner, key, label] of hashClaims) {
-    if (owner == null || !Object.hasOwn(owner, key)) continue;
-    const expectedHash = owner[key];
-    if (typeof expectedHash !== 'string' || !/^[0-9a-f]{64}$/.test(expectedHash))
-      throw new GuardError(`Invalid original statement hash in ${label}`);
-    if (expectedHash !== actualHash)
-      throw new GuardError(`Original statement hash mismatch in ${label}`);
-  }
+  checkStatementDigests(input, actualHash);
   return Object.freeze({ ...input, imports: Object.freeze([...imports]), opens: Object.freeze([...opens]), statementHash: actualHash });
 }
 
@@ -185,5 +222,9 @@ export function validateStandalone(problem, source, heartbeats) {
   const lines = source.slice(prefix.length, -suffix.length).split('\n');
   if (lines.some(x => !x.startsWith('  '))) throw new GuardError('Proof escaped its declaration');
   validateTactic(lines.map(x => x.slice(2)).join('\n'));
-  return { statementHash: problem.statementHash, sourceHash: sha256(source), zeroPlaceholders: true };
+  // `sourceHash` is the legacy name for the digest of the generated Lean proof
+  // file. `proofSourceSha256` names that role explicitly. Neither is ever the
+  // digest of application source: a proof about a model has no program bytes.
+  const proofSourceSha256 = sha256(source);
+  return { statementHash: problem.statementHash, sourceHash: proofSourceSha256, proofSourceSha256, zeroPlaceholders: true };
 }

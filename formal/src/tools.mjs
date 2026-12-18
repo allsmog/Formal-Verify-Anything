@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GuardError, renderStandalone, sha256, sourcePrefix, validateProblem, validateStandalone, validateTactic } from './guard.mjs';
+import { GuardError, renderStandalone, sha256, sourcePrefix, statementLinkage, validateProblem, validateStandalone, validateTactic } from './guard.mjs';
 import { assessFinal, compileLean, runProcess } from './compiler.mjs';
 import { assertModelImports, MODEL_DIRECTORY, writeModel } from './models.mjs';
 
@@ -125,6 +125,7 @@ const ROLES = ['property', 'counterexample'];
 export async function verify({ problem: input, proof, heartbeats, exportDir, role = 'property' }, { root = PROJECT_ROOT } = {}) {
   if (!ROLES.includes(role)) throw new GuardError('role must be "property" or "counterexample"');
   const problem = validateProblem(input);
+  const linkage = statementLinkage(input);
   const models = await assertModelImports(root, problem.imports);
   const body = proofText(proof);
   if (!body) throw new GuardError('fva_verify needs a complete proof');
@@ -157,6 +158,9 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
   const receipt = {
     schemaVersion: 1, tool: 'fva_verify', toolVersion: TOOL_VERSION, status: verified ? 'VERIFIED' : 'REJECTED',
     id: problem.id, statement: problem.statement, statementHash: guard.statementHash, sourceHash: guard.sourceHash,
+    // Explicit digest roles. sourceHash above is kept for older readers and is
+    // the proof file digest. A proof about a model never names program bytes.
+    proofSourceSha256: guard.proofSourceSha256, programSourceSha256: null, statementLinkage: linkage,
     imports: problem.imports, opens: problem.opens, heartbeats: budget, checks, modelsUnchanged,
     models: models.map(m => ({ module: m.module, path: m.path, sha256: m.sha256, reviewed: false })),
     role,
@@ -174,6 +178,7 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
       const record = makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: TOOL_VERSION },
         confidence: 'inferred', payload: { receiptId: path.basename(receiptDir), status: receipt.status, role, id: problem.id,
           statement: problem.statement, statementHash: guard.statementHash, sourceHash: guard.sourceHash,
+          proofSourceSha256: guard.proofSourceSha256, programSourceSha256: null,
           models: receipt.models.map(m => ({ module: m.module, sha256: m.sha256 })), axioms },
         coverage: { complete: true, scope: 'this theorem about the models listed' },
         limitations: [role === 'counterexample' ? 'A counterexample about the model, not yet about the real code.' : 'A property of the model.'] });
@@ -195,6 +200,54 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
     exported = destination;
   }
   return { ...receipt, proofFile: path.relative(root, proofFile), receiptFile: path.relative(root, path.join(receiptDir, 'receipt.json')), exported };
+}
+
+const SHA256_HEX = /^[0-9a-f]{64}$/u;
+const digestField = (receipt, key) => {
+  if (!Object.hasOwn(receipt, key)) return undefined;
+  const value = receipt[key];
+  if (typeof value !== 'string' || !SHA256_HEX.test(value)) throw new GuardError(`receipt ${key} must be 64 lowercase hex digits`);
+  return value;
+};
+
+/**
+ * Read the digest roles of a legacy or current proof receipt without running
+ * anything. The legacy `sourceHash` is the digest of the generated Lean proof
+ * file and maps to `proofSourceSha256` only. `programSourceSha256` names actual
+ * application bytes; an fva_verify receipt is a proof about a model, so it can
+ * carry neither a program digest nor an implementation claim. Every statement
+ * digest spelling present must agree with the exact statement bytes.
+ */
+export function readProofDigests(receipt) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) throw new GuardError('receipt must be a JSON object');
+  if (Object.hasOwn(receipt, 'tool') && receipt.tool !== 'fva_verify') throw new GuardError('not an fva_verify proof receipt');
+  const legacy = digestField(receipt, 'sourceHash');
+  const explicit = digestField(receipt, 'proofSourceSha256');
+  if (legacy !== undefined && explicit !== undefined && legacy !== explicit)
+    throw new GuardError('receipt sourceHash and proofSourceSha256 disagree');
+  const proofSourceSha256 = explicit ?? legacy ?? null;
+  if (Object.hasOwn(receipt, 'programSourceSha256') && receipt.programSourceSha256 !== null) {
+    const program = digestField(receipt, 'programSourceSha256');
+    if (program === proofSourceSha256) throw new GuardError('receipt names proof file bytes as program source bytes');
+    throw new GuardError('a proof about a model cannot carry a program source digest');
+  }
+  if (Object.hasOwn(receipt, 'implementationClaim') && receipt.implementationClaim !== false)
+    throw new GuardError('a proof about a model cannot claim the implementation');
+  let statementSha256 = null;
+  const statementKeys = ['statementHash', 'statementSha256'].filter(key => Object.hasOwn(receipt, key));
+  for (const key of statementKeys) {
+    const value = digestField(receipt, key);
+    if (statementSha256 !== null && value !== statementSha256) throw new GuardError('receipt statement digests disagree');
+    statementSha256 = value;
+  }
+  if (typeof receipt.statement === 'string' && statementSha256 !== null && sha256(receipt.statement) !== statementSha256)
+    throw new GuardError('receipt statement digest does not match the statement bytes');
+  return Object.freeze({
+    proofSourceSha256, programSourceSha256: null, statementSha256,
+    statementLinkage: statementSha256 === null ? 'unknown' : 'bound',
+    scope: 'model', implementationClaim: false,
+    legacyFieldsOnly: explicit === undefined && legacy !== undefined,
+  });
 }
 
 /** Run the built-in bounded search. It needs no model account and solves easy goals. */

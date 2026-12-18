@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile, writeFile, mkdtemp, readdir, rm, access } from 'node:fs/promises';
+import { realpath, readFile, writeFile, mkdtemp, readdir, rm, access } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import os from 'node:os';
@@ -75,6 +75,12 @@ proofs; fva_verify is the only tool that can call a proof VERIFIED.
 
 Exit codes: 0 = all solved/verified or doctor/check-model checks pass; 1 = unsolved/rejected
 or failed check; 2 = malformed input, configuration, or invocation error.
+
+Inspect an experimental receipt offline: inspect-anneal <receipt.json> [--json]
+Check a retained worker folder: inspect-anneal-run --run-dir <dir> [--record-sha256 <digest>]
+Change review (offline, separate exit contract): demo queue, inspect, compare,
+check, explain, replay, export, approve, revoke, doctor --task, gate --base/--head.
+Run "node formal/src/cli.mjs help review" for details.
 `;
 
 class CliError extends Error {
@@ -141,6 +147,10 @@ async function enforceAllowedModelFiles(problems, allowModel) {
     if (resolved !== PROJECT_ROOT && !resolved.startsWith(PROJECT_ROOT + path.sep)) {
       throw new CliError(`trustedModelPath escapes the project root: ${modelPath}`);
     }
+    const expectedPath = moduleName.split('.').join(path.sep) + '.lean';
+    if (path.relative(PROJECT_ROOT, resolved) !== expectedPath ||
+        await realpath(resolved) !== path.join(await realpath(PROJECT_ROOT), expectedPath))
+      throw new CliError('trustedModelPath must identify exactly the requested local module');
     const source = await readFile(resolved, 'utf8');
     const actualSha = sha256(source);
     if (actualSha !== expectedSha) {
@@ -237,6 +247,7 @@ async function solve(args) {
     `${problems.length === 1 ? problems[0].id : 'batch'}-${randomUUID()}`));
   await ensureEmpty(root);
   const options = { projectRoot: PROJECT_ROOT };
+  if (args['--allow-model']) options.allowedModels = [validateAllowedModelName(args['--allow-model'])];
   const numeric = {
     '--max-compiler-calls': ['maxCompilerCalls', 3], '--max-steps': ['maxSteps', 1], '--max-depth': ['maxDepth', 0],
     '--timeout-ms': ['theoremTimeoutMs', 1], '--call-timeout-ms': ['callTimeoutMs', 1],
@@ -436,6 +447,37 @@ async function checkModel(args) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  if (argv[0] === '--version') {
+    if (argv.length > 2 || argv.length === 2 && argv[1] !== '--json') throw new CliError('Usage: --version [--json]');
+    const { default: m } = await import('../release.json', { with: { type: 'json' } });
+    console.log(argv.length === 2 ? JSON.stringify(m)
+      : ['FVA', m.product, m.channel, m.protocols.cli, m.protocols.bundle].join(' '));
+    return 0;
+  }
+  if (argv[0] === 'inspect-anneal-run') {
+    const postflight = await import('../scripts/anneal-postflight.mjs');
+    return postflight.main(argv.slice(1));
+  }
+  if (argv[0] === 'inspect-anneal') {
+    if (!argv[1] || argv[1].startsWith('-') || argv.length > 3 || (argv[2] && argv[2] !== '--json'))
+      throw new CliError('Usage: inspect-anneal <receipt.json> [--json]');
+    const { inspectAnneal } = await import('./providers/anneal/read.mjs');
+    const report = await inspectAnneal(argv[1]);
+    const { kind, decision, presentation, findings, input } = report;
+    if (argv[2]) console.log(JSON.stringify({ kind, decision, presentation, findings, sha256: input.sha256, admitted: false }));
+    else {
+      console.log(presentation.headline);
+      console.log('Capture SHA256', presentation.compilerCapture?.captureSha256 ?? 'unavailable');
+      console.log('No local verification. No deployment or whole-program claim.');
+      for (const item of findings.slice(0, 8)) console.log(item.code, item.message);
+    }
+    return decision === 'reject' ? 64 : 2;
+  }
+  // Review commands (demo, inspect, compare, check, explain, replay, export,
+  // approve, revoke, doctor --task, gate --base/--head) use their own exit contract.
+  const review = await import('./review/cli.mjs');
+  if (review.isReviewInvocation(argv)) return review.runReviewCli(argv);
+  if (argv[0] === 'help' && argv[1] === 'review') { process.stdout.write(review.REVIEW_HELP); return 0; }
   if (argv[0] === 'mcp') {
     if (argv.length !== 1) throw new CliError('mcp takes no options');
     (await runtimeModule('mcp-server')).serve();

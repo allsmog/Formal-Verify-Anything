@@ -106,16 +106,47 @@ export async function witness(options) {
     ] });
 }
 
-/** Run a recorded reproduction again with the same argv, directory, network and pattern. */
+/**
+ * Run a recorded reproduction again with the same argv, directory, network and pattern.
+ *
+ * `outputMatched` is diagnostic only: the pattern matched this run's output.
+ * `matched` (kept for older callers) and `eligible` both mean the replay can
+ * support the recorded claim. That requires the recorded run to have matched and
+ * completed, the target file to be byte-identical to the one recorded, and this
+ * run to complete the same way (no timeout, no launch error, the same signal
+ * state). A matching output against a changed target is `stale`: it says
+ * nothing about the recorded target, and a new witness run must be recorded
+ * as its own observation.
+ */
 export async function replay(record) {
+  if (record?.predicateType !== 'fva.reproduction') throw new GuardError('only a reproduction can be replayed');
   const p = record.payload;
-  if (record.predicateType !== 'fva.reproduction') throw new GuardError('only a reproduction can be replayed');
+  const base = { evidenceId: record.evidenceId };
+  const recordedSha = p?.target?.sha256;
+  if (typeof recordedSha !== 'string' || !/^[0-9a-f]{64}$/u.test(recordedSha))
+    return { ...base, matched: false, eligible: false, outputMatched: false, stale: true, targetChanged: true,
+      disposition: 'stale', reason: 'the record does not name a target digest' };
   const now = await targetDigest(p.target.path).catch(error => ({ error: error.message }));
-  if (typeof now !== 'string') return { evidenceId: record.evidenceId, matched: false, reason: now.error };
-  const targetChanged = now !== p.target.sha256;
+  if (typeof now !== 'string')
+    return { ...base, matched: false, eligible: false, outputMatched: false, stale: true, targetChanged: true,
+      disposition: 'stale', reason: `the target cannot be read: ${now.error}` };
+  const targetChanged = now !== recordedSha;
   const result = await run(p.argv, { cwd: p.cwd, network: p.network, timeoutMs: p.timeoutMs });
-  const matched = !result.timedOut && result.launchError === null &&
+  const completed = !result.timedOut && result.launchError === null;
+  const outputMatched = completed &&
     new RegExp(p.expect, 'mu').test(`${result.stdout.toString('utf8')}\n${result.stderr.toString('utf8')}`);
-  return { evidenceId: record.evidenceId, matched, exitCode: result.exitCode, timedOut: result.timedOut, targetChanged,
-    reason: matched ? (targetChanged ? 'matched, but the target file has changed since the record' : 'matched') : 'the output no longer matches' };
+  const recordedSupport = p.matched === true && p.timedOut === false && p.launchError === null;
+  const sameTermination = completed && result.signal === (p.signal ?? null);
+  const eligible = outputMatched && !targetChanged && recordedSupport && sameTermination;
+  const disposition = targetChanged ? 'stale' : eligible ? 'eligible' : 'no-match';
+  const reason = targetChanged
+    ? (outputMatched ? 'stale: the output matched, but the target file has changed since the record'
+      : 'stale: the target file has changed since the record and the output no longer matches')
+    : eligible ? 'matched'
+      : !recordedSupport ? 'the recorded run did not match, so a replay cannot support it'
+        : outputMatched ? 'the output matched, but the run ended differently from the record'
+          : 'the output no longer matches';
+  return { ...base, matched: eligible, eligible, outputMatched, stale: targetChanged, disposition,
+    exitCode: result.exitCode, signal: result.signal, timedOut: result.timedOut, targetChanged,
+    targetSha256: { recorded: recordedSha, current: now }, reason };
 }

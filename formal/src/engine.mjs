@@ -87,7 +87,7 @@ function goalFingerprint(goal) {
  */
 export async function solveTheorem(input, options = {}) {
   const start = performance.now();
-  const problem = validateProblem(input);
+  const problem = validateProblem(input, { allowedModels: options.allowedModels });
   const config = { ...DEFAULT_BUDGET, ...options };
   for (const key of Object.keys(DEFAULT_BUDGET)) {
     if (!Number.isSafeInteger(config[key]) || config[key] < (['maxModelTokens', 'maxDepth'].includes(key) ? 0 : 1))

@@ -1,5 +1,7 @@
 name: Lean proof integrity
 on:
+  schedule:
+    - cron: '31 5 * * 3'
   workflow_dispatch:
   push:
     paths:
@@ -22,7 +24,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -48,6 +50,11 @@ jobs:
           npm ci --prefix formal
           lake exe cache get
           lake build
+      - name: Check review product and provider metadata
+        run: node formal/scripts/release-check.mjs
+      - name: Replay every archived v2 success and verify retained inputs
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node formal/scripts/replay-v2.mjs
       - name: Check admission, rollback, and actual kernel rejection
         run: FVA_INTEGRATION=1 npm test --prefix formal
       - name: Measure the filing gate against its labelled cases

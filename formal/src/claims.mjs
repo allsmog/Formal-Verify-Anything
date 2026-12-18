@@ -47,7 +47,7 @@ const ids = (value, field) => {
 
 /** Check a version-2 finding's shape. It holds claims and evidence IDs, never inline evidence. */
 export function validateFindingV2(input) {
-  if (!input || typeof input !== 'object' || input.schemaVersion !== FINDING_V2) throw new GuardError('finding.schemaVersion must be 2');
+  if (!input || typeof input !== 'object' || Array.isArray(input) || input.schemaVersion !== FINDING_V2) throw new GuardError('finding.schemaVersion must be 2');
   const id = text(input.id, 'id');
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(id)) throw new GuardError('finding.id must be 1-64 letters, digits, dot, underscore or hyphen');
   if (!GAINS.includes(input.gain)) throw new GuardError(`finding.gain must be one of: ${GAINS.join(', ')}`);

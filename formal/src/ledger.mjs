@@ -49,22 +49,32 @@ async function readChain(root) {
   });
 }
 
-async function withLock(root, fn) {
-  const lock = path.join(ledgerDir(root), '.lock');
+export const ledgerLockPath = root => path.join(ledgerDir(root), '.lock');
+
+/**
+ * Run fn while holding the ledger's directory lock. A lock older than staleMs is
+ * taken over, even when its directory is not empty. The lock is released when fn
+ * returns or throws, and releasing tolerates a lock another owner already
+ * removed. The options exist so tests can use short timings and observe the
+ * stale check; production callers use the defaults.
+ */
+export async function withLedgerLock(root, fn, { staleMs = LOCK_STALE_MS, timeoutMs = LOCK_TIMEOUT_MS, statLock = stat } = {}) {
+  const lock = ledgerLockPath(root);
   await mkdir(ledgerDir(root), { recursive: true });
   const started = Date.now();
   for (;;) {
     try { await mkdir(lock); break; }
     catch (error) {
       if (error.code !== 'EEXIST') throw error;
-      const age = await stat(lock).then(s => Date.now() - s.mtimeMs, () => 0);
-      if (age > LOCK_STALE_MS) { await rm(lock, { recursive: true, force: true }); continue; }
-      if (Date.now() - started > LOCK_TIMEOUT_MS) throw new GuardError('the evidence ledger is locked by another writer');
+      const age = await statLock(lock).then(s => Date.now() - s.mtimeMs, () => 0);
+      if (age > staleMs) { await rm(lock, { recursive: true, force: true }); continue; }
+      if (Date.now() - started > timeoutMs) throw new GuardError('the evidence ledger is locked by another writer');
       await sleep(25);
     }
   }
   try { return await fn(); } finally { await rm(lock, { recursive: true, force: true }); }
 }
+const withLock = (root, fn) => withLedgerLock(root, fn);
 
 /** Open the ledger of an FVA root. `create` makes the key on first use; readers never create one. */
 export async function openLedger(root, { create = false } = {}) {

@@ -6,6 +6,8 @@ import { mkdir, readdir, readFile, rm, writeFile, copyFile } from 'node:fs/promi
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import release from '../formal/release.json' with { type: 'json' };
+
 const ORIGIN = 'https://allsmog.github.io/Formal-Verify-Anything';
 const REPO = 'https://github.com/allsmog/Formal-Verify-Anything';
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
@@ -76,7 +78,7 @@ ${body.trim()}
   </main>
   <footer class="site">
     <div class="wrap footer-grid">
-      <p>Formal Verify Anything is open source under the MIT license.</p>
+      <p>Formal Verify Anything ${release.product} (${release.channel}) · MIT license<br><small>${release.protocols.cli} · ${release.protocols.bundle}</small></p>
       <ul>
         <li><a href="${REPO}">Source on GitHub</a></li>
         <li><a href="${REPO}/releases">Releases</a></li>

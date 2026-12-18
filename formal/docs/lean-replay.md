@@ -1,0 +1,150 @@
+# Lean provider, portable bundle and trusted replay
+
+This covers register items FVA-015, FVA-016, FVA-017 and FVA-032. The modules
+wrap the existing final admission rules. They do not change `guard.mjs`,
+`compiler.mjs`, `tools.mjs`, the engine or any legacy ledger.
+
+| Module | Role | Runs a process |
+|---|---|---|
+| `src/providers/lean.mjs` | Typed final-check provider: describe, prepare, two fresh checks | Yes, `lake env lean` only |
+| `src/receipts/lean-bundle.mjs` | Deterministic export and inspection | No |
+| `src/receipts/lean-replay.mjs` | Trusted clean replay of one bundle | Yes, through the provider |
+| `scripts/replay-v2.mjs` | Recheck all 28 archived v2 successes | Yes, through replay |
+
+## Authority model
+
+Three operations have different authority:
+
+- **Inspect** (`inspectLeanBundle`) reads only the bundle directory. It checks
+  the inventory, canonical manifest bytes, sizes and digests. It never spawns a
+  process, loads code, follows a symlink or fetches a URL.
+- **Export** (`exportLeanBundle`) reads the proof, the approved problem and the
+  local pin files. It refuses secret-like strings and host home paths.
+- **Replay** (`replayLeanBundle`) is the only operation that compiles. It
+  trusts only three inputs:
+  1. an exact manifest SHA-256 supplied by the caller over a separate channel,
+  2. approved problem records loaded locally by the caller, and
+  3. the locally installed pinned environment (`lean-toolchain`,
+     `lakefile.toml`, `lake-manifest.json`, `FormalVerify/Bridge.lean`) and
+     local `FormalVerify.*` model sources.
+
+Everything the bundle says about itself is either compared against those
+trusted inputs or ignored. `producerClaims` is display text only, and every
+receipt records `producerClaimsUsed: false`.
+
+## Bundle layout
+
+```text
+bundle/
+  manifest.json             canonical JSON plus a trailing newline
+  objects/sha256/<64 hex>   exact original bytes
+```
+
+Exactly two object roles exist: `problem` (canonical JSON of id, statement,
+imports and opens) and `proof-source` (the exact standalone `.lean` bytes). A
+compiled module, cache, script or any other role is malformed, so it cannot be
+smuggled in. The single root is the proof source digest. Export contains no
+timestamps or absolute paths, so the same inputs always yield the same manifest
+digest. Inspection rejects unlisted files, missing objects, symlinks,
+non-canonical manifests (which also rules out duplicate keys), oversize input
+(4 MiB manifest, 10,000 objects, depth 64, 256 MiB per object, 1 GiB total) and
+digest mismatches. An unknown `version` is returned as metadata only with
+`admissible: false`.
+
+## Replay procedure
+
+1. Require a lowercase 64-hex trusted digest. Otherwise `REFUSED trusted_digest_required`.
+2. Inspect. Any failure is `REFUSED inspection_<reason>`. A digest other than
+   the trusted one is `REFUSED manifest_digest_mismatch`.
+3. Look up the theorem in the approved records (`unapproved_theorem`) and
+   re-run `validateProblem`. The bundled problem, statement digest, imports
+   and opens must equal the approved record exactly
+   (`statement_binding_mismatch`). The heartbeat budget must equal the
+   approved one (`budget_mismatch`).
+4. Compare the bundle's environment claims with local pin digests
+   (`environment_pin_mismatch`, `dependency_unavailable`). Re-digest local
+   model modules and run the existing model source guard
+   (`model_binding_mismatch`, `model_guard_rejected`).
+5. Re-run `validateStandalone` on the exact proof bytes against the approved
+   statement (`guard_rejected`).
+6. Run two fresh `lake env lean` processes, each over its own read-only scratch
+   copy, with an allowlisted environment (`COMPILER_ENV_ALLOWLIST`). Each
+   result goes through the unchanged `assessFinal`: errors, non-benign
+   warnings, a missing audit and any axiom outside `propext`,
+   `Classical.choice` and `Quot.sound` reject. The first failure stops.
+7. Re-digest pins and models. Any change is `REJECTED environment_changed_during_replay`.
+
+The receipt status is `VERIFIED`, `REJECTED` or `REFUSED`, with a reason, both
+check records (native stdout with scratch paths replaced by `<scratch>`), the
+local environment digests and the limitations list.
+
+## Public functions for CLI wiring
+
+```js
+import { describeLeanProvider, prepareLeanFinal, checkLeanFinal, admitLeanFinal,
+  compileLeanFresh, readPinnedEnvironment } from './src/providers/lean.mjs';
+import { exportLeanBundle, buildLeanBundle, inspectLeanBundle } from './src/receipts/lean-bundle.mjs';
+import { replayLeanBundle } from './src/receipts/lean-replay.mjs';
+import { replayV2Successes, parseReplayV2Args } from './scripts/replay-v2.mjs';
+
+const { bundleDir, manifestSha256 } = await exportLeanBundle('out/bundle', {
+  problem, source, heartbeats, projectRoot });            // deliver manifestSha256 separately
+const view = await inspectLeanBundle('out/bundle');      // no subprocess
+const receipt = await replayLeanBundle({ bundleDir: 'out/bundle',
+  trustedManifestSha256, trustedProblems, heartbeats, projectRoot });
+```
+
+`compile` is injectable on `checkLeanFinal`, `admitLeanFinal`,
+`replayLeanBundle` and `replayV2Successes` with the `compileLean` signature.
+Tests use this; production callers should leave it unset.
+
+## Historical v2 recheck
+
+```sh
+node formal/scripts/replay-v2.mjs --output /tmp/v2-replay.json
+node formal/scripts/replay-v2.mjs --only codex/mathd_algebra_176 --timeout-ms 300000
+```
+
+The script loads the frozen holdout through `benchmarks/v2/suite.mjs` (hash
+checked), the pinned run `2026-11-25T17-54-58-148Z-paired-24-b529a43c` and its
+retained proof files. It does not import any proposer, model or network code.
+For every SOLVED row (28 across both arms) it checks the recorded source hash,
+exports a bundle into a temporary directory, replays it with the digest it just
+computed and records `VERIFIED`, `REJECTED`, `REFUSED` or `UNAVAILABLE` with a
+reason. Rejected rows keep native output. The summary is `VERIFIED` only when
+all 28 were attempted and all passed; `--only` runs are `PARTIAL`. Exit code is
+nonzero otherwise. `--output` never overwrites an existing file.
+
+## Tests
+
+```sh
+cd formal && node --test test/lean-replay.test.mjs
+cd formal && FVA_INTEGRATION=1 node --test test/lean-replay.test.mjs
+```
+
+The offline suite uses synthetic fixtures and a fake compiler that emits real
+JSON diagnostics through `parseLeanOutput`. The integration test replays
+`mathd_algebra_176` from both arms with real Lean and confirms a false synthetic
+theorem is rejected.
+
+## Limitations
+
+- Statement binding is exact source text against an approved local record. The
+  design's separate elaborated-proposition comparison is not implemented.
+- Mathlib and the toolchain are bound by pin-file digests. Installed bytes under
+  `.lake` and the elan home, and the locally built `Bridge.olean`, are trusted
+  rather than rebuilt or hashed.
+- No sandbox is applied. The compiler runs as the current user with `HOME` and
+  `PATH` forwarded for elan. Network denial, private scratch and resource
+  ceilings need an outer profile. `lake env` is assumed not to fetch when
+  packages are installed.
+- Two fresh processes on one machine are independent runs of one engine, not
+  independent checkers.
+- There is no signature or attestation. Authenticity rests on the separately
+  supplied digest. In `replay-v2.mjs` that digest is computed by the same
+  process from repository bytes, so it proves bundle round-trip integrity and
+  fresh acceptance, not provenance.
+- The per-bundle wall-clock budget (15 minutes by default) is checked between
+  calls; each call keeps its own stricter timeout (30 s default).
+- Counterexample evidence, redaction manifests, attestations and job journals
+  are out of scope.
