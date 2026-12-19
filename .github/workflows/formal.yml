@@ -22,6 +22,22 @@ concurrency:
   group: formal-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  loopback:
+    # This runner supports unprivileged user namespaces. Leave host policy intact.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Verify loopback isolation with network namespaces
+        run: |
+          unshare -rn true
+          python3 -c 'import socket'
+          node --test --test-name-pattern='^loopback-only runs' formal/test/evidence.test.mjs
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -53,10 +69,10 @@ jobs:
       - name: Check review product and provider metadata
         run: node formal/scripts/release-check.mjs
       - name: Replay every archived v2 success and verify retained inputs
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: node formal/scripts/replay-v2.mjs
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/codex/review-verification'
+        run: node formal/scripts/bench-claims.mjs --isolated
       - name: Check admission, rollback, and actual kernel rejection
-        run: FVA_INTEGRATION=1 npm test --prefix formal
+        run: FVA_INTEGRATION=1 FVA_LEAN_LIVE=1 npm test --prefix formal
       - name: Measure the filing gate against its labelled cases
         run: node formal/scripts/bench-gate.mjs
       - name: Check frozen evaluation accounting and cleanup

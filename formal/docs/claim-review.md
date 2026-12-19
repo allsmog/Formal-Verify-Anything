@@ -70,7 +70,7 @@ approval and issues no verification receipt.
 npm run --silent --prefix formal bench:claims -- --finite-only
 lake build FormalVerify.Bridge
 npm run --silent --prefix formal bench:claims
-node formal/scripts/replay-v2.mjs --timeout-ms 120000
+npm run --silent --prefix formal bench:claims -- --isolated
 ```
 
 The first command checks seven deterministic midpoint and clamp scenarios.
@@ -89,8 +89,11 @@ the following Lean controls.
   method. It checks proof digests, binding, warnings and audits. Earlier
   declarations in a batch may be visible to later proofs.
 
-The last command separately checks every archived success with its precise
-import profile and two fresh processes per proof. Use it for individual
-admission. These runs measure preservation of existing proofs and rejection of
+The last command runs all seven finite scenarios, gives each of the 26
+substitutions and two valid controls its own directory and Lean process,
+then invokes the v2 replay with the original imports and two fresh processes
+per archived proof. The full run uses 84 compiler processes. It accepts only
+the expected type-mismatch diagnostic at each negative control. Timeouts and
+unrelated compiler failures fail the benchmark. These runs measure preservation of existing proofs and rejection of
 controlled substitutions. They do not measure new solve rates, natural-language
 formalization quality or the performance of an external prover.

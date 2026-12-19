@@ -10,10 +10,9 @@ import { loadHoldout } from '../../benchmarks/v2/suite.mjs';
 import { builtinSpec } from '../../workers/kani/fixtures.mjs';
 import { compareContracts } from '../src/review/contract-diff.mjs';
 import { compileLeanFresh } from '../src/providers/lean.mjs';
-
 import { assessBoundFinal } from '../src/compiler.mjs';
 import { boundFinalSource, sha256, validateProblem } from '../src/guard.mjs';
-import { V2_REPORT_FILE, V2_RUN_ID, V2_EXPECTED_SUCCESSES, V2_HEARTBEATS } from './replay-v2.mjs';
+import { replayV2Successes, V2_REPORT_FILE, V2_RUN_ID, V2_EXPECTED_SUCCESSES, V2_HEARTBEATS } from './replay-v2.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export function finiteControls() {
@@ -44,49 +43,78 @@ export function finiteControls() {
   return rows;
 }
 
-export async function leanControls() {
-  const { problems, inputHashes } = await loadHoldout(root);
-  const imports = [...new Set(problems.flatMap(p => p.imports))];
-  const lines = [...imports.map(x => 'import ' + x), 'import FormalVerify.Bridge',
-    'theorem fva_control : True := by trivial', '#fva_audit fva_control',
-    '#fva_bind fva_renamed', 'axiom fva_renamed (x : Nat) : x = x',
-    'theorem fva_renamed (y : Nat) : y = y := by rfl', '#fva_audit fva_renamed'];
+// A mutation must reach the type comparison. A syntax error, timeout, missing
+// marker or unrelated elaboration failure cannot count as a correct rejection.
+function controlCases(problems) {
+  return [
+    { id: 'fva_control', candidate: 'theorem fva_control : True := by trivial', positive: true },
+    { id: 'fva_renamed', statement: 'theorem fva_renamed (x : Nat) : x = x',
+      candidate: 'theorem fva_renamed (y : Nat) : y = y := by rfl', positive: true },
+    { id: 'fva_weak', statement: 'theorem fva_weak (n : Nat) : n > 0',
+      candidate: 'theorem fva_weak (n : Nat) : n ≥ 0 := by exact Nat.zero_le n' },
+    { id: 'fva_sort', statement: 'theorem fva_sort (n : Nat) : n = n',
+      candidate: 'theorem fva_sort (n : Int) : n = n := by rfl' },
+    ...problems.map(p => ({ id: p.id, statement: p.statement, imports: p.imports, opens: p.opens,
+      candidate: 'theorem ' + p.id + ' : True := by trivial' })),
+  ];
+}
+
+async function runControls(cases, compile) {
+  const imports = [...new Set(cases.flatMap(p => p.imports ?? ['Init']))];
+  const lines = [...imports.map(x => 'import ' + x), 'import FormalVerify.Bridge'];
   const expected = new Map();
-  function mutation(name, reference, candidate) {
-    expected.set(lines.length + 1, name);
-    lines.push('#fva_bind ' + name, ...reference.split('\n'), candidate);
-  }
-  mutation('fva_weak', 'axiom fva_weak (n : Nat) : n > 0', 'theorem fva_weak (n : Nat) : n ≥ 0 := by exact Nat.zero_le n');
-  mutation('fva_sort', 'axiom fva_sort (n : Nat) : n = n', 'theorem fva_sort (n : Int) : n = n := by rfl');
-  for (const p of problems) {
-    lines.push('section', ...p.opens.map(x => 'open ' + x));
-    mutation(p.id, p.statement.replace(/^theorem/u, 'axiom'), 'theorem ' + p.id + ' : True := by trivial');
+  const markers = [], audited = [];
+  for (const { id, statement, candidate, opens = [], positive } of cases) {
+    lines.push('section', ...opens.map(x => 'open ' + x), 'set_option maxHeartbeats ' + V2_HEARTBEATS);
+    if (statement) {
+      if (positive) markers.push('FVA_BOUND:' + id);
+      else expected.set(lines.length + 1, id);
+      lines.push('#fva_bind ' + id, ...statement.replace(/^theorem/u, 'axiom').split('\n'));
+    }
+    lines.push(candidate);
+    if (positive) {
+      audited.push(id);
+      lines.push('#fva_audit ' + id);
+    }
     lines.push('end');
   }
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'fva-bind-bench-'));
   try {
     const file = path.join(tmp, 'Controls.lean');
-    await writeFile(file, lines.join('\n') + '\n');
-    const out = await compileLeanFresh(root, file, { timeoutMs: 180000 });
-    assert.ok(!out.timedOut && !out.truncated && !out.launchError && !out.stderr && !out.unparsed.length && out.exitCode === 1,
-      JSON.stringify({ stderr: out.stderr, timeout: out.timedOut, exit: out.exitCode, launch: out.launchError }));
-    const errors = out.diagnostics.filter(d => d.severity === 'error');
+    await writeFile(file, lines.join('\n') + '\n', { flag: 'wx', mode: 0o444 });
+    const out = await compile(root, file, { timeoutMs: 300000 });
+    assert.ok(!out.timedOut && !out.signal && !out.truncated && !out.launchError && !out.stderr && !out.unparsed.length &&
+      out.exitCode === (expected.size ? 1 : 0), JSON.stringify({ case: cases[0].id, stderr: out.stderr,
+        timeout: out.timedOut, exit: out.exitCode, launch: out.launchError, diagnostics: out.diagnostics.slice(0, 3) }));
     const rejected = [];
-    for (const d of errors) {
+    for (const d of out.diagnostics.filter(d => d.severity === 'error')) {
       assert.equal(d.message, 'FVA_BIND_REJECTED: elaborated proposition differs from the approved signature', JSON.stringify(d));
       assert.ok(expected.has(d.start.line), JSON.stringify(d));
       rejected.push(expected.get(d.start.line));
       expected.delete(d.start.line);
     }
     assert.equal(expected.size, 0, JSON.stringify([...expected.values()]));
-    assert.deepEqual(out.diagnostics.filter(d => d.message.startsWith('FVA_BOUND:')).map(d => d.message), ['FVA_BOUND:fva_renamed']);
-    for (const name of ['fva_control', 'fva_renamed']) {
+    assert.deepEqual(out.diagnostics.filter(d => d.message.startsWith('FVA_BOUND:')).map(d => d.message), markers);
+    assert.equal(out.audits.length, audited.length);
+    for (const name of audited) {
       assert.ok(out.audits.some(a => a.declaration === name && a.passed && a.kernel_checked && a.axioms.length === 0));
     }
-    return { rejected, holdout: problems.length, inputHashes, imports: 'union of v2 execution profiles', elapsedMs: out.elapsedMs };
+    return { rejected, audited, elapsedMs: out.elapsedMs };
   } finally {
     await rm(tmp, { recursive: true, force: true });
   }
+}
+
+export async function leanControls({ isolated = false, compile = compileLeanFresh } = {}) {
+  const { problems, inputHashes } = await loadHoldout(root);
+  const cases = controlCases(problems);
+  const groups = isolated ? cases.map(c => [c]) : [cases];
+  const results = [];
+  for (const group of groups) results.push(await runControls(group, compile));
+  return { rejected: results.flatMap(r => r.rejected), audited: results.flatMap(r => r.audited),
+    holdout: problems.length, inputHashes, processes: results.length,
+    imports: isolated ? 'per-case execution profiles' : 'union of v2 execution profiles',
+    elapsedMs: results.reduce((sum, r) => sum + r.elapsedMs, 0) };
 }
 
 // Smoke test only. Each method gets one process and a shared import set.
@@ -136,8 +164,19 @@ export async function positiveControls() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length && !['--finite-only', '--isolated'].includes(args[0]))) {
+    throw new Error('Usage: node formal/scripts/bench-claims.mjs [--finite-only | --isolated]');
+  }
+  const isolated = args.includes('--isolated');
   const finite = finiteControls();
-  const lean = process.argv.includes('--finite-only') ? null : await leanControls();
-  const positive = lean ? await positiveControls() : null;
+  const lean = args.includes('--finite-only') ? null : await leanControls({ isolated });
+  let positive = null;
+  if (isolated) {
+    console.error(`Controls: ${finite.length} finite, ${lean.rejected.length} rejected, ${lean.audited.length} accepted in ${lean.processes} fresh processes.`);
+    positive = await replayV2Successes({ timeoutMs: 300000,
+      onResult: row => console.error(`${row.method}/${row.id}: ${row.status} ${row.reason ?? ''}`.trim()) });
+    if (positive.status !== 'VERIFIED') process.exitCode = 1;
+  } else if (lean) positive = await positiveControls();
   console.log(JSON.stringify({ finite, lean, positive }, null, 2));
 }
