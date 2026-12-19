@@ -70,7 +70,10 @@ def step(folder, kind, crate, options, limit=900):
         proc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=limit)
     if proc.returncode:
         raise subprocess.CalledProcessError(proc.returncode,kind,stderr=logfile.read_text(errors='replace'))
-    if not output.is_file() or output.stat().st_size == 0:
+    # The logic pass writes a checked cache directory. Its final stamp
+    # appears only after check_logic succeeds (cli/rattle/src/proofs.rt).
+    artifact = output/'libraries' if kind == 'logic' else output
+    if not artifact.is_file() or artifact.stat().st_size == 0:
         raise RuntimeError('no output for '+kind)
 
 
