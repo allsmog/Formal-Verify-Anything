@@ -32,10 +32,10 @@ public theorem verify : Expected.claim := by
       refine ⟨found, rfl, ?_⟩
       intro args valid _
       change checkArgsMatch args [.bool, .bool] = true at valid
-      obtain ⟨v, tail, eq1, hv, rest⟩ := checkArgsMatch_cons_iff.mp valid
-      obtain ⟨a, ha⟩ := checkVal_bool_iff.mp hv
-      obtain ⟨w, last, eq2, hw, emp⟩ := checkArgsMatch_cons_iff.mp rest
-      obtain ⟨b, hb⟩ := checkVal_bool_iff.mp hw
+      let ⟨v, tail, eq1, hv, rest⟩ := checkArgsMatch_cons_iff.mp valid
+      let ⟨a, ha⟩ := checkVal_bool_iff.mp hv
+      let ⟨w, last, eq2, hw, emp⟩ := checkArgsMatch_cons_iff.mp rest
+      let ⟨b, hb⟩ := checkVal_bool_iff.mp hw
       have nil : last = [] := checkArgsMatch_nil_iff.mp emp
       subst nil
       subst eq2

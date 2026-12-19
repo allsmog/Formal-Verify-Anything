@@ -11,6 +11,10 @@ jobs:
     # Bubblewrap's --disable-userns. Keep the host security policy intact.
     runs-on: ubuntu-22.04
     timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -50,7 +54,7 @@ jobs:
           sha256sum /anneal-ci/{cargo-anneal,anneal-audit}
       - name: Generate reviewed requests in a clean directory
         run: |
-          python3 matched50/generate.py "$RUNNER_TEMP/cases"
+          python3 matched50/generate.py "$RUNNER_TEMP/cases" --shard ${{ matrix.shard }}
           sudo cp -R "$RUNNER_TEMP/cases" /anneal-ci/cases
       - name: Run the native verifier offline
         run: sudo env -i PATH=/usr/bin:/bin unshare --net --mount --fork /anneal-ci/native-check

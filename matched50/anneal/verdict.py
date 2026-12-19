@@ -24,7 +24,8 @@ valid = (match and i['receipt_sha256'] == hashlib.sha256(receipt).hexdigest()
          and not i['unrecognized_fields'] and r['elaboration_sandbox'] == 'linux_bwrap')
 if control:
     success = (valid and verify == inspect == '1' and actual == 'proof_failed' and r['phase'] == 'audit'
-               and 'Spec.answer' in r['detail'] and 'rfl' in r['detail'])
+               and 'Spec.answer' in r['detail'] and 'rfl' in r['detail'] and 'Proof.lean:15:' in r['hint']
+               and not any(m in r['detail'] for m in ('unknown tactic','unknown identifier','timeout','maximum recursion','heartbeats')))
 else:
     success = (valid and verify == inspect == '0' and actual == 'selected_unit_verified'
                and r['audit']['replay'] and not i['policy_violations'] and i['artifact_verification']['exact_match'])
