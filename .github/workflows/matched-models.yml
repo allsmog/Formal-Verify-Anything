@@ -1,0 +1,44 @@
+name: Matched 50 verification
+on:
+  push:
+    branches: [codex/matched-50]
+    paths: ['.github/workflows/matched-models.yml', 'matched50/fva.mjs', 'matched50/generate.py', 'matched50/cases.py', 'matched50/wide.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.elan
+            ~/.cache/mathlib
+            .lake
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+      - name: Install pinned prover toolchain
+        shell: bash
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+            sh /tmp/elan-init.sh -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cross-check compiled programs and finite models
+        run: |
+          python3 -B matched50/wide.py "$RUNNER_TEMP/wide"
+          python3 -B matched50/generate.py "$RUNNER_TEMP/data" --export
+          cp "$RUNNER_TEMP/wide/rust.json" "$RUNNER_TEMP/data"
+          node matched50/fva.mjs "$RUNNER_TEMP/data" finite
+      - name: Fresh isolated model proofs and rejection controls
+        run: |
+          lake build FormalVerify.Bridge
+          node matched50/fva.mjs "$RUNNER_TEMP/data" lean
