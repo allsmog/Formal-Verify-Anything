@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   GuardError, sha256, validateProblem, validateTactic,
-  renderStandalone, validateStandalone,
+  renderStandalone, boundFinalSource, validateStandalone,
 } from '../src/guard.mjs';
 import {
-  parseLeanOutput, observationFor, finalAcceptance, assessFinal, FINAL_VALIDATION_POLICY, runProcess,
+  parseLeanOutput, observationFor, finalAcceptance, assessBoundFinal, assessFinal, FINAL_VALIDATION_POLICY, runProcess,
 } from '../src/compiler.mjs';
 import { solveTheorem } from '../src/engine.mjs';
 
@@ -417,4 +417,24 @@ test('failed worker suspension stops final admission and preserves cleanup owner
   assert.equal(result.finalCandidates[0].explorationSuspension.error.code, 'worker_cleanup_failed');
   assert.ok(result.attempts.every(a => !['final', 'recheck'].includes(a.kind)));
   assert.equal(result.tree.branches[0].beforeHash, result.tree.branches[0].restoredHash);
+});
+
+test('only the trusted wrapper can insert the approved signature and binding command', () => {
+  const p = problem();
+  const proof = renderStandalone(p, 'trivial', 200000);
+  const wrapped = boundFinalSource(p, proof, 200000);
+  assert.match(wrapped, /#fva_bind security_example\naxiom security_example : True\ntheorem security_example : True := by/);
+  assert.throws(() => validateStandalone(p, wrapped, 200000), GuardError);
+  assert.throws(() => boundFinalSource(p, proof.replace(': True', ': False'), 200000), GuardError);
+});
+
+test('bound final checks require a unique marker alongside the kernel audit', () => {
+  const marker = message('FVA_BOUND:security_example');
+  const check = (...markers) => assessBoundFinal(raw([...markers, audited().stdout].join('\n')), 'security_example');
+  assert.equal(check(marker).audit.statementBinding, 'lean-expr-v1');
+  for (const result of [check(), check(marker, marker), check(message('FVA_BOUND:other'))]) {
+    assert.equal(result.accepted, false);
+    assert.equal(result.reason, 'statement_binding_mismatch');
+  }
+  assert.equal(assessBoundFinal(raw(marker), 'security_example').accepted, false);
 });

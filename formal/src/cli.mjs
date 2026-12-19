@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   isDefaultAdmittedImport, sha256, validateAllowedModelName,
-  validateModelDefinitionSource, validateProblem, validateStandalone,
+  validateModelDefinitionSource, validateProblem, boundFinalSource, validateStandalone,
 } from './guard.mjs';
 
 const PROJECT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -78,7 +78,7 @@ or failed check; 2 = malformed input, configuration, or invocation error.
 
 Inspect an experimental receipt offline: inspect-anneal <receipt.json> [--json]
 Check a retained worker folder: inspect-anneal-run --run-dir <dir> [--record-sha256 <digest>]
-Change review (offline, separate exit contract): demo queue, inspect, compare,
+Change review (offline, separate exit contract): demo queue, inspect, compare, contract-diff,
 check, explain, replay, export, approve, revoke, doctor --task, gate --base/--head.
 Run "node formal/src/cli.mjs help review" for details.
 `;
@@ -336,7 +336,7 @@ async function solve(args) {
 }
 
 async function verify(args) {
-  const { compileLean, assessFinal } = await runtimeModule('compiler');
+  const { compileLean, assessBoundFinal } = await runtimeModule('compiler');
   const { DEFAULT_BUDGET } = await runtimeModule('engine');
   const proofFile = path.resolve(args.positional[1]);
   const source = await readFile(proofFile, 'utf8');
@@ -363,13 +363,13 @@ async function verify(args) {
   let result;
   try {
     const snapshot = path.join(directory, `${problem.id}.lean`);
-    await writeFile(snapshot, source, { flag: 'wx', mode: 0o444 });
+    await writeFile(snapshot, boundFinalSource(problem, source, heartbeats), { flag: 'wx', mode: 0o444 });
     const timeoutMs = args['--call-timeout-ms'] === undefined ? DEFAULT_BUDGET.callTimeoutMs : Number(args['--call-timeout-ms']);
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw new CliError('--call-timeout-ms must be a positive integer');
     result = await compileLean(PROJECT_ROOT, snapshot, { timeoutMs });
   } finally { await rm(directory, { recursive: true, force: true }); }
   const unchanged = await readFile(proofFile, 'utf8').then(text => text === source, () => false);
-  const assessment = assessFinal(result, problem.id);
+  const assessment = assessBoundFinal(result, problem.id);
   const verified = unchanged && assessment.accepted;
   console.log(JSON.stringify({ status: verified ? 'VERIFIED' : 'REJECTED', id: problem.id,
     proofFile, ...guard, heartbeats, fileUnchanged: unchanged, exitCode: result.exitCode,

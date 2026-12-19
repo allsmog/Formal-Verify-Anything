@@ -70,7 +70,7 @@ node bin/fva.mjs check examples/queue/edited --contract examples/queue/base
 
 A queue can hold five jobs. Replacing the strict admission check with an inclusive check lets a sixth job start. The second command exits 1 and prints the counterexample. Widening the invariant to six leaves the original failure visible. The claim covers the atomic queue model only.
 
-See [directory review and replay](formal/docs/review.md), [arithmetic controls](benchmarks/software/README.md), [local Lean replay](formal/docs/lean-replay.md) and [agent tools](formal/docs/mcp-server.md#opt-in-offline-review).
+See [directory review and replay](formal/docs/review.md), [arithmetic controls](benchmarks/software/README.md), [contract changes and Lean statement checks](formal/docs/claim-review.md), [local Lean replay](formal/docs/lean-replay.md) and [agent tools](formal/docs/mcp-server.md#opt-in-offline-review).
 Run `node bin/fva.mjs inspect-anneal formal/test/fixtures/anneal/receipt.json` for [experimental receipt inspection](formal/docs/anneal.md). Exit 2 means verification remains on hold. Invalid receipts exit 64.
 
 ### Lean proof search

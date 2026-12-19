@@ -200,11 +200,36 @@ export function validateProblem(input, options = {}) {
   return Object.freeze({ ...input, imports: Object.freeze([...imports]), opens: Object.freeze([...opens]), statementHash: actualHash });
 }
 
-export function sourcePrefix(problem, heartbeats) {
+function sourceHeader(problem, heartbeats) {
   if (!Number.isSafeInteger(heartbeats) || heartbeats < 1) throw new GuardError('Positive heartbeat budget required');
   return [...problem.imports.map(x => `import ${x}`), 'import FormalVerify.Bridge', '',
-    ...problem.opens.map(x => `open ${x}`), `set_option maxHeartbeats ${heartbeats}`, '',
-    `${problem.statement} := by`, ''].join('\n');
+    ...problem.opens.map(x => `open ${x}`), `set_option maxHeartbeats ${heartbeats}`, '', ''].join('\n');
+}
+
+export function sourcePrefix(problem, heartbeats) {
+  return sourceHeader(problem, heartbeats) + `${problem.statement} := by\n`;
+}
+
+// Instrument only the trusted compiler input. Portable proofs keep their
+// original digests and must still pass the standalone guard before wrapping.
+export function boundFinalSource(problem, source, heartbeats) {
+  validateStandalone(problem, source, heartbeats);
+  const header = sourceHeader(problem, heartbeats);
+  return header + bindingPreamble(problem) + source.slice(header.length);
+}
+
+function bindingPreamble(problem) {
+  const reference = problem.statement.replace(/^theorem\b/u, 'axiom');
+  return `#fva_bind ${problem.id}\n${reference}\n`;
+}
+
+// Translate only an exact driver-generated preamble. The caller must still
+// check the original proof digest and validate its standalone structure.
+export function standaloneView(problem, input, heartbeats) {
+  const header = sourceHeader(problem, heartbeats);
+  const binding = bindingPreamble(problem);
+  if (!input.startsWith(header + binding)) return { source: input, lineOffset: 0 };
+  return { source: header + input.slice(header.length + binding.length), lineOffset: binding.split('\n').length - 1 };
 }
 
 export function renderStandalone(problem, body, heartbeats) {

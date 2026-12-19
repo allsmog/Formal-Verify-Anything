@@ -31,7 +31,7 @@ export const BUNDLE_ROLES = Object.freeze({
 export const BUNDLE_LIMITATIONS = Object.freeze([
   'Producer claims are untrusted display text and never influence replay status.',
   'Mathlib and the Lean toolchain are bound by pin-file digests, not by hashing installed package bytes.',
-  'Statement binding is exact text equality with an approved local record, not elaborated-term comparison.',
+  'Inspection checks text and digests only. Trusted replay also compares elaborated types in a shared Lean environment.',
   'No signature or attestation is included; authenticity comes only from a separately supplied manifest digest.',
 ]);
 

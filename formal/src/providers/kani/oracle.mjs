@@ -109,6 +109,18 @@ export function resolveDomain(params, restrict = {}) {
   return { axes, size, full: axes.every((a) => a.full), reasons };
 }
 
+// Callers must check the domain size first. The point array is reused.
+export function forEachPoint(axes, visit) {
+  const vals = new Array(axes.length);
+  const walk = (k) => {
+    if (k === axes.length) { visit(vals); return; }
+    const ax = axes[k];
+    if (ax.values) { for (const v of ax.values) { vals[k] = v; walk(k + 1); } return; }
+    for (let v = ax.lo; v <= ax.hi; v += 1n) { vals[k] = v; walk(k + 1); }
+  };
+  walk(0);
+}
+
 /**
  * Exhaustively evaluate the harness on a bounded domain.
  * Returns denominators, failure counts by kind and the first failure in order.
@@ -131,8 +143,7 @@ export function runFiniteOracle(typed, overflow, { restrict = {}, maxPoints = DE
   const counts = { tested: 0, excluded: 0, passed: 0, failures: 0 };
   const kinds = {};
   let first = null;
-  const vals = new Array(typed.params.length);
-  const visit = () => {
+  const visit = (vals) => {
     const r = point(vals, first === null);
     if (r.outcome === 'excluded') { counts.excluded += 1; return; }
     counts.tested += 1;
@@ -141,13 +152,7 @@ export function runFiniteOracle(typed, overflow, { restrict = {}, maxPoints = DE
     kinds[r.outcome] = (kinds[r.outcome] ?? 0) + 1;
     if (!first) first = { inputs: Object.fromEntries(typed.params.map((p, i) => [p.name, renderValue(vals[i])])), ...r };
   };
-  const walk = (k) => {
-    if (k === domain.axes.length) { visit(); return; }
-    const ax = domain.axes[k];
-    if (ax.values) { for (const v of ax.values) { vals[k] = v; walk(k + 1); } return; }
-    for (let v = ax.lo; v <= ax.hi; v += 1n) { vals[k] = v; walk(k + 1); }
-  };
-  walk(0);
+  forEachPoint(domain.axes, visit);
   return {
     ...base, status: 'completed',
     verdict: counts.failures ? 'failure-found' : counts.tested ? 'no-failure-on-domain' : 'vacuous-domain',

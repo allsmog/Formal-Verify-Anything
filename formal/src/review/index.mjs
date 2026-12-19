@@ -9,3 +9,4 @@ export { parseStrictJson, canonicalize, digestObject, sha256Hex } from './canoni
 export { decodeObject } from './schema.mjs';
 export { evaluateClaim, combineDecisions } from './policy.mjs';
 export { ReviewError, EXIT } from './errors.mjs';
+export { contractDiff, compareContracts } from './contract-diff.mjs';

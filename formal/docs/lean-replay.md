@@ -1,8 +1,7 @@
 # Lean provider, portable bundle and trusted replay
 
-This covers register items FVA-015, FVA-016, FVA-017 and FVA-032. The modules
-wrap the existing final admission rules. They do not change `guard.mjs`,
-`compiler.mjs`, `tools.mjs`, the engine or any legacy ledger.
+This covers register items FVA-015, FVA-016, FVA-017 and FVA-032. Fresh checks share the
+[Lean statement comparison](claim-review.md) used by the engine and the CLI.
 
 | Module | Role | Runs a process |
 |---|---|---|
@@ -68,8 +67,9 @@ digest mismatches. An unknown `version` is returned as metadata only with
 5. Re-run `validateStandalone` on the exact proof bytes against the approved
    statement (`guard_rejected`).
 6. Run two fresh `lake env lean` processes, each over its own read-only scratch
-   copy, with an allowlisted environment (`COMPILER_ENV_ALLOWLIST`). Each
-   result goes through the unchanged `assessFinal`: errors, non-benign
+   file with the approved signature and guarded theorem, with an allowlisted
+   environment (`COMPILER_ENV_ALLOWLIST`). Each result goes through
+   `assessBoundFinal`. A missing or duplicate binding marker, errors, non-benign
    warnings, a missing audit and any axiom outside `propext`,
    `Classical.choice` and `Quot.sound` reject. The first failure stops.
 7. Re-digest pins and models. Any change is `REJECTED environment_changed_during_replay`.
@@ -129,8 +129,8 @@ theorem is rejected.
 
 ## Limitations
 
-- Statement binding is exact source text against an approved local record. The
-  design's separate elaborated-proposition comparison is not implemented.
+- Fresh checks compare exact source text and separately elaborated types.
+  Both declarations use the same imported definitions and Lean installation.
 - Mathlib and the toolchain are bound by pin-file digests. Installed bytes under
   `.lake` and the elan home, and the locally built `Bridge.olean`, are trusted
   rather than rebuilt or hashed.

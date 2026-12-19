@@ -5,7 +5,7 @@
 // proofs) against a synthetic fixture "world" that says which tactic closes or
 // splits which goal. Results use compileLean's structured shape: the stand-in
 // writes Lean-style JSON diagnostics and passes them through the unchanged
-// parseLeanOutput, so engine observation rules and assessFinal apply exactly
+// parseLeanOutput, so engine observation rules and assessBoundFinal apply exactly
 // as they do to real compiler output. World outcomes are fixture data and are
 // never predictions of real Lean behaviour.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -265,6 +265,9 @@ export function simulateLean(worlds, source, mode, { fileName = 'offline.lean', 
       : [{ severity: 'error', data: 'fixture: no world for this theorem', pos: { line: 1, column: 0 } }];
     if (mode === 'final') {
       const failed = messages.some(message => message.severity === 'error');
+      if (!failed && world && source.includes(`#fva_bind ${parsed.name}\naxiom ${parsed.name}`)) {
+        messages.push({ severity: 'information', data: `FVA_BOUND:${parsed.name}` });
+      }
       if (parsed.audit && world) messages.push({ severity: 'information', pos: { line: parsed.audit.line, column: 0 },
         data: `FVA_AUDIT:${JSON.stringify({ version: 1, declaration: parsed.audit.name, kind: 'theorem', kernel_checked: true, passed: true,
           axioms: failed ? [...world.axioms, 'sorryAx'] : [...world.axioms] })}` });

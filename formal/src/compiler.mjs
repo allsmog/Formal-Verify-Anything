@@ -42,6 +42,7 @@ export async function runProcess(command, args, { cwd, timeoutMs = 10000, maxOut
 
 export function classifyMessage(message) {
   if (/FVA_PROBE_STOP:/.test(message)) return 'probe_stop';
+  if (message.startsWith('FVA_BIND_REJECTED:')) return 'statement_binding_mismatch';
   if (/FVA_AUDIT_REJECTED/.test(message)) return 'axiom_audit';
   if (/maximum.*heartbeat|deterministic timeout|maxRecDepth|maximum recursion/i.test(message)) return 'heartbeat_limit';
   if (/unknown tactic|unexpected token|unknown identifier|unknown constant/i.test(message)) return 'unknown_tactic_or_identifier';
@@ -127,6 +128,17 @@ export function assessFinal(result, theoremName) {
   if (audit.length !== 1 || !Array.isArray(audit[0].axioms) || !audit[0].axioms.every(x => allowed.has(x)))
     return refused('axiom_audit');
   return { accepted: true, reason: null, audit: audit[0], ...details };
+}
+
+/** Fresh admission also requires the bridge to confirm the approved type. */
+export function assessBoundFinal(result, theoremName) {
+  const assessment = assessFinal(result, theoremName);
+  const markers = result.diagnostics.filter(d => d.severity === 'information' && d.message.startsWith('FVA_BOUND:'));
+  if (!assessment.accepted) return assessment;
+  if (markers.length !== 1 || markers[0].message !== `FVA_BOUND:${theoremName}`) {
+    return { ...assessment, accepted: false, reason: 'statement_binding_mismatch', audit: null };
+  }
+  return { ...assessment, audit: { ...assessment.audit, statementBinding: 'lean-expr-v1' } };
 }
 
 /** Backwards-compatible Boolean projection for CLI/recheck consumers. */

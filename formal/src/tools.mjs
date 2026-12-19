@@ -3,8 +3,8 @@ import { constants } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GuardError, renderStandalone, sha256, sourcePrefix, statementLinkage, validateProblem, validateStandalone, validateTactic } from './guard.mjs';
-import { assessFinal, compileLean, runProcess } from './compiler.mjs';
+import { GuardError, renderStandalone, sha256, sourcePrefix, statementLinkage, validateProblem, boundFinalSource, validateStandalone, validateTactic } from './guard.mjs';
+import { assessBoundFinal, compileLean, runProcess } from './compiler.mjs';
 import { assertModelImports, MODEL_DIRECTORY, writeModel } from './models.mjs';
 
 // The agent-facing operations behind the MCP server. Each one returns plain JSON.
@@ -143,9 +143,9 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
     // Each check compiles its own read-only copy in a fresh Lean process.
     const copy = await scratchFile(root, `${problem.id}-${kind}`);
     try {
-      await writeFile(copy, source, { flag: 'wx', mode: 0o444 });
+      await writeFile(copy, boundFinalSource(problem, source, budget), { flag: 'wx', mode: 0o444 });
       const result = await compileLean(root, copy, { timeoutMs: FINAL_TIMEOUT_MS });
-      const assessment = assessFinal(result, problem.id);
+      const assessment = assessBoundFinal(result, problem.id);
       checks.push({ kind, exitCode: result.exitCode, accepted: assessment.accepted, reason: assessment.reason,
         audit: assessment.audit, permittedWarnings: assessment.permittedWarnings.map(x => x.message),
         errors: result.diagnostics.filter(x => x.severity === 'error').map(x => x.message.slice(0, 2000)).slice(0, 10) });

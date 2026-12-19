@@ -5,6 +5,7 @@
 // 3 disputed; gate 0 pass, 1 fail, 2 hold, 3 disputed; 64 invalid input,
 // 70 internal failure.
 
+import { contractDiff, renderContractDiff } from './contract-diff.mjs';
 import { tracePage } from './trace-page.mjs';
 import * as service from './service.mjs';
 import * as render from './render.mjs';
@@ -12,6 +13,7 @@ import { defaultTrustDir } from './approvals.mjs';
 import { EXIT, ReviewError, inputError } from './errors.mjs';
 
 const SPEC = {
+  'contract-diff': { positional: 1, flags: ['--against'], required: ['--against'], help: 'contract-diff <baseline.json> --against <candidate.json> (0 unchanged and passing, 2 hold)' },
   trace: { positional: 1, flags: ['--against', '--trust-dir'], help: 'trace <bundle> [--against <target>] (HTML to stdout)' },
   demo: { positional: 1, flags: [], help: 'demo queue' },
   inspect: { positional: 1, flags: [], help: 'inspect <bundle>' },
@@ -37,7 +39,7 @@ check/replay 0 established, 1 refuted, 2 inconclusive, 3 disputed; gate 0 pass, 
 /** True when argv addresses a review command rather than a legacy one. */
 export function isReviewInvocation(argv) {
   const [command] = argv;
-  if (['trace', 'demo', 'inspect', 'compare', 'check', 'explain', 'replay', 'export', 'approve', 'revoke'].includes(command)) return true;
+  if (['contract-diff', 'trace', 'demo', 'inspect', 'compare', 'check', 'explain', 'replay', 'export', 'approve', 'revoke'].includes(command)) return true;
   if (command === 'doctor') return argv.includes('--task');
   if (command === 'gate') return argv.includes('--base') || argv.includes('--head');
   return false;
@@ -74,6 +76,7 @@ async function dispatch(args, { cwd, env }) {
   const trustDir = args['--trust-dir'] ?? defaultTrustDir(env);
   const [first] = args.positional;
   switch (args.command) {
+    case 'contract-diff': return [await contractDiff({ base: first, against: args['--against'], cwd }), renderContractDiff];
     case 'demo': return [service.demoQueue(), render.renderDemo];
     case 'inspect': return [await service.inspect({ bundle: first, cwd }), render.renderInspect];
     case 'compare': return [await service.compare({ base: first, against: args['--against'], cwd, trustDir }), render.renderCompare];

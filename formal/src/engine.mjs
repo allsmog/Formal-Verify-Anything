@@ -3,8 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { Budget, canonicalDigest } from './support.mjs';
-import { compileLean, observationFor, assessFinal, FINAL_VALIDATION_POLICY } from './compiler.mjs';
-import { validateProblem, validateTactic, sourcePrefix, renderStandalone, validateStandalone, GuardError } from './guard.mjs';
+import { compileLean, observationFor, assessBoundFinal, FINAL_VALIDATION_POLICY } from './compiler.mjs';
+import { validateProblem, validateTactic, sourcePrefix, renderStandalone, boundFinalSource, validateStandalone, GuardError } from './guard.mjs';
 import { deterministicProposer } from './proposers.mjs';
 
 export const ENGINE_VERSION = 'fva-search-v2';
@@ -247,10 +247,10 @@ export async function solveTheorem(input, options = {}) {
     const checks = [];
     for (const kind of ['final', 'recheck']) {
       // Deliberately independent of every exploration injection path.
-      const compiled = await compileSource(source, kind, tree.id, false);
+      const compiled = await compileSource(boundFinalSource(problem, source, config.heartbeats), kind, tree.id, false);
       if (!compiled) { candidate.status = 'REJECTED'; candidate.reason = lastFailure; return false; }
       candidate.evidenceIds.push(compiled.evidenceId);
-      const assessment = assessFinal(compiled, problem.id);
+      const assessment = assessBoundFinal(compiled, problem.id);
       checks.push({ kind, evidenceId: compiled.evidenceId, ...assessment });
       candidate.checks = checks;
       if (!assessment.accepted) {

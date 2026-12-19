@@ -3,7 +3,7 @@
 // Each arm runs the unchanged engine (solveTheorem) on the same tasks with an
 // identical, digested budget. Exploration goes through a partitioned session
 // pool; final admission is the engine's own two fresh compiler calls through
-// assessFinal, here served by a deterministic offline stand-in. Charged calls
+// assessBoundFinal, here served by a deterministic offline stand-in. Charged calls
 // include every failed attempt and both final calls; a lint repair arm
 // reserves its two extra calls inside the same cap. Solved proofs can be
 // exported and replayed through the existing bundle and replay modules.

@@ -5,14 +5,14 @@
 // theorem, imports, opens, heartbeat budget, audit scaffold, local model
 // bytes, pinned environment and warning policy stay fixed and are revalidated.
 // The repaired proof is admitted only by the unchanged provider: two fresh
-// checks through assessFinal. A wrong pattern here can waste the two charged
+// checks through assessBoundFinal. A wrong pattern here can waste the two charged
 // calls but cannot admit anything that final admission would reject. The
 // repaired proof is a new package with a new identity that records the one
 // it supersedes.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { FINAL_VALIDATION_POLICY, warningDisposition } from '../compiler.mjs';
-import { sourcePrefix, validateProblem } from '../guard.mjs';
+import { sourcePrefix, standaloneView, validateProblem } from '../guard.mjs';
 import {
   ALLOWED_AXIOMS, REQUIRED_FRESH_CHECKS, checkLeanFinal, prepareLeanFinal, readLocalModels, readPinnedEnvironment, sha256Hex,
 } from '../providers/lean.mjs';
@@ -250,9 +250,13 @@ export async function lintRepairFromEngineResult(result, { problem, heartbeats, 
   if (!candidate) return outcome('NOT_ATTEMPTED', 'no_lint_rejected_candidate');
   const attempt = (result.attempts ?? []).find(a => a.evidenceId === candidate.rejectedEvidenceId);
   if (!attempt || typeof attempt.sourceFile !== 'string') return outcome('REFUSED', 'candidate_evidence_missing', { candidate: candidate.id });
-  const source = await readFile(path.resolve(projectRoot, attempt.sourceFile), 'utf8');
+  const input = await readFile(path.resolve(projectRoot, attempt.sourceFile), 'utf8');
+  const frozen = validateProblem(problem, { allowedModels: options.allowedModels ?? [] });
+  const { source, lineOffset } = standaloneView(frozen, input, heartbeats);
   if (sha256Hex(source) !== candidate.sourceHash) return outcome('REFUSED', 'candidate_source_changed', { candidate: candidate.id });
-  const repair = await attemptLintRepair({ problem, source, heartbeats, diagnostics: attempt.diagnostics,
+  const shift = pos => pos && Number.isSafeInteger(pos.line) ? { ...pos, line: pos.line - lineOffset } : pos;
+  const diagnostics = attempt.diagnostics?.map(d => ({ ...d, start: shift(d.start), end: shift(d.end) }));
+  const repair = await attemptLintRepair({ problem, source, heartbeats, diagnostics,
     rejectionReason: candidate.reason, remainingCalls, projectRoot, ...options });
   return { ...repair, candidate: candidate.id };
 }

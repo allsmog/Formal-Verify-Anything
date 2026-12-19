@@ -1,9 +1,9 @@
 // Typed Lean final-check provider (FVA-015).
 //
-// This module wraps the existing final admission rules without changing them:
+// Final admission requires both source and elaborated statement checks:
 // `validateProblem` and `validateStandalone` from guard.mjs bind the exact
 // theorem, imports, opens, heartbeat budget and audit scaffold, and
-// `assessFinal` from compiler.mjs decides each fresh compiler result. Admission
+// `assessBoundFinal` from compiler.mjs decides each fresh compiler result. Admission
 // requires two independent fresh processes over read-only scratch copies and
 // stops on the first failure. No proposer, network client or plugin is loaded.
 import { spawn } from 'node:child_process';
@@ -11,8 +11,8 @@ import { createHash } from 'node:crypto';
 import { chmod, lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { GuardError, stripLeanComments, validateModelDefinitionSource, validateProblem, validateStandalone } from '../guard.mjs';
-import { FINAL_VALIDATION_POLICY, assessFinal, parseLeanOutput } from '../compiler.mjs';
+import { GuardError, stripLeanComments, validateModelDefinitionSource, validateProblem, boundFinalSource, validateStandalone } from '../guard.mjs';
+import { FINAL_VALIDATION_POLICY, assessBoundFinal, parseLeanOutput } from '../compiler.mjs';
 import { OutputExcerpt } from '../support.mjs';
 import { killOwnedGroup } from '../process-group.mjs';
 
@@ -49,7 +49,7 @@ export function describeLeanProvider() {
     allowedAxioms: ALLOWED_AXIOMS,
     pinnedEnvironmentFiles: PINNED_ENVIRONMENT_FILES,
     limitations: Object.freeze([
-      'Statement binding compares exact source text against an approved local record; it does not compare elaborated propositions against a separately loaded declaration.',
+      'The approved signature and theorem share one pinned Lean environment. Their type comparison cannot establish human intent or validate imported definitions.',
       'The compiler runs as the current user with an allowlisted environment. Network denial and filesystem isolation require an outer sandbox.',
       'Installed toolchain and package bytes under .lake and the elan home are trusted, not re-hashed.',
     ]),
@@ -194,6 +194,7 @@ export async function checkLeanFinal(plan, source, { projectRoot, compile = comp
   if (!plan || plan.provider !== LEAN_PROVIDER_ID) throw new LeanProviderError('invalid_plan', 'A frozen Lean plan is required');
   if (typeof projectRoot !== 'string' || !path.isAbsolute(projectRoot)) throw new LeanProviderError('invalid_plan', 'An absolute trusted project root is required');
   if (sha256Hex(source) !== plan.sourceSha256) return { disposition: 'REFUSED', reason: 'source_changed_after_plan', checks: [] };
+  const boundSource = boundFinalSource({ ...plan, id: plan.theorem }, source, plan.heartbeats);
   const checks = [];
   for (let index = 0; index < plan.freshChecks; index++) {
     const kind = index === 0 ? 'final' : 'recheck';
@@ -201,15 +202,15 @@ export async function checkLeanFinal(plan, source, { projectRoot, compile = comp
     const scratch = await mkdtemp(path.join(scratchParent, 'fva-lean-check-'));
     try {
       const file = path.join(scratch, `${plan.theorem}.lean`);
-      await writeFile(file, source, { flag: 'wx', mode: 0o444 });
+      await writeFile(file, boundSource, { flag: 'wx', mode: 0o444 });
       await chmod(file, 0o444);
       const result = await compile(projectRoot, file, { lake, timeoutMs });
       const after = await readFile(file, 'utf8');
-      const sourceUnchanged = sha256Hex(after) === plan.sourceSha256;
-      const assessment = assessFinal(result, plan.theorem);
+      const sourceUnchanged = after === boundSource;
+      const assessment = assessBoundFinal(result, plan.theorem);
       const accepted = assessment.accepted && sourceUnchanged;
       checks.push({
-        index, kind, backend: 'fresh-lean-cli', accepted,
+        index, kind, backend: 'fresh-lean-cli', accepted, compilerInputSha256: sha256Hex(boundSource),
         reason: !sourceUnchanged ? 'source_changed_during_check' : assessment.reason,
         audit: assessment.audit, permittedWarnings: assessment.permittedWarnings.length,
         rejectedWarnings: assessment.rejectedWarnings.length, exitCode: result.exitCode ?? null,

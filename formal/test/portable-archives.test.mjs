@@ -46,7 +46,8 @@ function fakeCompile() {
     calls.push(file);
     const source = await readFile(file, 'utf8');
     const theorem = /#fva_audit (\S+)\n$/.exec(source)[1];
-    const stdout = `${JSON.stringify({ severity: 'information', fileName: file, pos: { line: 11, column: 0 },
+    assert.ok(source.includes(`#fva_bind ${theorem}\naxiom ${theorem}`));
+    const stdout = `${JSON.stringify({ severity: 'information', data: `FVA_BOUND:${theorem}` })}\n${JSON.stringify({ severity: 'information', fileName: file, pos: { line: 11, column: 0 },
       data: `FVA_AUDIT:${JSON.stringify({ version: 1, declaration: theorem, kind: 'theorem', kernel_checked: true, passed: true, axioms: ['propext'] })}` })}\n`;
     return { exitCode: 0, signal: null, timedOut: false, launchError: null, stdout, stderr: '', truncated: false, elapsedMs: 1, ...parseLeanOutput(stdout) };
   };

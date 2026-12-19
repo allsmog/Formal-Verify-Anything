@@ -55,8 +55,9 @@ function fakeCompile({ axioms = ['propext'], error = null, warning = null, failI
     if (onCall) await onCall(calls.length);
     const source = await readFile(file, 'utf8');
     const theorem = /#fva_audit (\S+)\n$/.exec(source)[1];
+    assert.ok(source.includes(`#fva_bind ${theorem}\naxiom ${theorem}`));
     const failing = error ?? (failIds.includes(theorem) ? 'unsolved goals' : null);
-    const lines = [];
+    const lines = [{ severity: 'information', data: `FVA_BOUND:${theorem}` }];
     if (failing) lines.push({ severity: 'error', data: failing, fileName: file, pos: { line: 9, column: 2 } });
     if (warning) lines.push({ severity: 'warning', data: warning, fileName: file, pos: { line: 9, column: 2 } });
     lines.push({ severity: 'information', fileName: file, pos: { line: 11, column: 0 },

@@ -122,6 +122,31 @@ elab "fva_probe " nodeId:str : tactic => probe nodeId.getString
 /-- Also callable after a closing tactic; emits `FVA_CLOSED` for zero goals. -/
 elab "fva_done " nodeId:str : tactic => probe nodeId.getString
 
+/-- Elaborate an approved signature in an isolated command state. The driver
+    supplies the reference declaration from the reviewed problem, never from
+    the submitted proof. No reference axiom is in scope for the proof. -/
+elab "#fva_bind " decl:ident reference:command candidate:command : command => do
+  let name := decl.getId
+  let saved ← get
+  let (expected, params) ← try
+    elabCommand reference
+    let some (.axiomInfo ref) := (← getEnv).checked.get.find? name
+      | throwError "FVA_BIND_REJECTED: expected reference declaration missing"
+    if (← get).messages.hasErrors then
+      throwError "FVA_BIND_REJECTED: reference elaboration failed"
+    pure (ref.type, ref.levelParams)
+  finally
+    set saved
+  if (← getEnv).contains name then
+    throwError "FVA_BIND_REJECTED: name already in scope"
+  elabCommand candidate
+  let some (.thmInfo thm) := (← getEnv).checked.get.find? name
+    | throwError "FVA_BIND_REJECTED: expected checked theorem missing"
+  if expected.hasMVar || expected.hasFVar || thm.type.hasMVar || thm.type.hasFVar ||
+      params != thm.levelParams || expected != thm.type then
+    throwError "FVA_BIND_REJECTED: elaborated proposition differs from the approved signature"
+  logInfo m!"FVA_BOUND:{name}"
+
 private def allowedAxiom (name : Name) : Bool :=
   name == `propext || name == `Classical.choice || name == `Quot.sound
 

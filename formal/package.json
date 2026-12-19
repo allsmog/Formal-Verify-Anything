@@ -11,6 +11,7 @@
     "test:integration": "FVA_INTEGRATION=1 node --test --test-concurrency=1 test/*.test.mjs",
     "benchmark": "node ../benchmarks/run.mjs",
     "benchmark:v2": "node ../benchmarks/v2/run.mjs --provider both --compiler worker",
+    "bench:claims": "node scripts/bench-claims.mjs",
     "bench:gate": "node scripts/bench-gate.mjs",
     "mutate:gate": "node scripts/mutate-gate.mjs"
   }
