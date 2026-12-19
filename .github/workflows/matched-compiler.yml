@@ -1,0 +1,47 @@
+name: Matched 50 compiler
+on:
+  push:
+    branches: [codex/matched-50]
+    paths: ['.github/workflows/matched-compiler.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      REV: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+    steps:
+      - name: Check runner and pinned sources
+        run: |
+          set -euo pipefail
+          nproc
+          free -h
+          df -h .
+          grep -qw avx2 /proc/cpuinfo
+          curl --fail --retry 3 -LsS "https://codeload.github.com/anthropics/rattle/tar.gz/$REV" -o src.tgz
+          echo '4e5d430bc3da0ac290af65d97899923e08cb2941e95258d198666c8b752446f0  src.tgz' | sha256sum -c -
+          mkdir source
+          tar xzf src.tgz -C source --strip-components=1
+          cd source/antt
+          rustup target add x86_64-unknown-linux-musl
+      - name: Build the first complete compiler including the prover
+        working-directory: source/rattle
+        run: |
+          set -euo pipefail
+          # Use the upstream bootstrap through stage two. The later stages
+          # optimize and test self-hosting. The first stage has no prover.
+          sed '/^echo "Stage 3"/,$d' bootstrap.sh > build-prover.sh
+          grep -q '^compile_with_prover ' build-prover.sh
+          bash build-prover.sh
+          test -x build/stage2/rattle
+          install -D build/stage2/rattle "$GITHUB_WORKSPACE/tool/rattle"
+          cd "$GITHUB_WORKSPACE/tool"
+          sha256sum rattle | tee SHA256SUMS
+          echo "$REV" > REV
+      - name: Cache this branch's compiler
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          key: matched50-stage2-${{ env.REV }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: tool
