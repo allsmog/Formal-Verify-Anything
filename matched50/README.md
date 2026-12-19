@@ -2,6 +2,33 @@
 
 Can three independent verification paths establish the same four input/output pairs for each of 50 programs? Do they refuse the same faulty variants? The benchmark gives each tool the property and a proof strategy. It measures checking supplied claims. It does not measure autonomous bug discovery, specification generation, or open-ended proof search.
 
+## Results from December 19, 2026 UTC
+
+All 300 outcomes matched the predeclared expectations. Each verifier accepted all 50 originals and accepted zero faulty variants. No cases were skipped. This corpus did not separate the tools on correctness. See the [per-trial results and digests](results.csv).
+
+| Path | Originals accepted | Mutants refused | Median original | Median mutant |
+|---|---:|---:|---:|---:|
+| [FVA model](https://github.com/allsmog/Formal-Verify-Anything/actions/runs/50425810927) | 50/50 | 50/50 | 2.94 s | 1.47 s |
+| [Anneal](https://github.com/allsmog/Formal-Verify-Anything/actions/runs/50425712952) | 50/50 | 50/50 | 17.91 s | 5.28 s |
+| [Rattle](https://github.com/allsmog/Formal-Verify-Anything/actions/runs/50449242763) | 50/50 | 50/50 | 7.36 s | 6.04 s |
+
+FVA had the shortest measured check time. Its proof covers a mathematical model. Anneal additionally checks captured Rust intermediate code and replays evidence. Rattle processes a source contract with its own compiler. These timings cannot establish a like-for-like speedup. The separate [stage 2 compiler build](https://github.com/allsmog/Formal-Verify-Anything/actions/runs/50425018503) took about 3 hours 46 minutes. An earlier harness run expected a single logic file and stopped before any candidate. The scored run checked the completed cache directory and used the same compiler.
+
+Every original agreed with the reference on all 3,276,800 compiled Rust evaluations. The 50 mutants disagreed on 993,242 of their 3,276,800 evaluations. All 100 finite FVA vectors matched the corresponding Rust output digests, including the faulty variants.
+
+| Group (10 pairs each) | Mutant mismatches out of 40 selected inputs | Mutant mismatches out of 655,360 byte pairs |
+|---|---:|---:|
+| Arithmetic | 19 | 336,668 |
+| Bounds | 15 | 254,306 |
+| Parsing | 19 | 158,096 |
+| State transitions | 15 | 42,256 |
+| Policy | 18 | 201,916 |
+| Total | 86 | 993,242 |
+
+Four edits changed only one byte pair each. These were `ascii_casefold`, `locked_login`, `maintenance_window` and `queue_admit`. The selected grids contain those inputs. This explains how the small proofs could catch rare differences. It also limits what the perfect score predicts for unseen defects.
+
+For a stronger comparison, freeze the specifications and input selection before generating new mutants. Include loops, actual slices and multi-function calls. Score unsupported features, failed proof search and concrete counterexamples separately. For FVA, the most useful engineering test is whether an independent source check catches a correct model paired with a different implementation.
+
 ## Corpus
 
 [Cases](cases.py) contains five groups of ten scalar programs. They cover arithmetic, bounds and allocation rules, byte parsing, state changes and policy decisions. Each has a Python reference function, a separate candidate expression and one deliberate edit. Every variant uses the original expected outputs. For example, `slice_fits` checks if a slice ends within 64 bytes. Its mutant changes `<=` to `<` and fails when offset 60 plus length 4 equals 64.

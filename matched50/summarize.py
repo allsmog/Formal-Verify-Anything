@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import statistics
+import subprocess
 
 from generate import HERE, rows
 
@@ -38,6 +39,23 @@ def collect(logs, names):
     return runs
 
 
+def proof_sources(cases):
+    # Reconstruct the expected proof files with the repository's actual guard.
+    script = """
+        import { readFileSync } from 'node:fs';
+        import { renderStandalone, validateProblem } from './formal/src/guard.mjs';
+        const statements = JSON.parse(readFileSync(0,'utf8'));
+        const sources = statements.map(statement => {
+          const problem = validateProblem({id:'subject',statement,imports:['Init'],opens:[]});
+          return renderStandalone(problem,'cases a <;> cases b <;> decide',500000);
+        });
+        process.stdout.write(JSON.stringify(sources));
+    """
+    contents = subprocess.check_output(['node','--input-type=module','-e',script],
+                 input=json.dumps([p['lean'] for p in cases]),text=True,cwd=HERE.parent)
+    return {p['name']: sha(text) for p,text in zip(cases,json.loads(contents))}
+
+
 def compare(wide, logs):
     cases = [r for _,r in rows()]
     names = {p['name'] for p in cases}
@@ -46,6 +64,7 @@ def compare(wide, logs):
     require({v['name'] for v in wide} == names, 'missing/extra Rust run')
     indexed = {v['name']: v for v in wide}
     runs = collect(logs, names)
+    proofs = proof_sources(cases)
     spec_template = (HERE/'anneal/Spec.lean').read_text()
     for p in cases:
         name = p['name']
@@ -64,6 +83,9 @@ def compare(wide, logs):
                 name+' expected outputs')
         require(finite['mismatches'] == diff and finite['points'] == 65536 and
                 finite['wide'] == rust['wide'], name+' finite')
+        require(proofs[name] == fva['proof'], name+' Lean source')
+        for digest in (ann['receipt'],rt['theorem' if good else 'diagnostic']):
+            require(re.fullmatch('[0-9a-f]{64}',digest), name+' malformed digest')
         require((fva['status'], fva['checks']) == (('ADMITTED',2) if good else ('REJECTED',1)), name+' FVA')
         spec = spec_template
         for key, v in zip(('FF','FT','TF','TT'), p['expected']):
