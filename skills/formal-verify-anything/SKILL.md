@@ -24,6 +24,7 @@ exclude a line, and tell the user when you find it.
 | `fva_doctor` | Once per session. If it reports `NOT_READY`, show the user each remedy. The Mathlib cache is a large download (about 6 GB), so ask before you run `prepare`. It also returns `cli`, the exact command prefix for this install. |
 | `fva_write_model` | Write or replace a definitions-only model. It builds the model and returns Lean's messages. |
 | `fva_read_model` | Read a model back, with its hash. |
+| `fva_refute` | Tests a statement on generated values and returns the values that break it. Use it before you try to prove a property. It is a search, never evidence. |
 | `fva_check` | Your interactive loop. Send the theorem and a partial proof. You get `OPEN` with the remaining goals, `CLOSED`, or `ERROR` with messages located by proof line. Send an empty proof to see the first goal. |
 | `fva_solve` | The built-in bounded search. It finds easy proofs, such as concrete computations, at no model cost. |
 | `fva_verify` | The final gate: two fresh compilations, then a separate process that replays the proof through the kernel and decides. It writes a receipt. Pass `exportDir` to copy the proof, receipt and model into the user's project. Pass `role: "counterexample"` for a theorem that shows the model breaking a rule. |
@@ -107,15 +108,22 @@ nothing. Prove one witness where it helps.
 
 ### 4. Prove
 
-1. Try `fva_solve` first. It often proves concrete computations.
-2. Call `fva_check` with an empty proof to see the goal. Build the proof one
+1. Call `fva_refute` on each property first. It can find the bug in one call and
+   save a proof attempt that cannot work. It needs a statement that Lean can
+   evaluate, so quantify over plain values. For a stateful class, define
+   `run : List (Nat × Nat) → State` in the model, where each pair is a step code
+   and an argument, and state the property about `run steps` for every `steps`.
+   `NONE_FOUND` proves nothing. `COUNTEREXAMPLE` is a lead: prove it with
+   `fva_verify` and role `counterexample`, then reproduce it on the real code.
+2. Try `fva_solve`. It often proves concrete computations.
+3. Call `fva_check` with an empty proof to see the goal. Build the proof one
    tactic at a time and read the goals after each step.
-3. For safety, use `induction reach with` and then `cases step with`. Take the
+4. For safety, use `induction reach with` and then `cases step with`. Take the
    constructor names from your model; read it again if you are not sure.
-4. When a case fails, read the goal. It shows you either a missing invariant
+5. When a case fails, read the goal. It shows you either a missing invariant
    or a real counterexample. Strengthen the invariant, or build the
    counterexample as a concrete call sequence.
-5. Call `fva_verify` on each finished proof with `exportDir` set to a directory
+6. Call `fva_verify` on each finished proof with `exportDir` set to a directory
    in the user's project, for example `<project>/formal-verification/<target>`.
 
 Proof text rules: one tactic per line, no comments, no `#`, and no `def`,

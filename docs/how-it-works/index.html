@@ -77,20 +77,20 @@
   </div>
 
   <h2>How the kernel decides</h2>
-  <p>A locally closed proof is only a candidate. It is accepted after two fresh standalone compiler runs succeed, the original declaration is unchanged, and an audit of the theorem in Lean's checked kernel environment follows every transitive dependency. The audit allows only Lean's usual foundational axioms: <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+  <p>A locally closed proof is only a candidate. It must first compile twice in fresh standalone Lean processes. A third process, which never runs the proof, then replays the exported proof terms through the kernel, checks that they prove the original statement, and follows every transitive dependency. Only that process can accept the proof. It allows only Lean's usual foundational axioms: <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
   <p>The final gate rejects <code>sorry</code>, <code>admit</code>, new axioms, declaration injection, arbitrary elaborator commands and compiler-trust shortcuts. The only warning it tolerates is Lean's exact unused-variable message, which stays visible in the receipt. If the gate rejects a candidate, search resumes with the remaining budget and the compiler's feedback, and can repair an earlier sibling or change the decomposition.</p>
 
   <h2>Fresh processes or a persistent worker</h2>
   <p>By default every exploration call starts a fresh Lean process. With <code>--compiler worker</code>, a persistent Lean process keeps Mathlib loaded and starts a clean elaboration state for each candidate. In one measured workflow it finished the same proof in 17.0 seconds instead of 41.8, using more memory. Both final checks still run in fresh processes.</p>
 
   <h2>What it does not promise</h2>
-  <p>This is bounded search. Running out of budget does not show that a theorem is false or unprovable. Lean, the pinned Mathlib artifacts, the observation bridge and any proposer command you configure are trusted; the runner is not an operating-system sandbox. Process cleanup is tested on Linux and macOS.</p>
+  <p>This is bounded search. Running out of budget does not show that a theorem is false or unprovable. Lean, the pinned Mathlib artifacts, the observation bridge and any proposer command you configure are trusted. Every Lean process that reads a proof or a model runs in an operating-system sandbox, with no network and one writable folder: <code>sandbox-exec</code> on macOS and Bubblewrap on Linux. There is no sandbox on Windows, and Lean does not start without one unless you turn that rule off. Process cleanup is tested on Linux and macOS.</p>
   <p class="note">The <a href="https://github.com/allsmog/Formal-Verify-Anything/blob/main/formal/docs/search.md">search and repair reference</a> and the <a href="https://github.com/allsmog/Formal-Verify-Anything/blob/main/formal/README.md">runtime README</a> cover every option in detail.</p>
 </div>
   </main>
   <footer class="site">
     <div class="wrap footer-grid">
-      <p>Formal Verify Anything is open source under the MIT license.</p>
+      <p>Formal Verify Anything 0.4.0 (preview) · MIT license<br><small>fva.review.cli/1 · fva.review.bundle/1</small></p>
       <ul>
         <li><a href="https://github.com/allsmog/Formal-Verify-Anything">Source on GitHub</a></li>
         <li><a href="https://github.com/allsmog/Formal-Verify-Anything/releases">Releases</a></li>

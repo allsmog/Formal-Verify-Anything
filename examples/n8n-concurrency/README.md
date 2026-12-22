@@ -9,6 +9,9 @@ n8n uses this queue to cap how many production executions run at the same time
 The proofs found a defect. When n8n stops or deletes an execution that is still
 **waiting** in the queue, `remove()` also starts the next waiting execution. No
 running slot became free, so the queue now runs more executions than its limit.
+The same defect was reported separately as
+[n8n-io/n8n#44720](https://github.com/n8n-io/n8n/issues/44720) on November 20,
+2026.
 
 ## The model
 

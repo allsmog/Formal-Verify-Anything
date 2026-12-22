@@ -1,22 +1,27 @@
-<!--{"title": "Prove no SQL injection in your repository | Formal Verify Anything", "description": "Extract a SQL query model from your repository, cross-check file:line provenance, and verify no-injection claims in Lean 4.", "path": "/guides/prove-no-sqli-in-your-repo/"}-->
+<!--{"title": "Prove a query model has no SQL injection | Formal Verify Anything", "description": "Extract a SQL query model from your repository, run a lexical check of its file:line provenance, and prove no-injection claims about the model in Lean 4.", "path": "/guides/prove-no-sqli-in-your-repo/"}-->
 <div class="prose page-head">
-  <h1>Prove no SQL injection in your repo</h1>
-  <p>Model your database query builders in Lean 4, check every sink against your source files, and verify the claim in the Lean kernel.</p>
+  <h1>Prove a query model has no SQL injection</h1>
+  <p>Model your database query builders in Lean 4, check the listed database calls against your source files, and verify the claim about the model in the Lean kernel. You confirm that the model matches the code.</p>
 </div>
 
 <div class="prose">
+  <h2>The short way: ask your agent</h2>
+  <p>With the <a href="../use-it-with-your-agent/">plugin or MCP server</a> connected, ask from your own project: <em>Use Formal Verify Anything to check whether src/orders.mjs has a SQL injection.</em> The agent follows the steps below with the FVA tools. The rest of this page does the same by hand.</p>
+
   <h2>1. Extract a query model and provenance</h2>
   <p>Point your coding agent at the database query code in your repository. Ask it to produce three files using the shared definitions in <code>FormalVerify/Security/Sql.lean</code>:</p>
   <ul>
     <li><strong>A definitions-only Lean model</strong> (for example <code>FormalVerify/UserModels/MyAppModel.lean</code>) mapping each endpoint and helper function to <code>QueryCall</code> values built from <code>SqlPart.literal</code>, <code>SqlPart.placeholder</code>, and <code>SqlPart.interpolated</code>.</li>
-    <li><strong>A provenance file</strong> (<code>my-app.provenance.json</code>) listing SHA-256 hashes of every source file and model file, every database execution sink with its <code>file:line</code>, snippet, Lean symbol, and binding mode (<code>parameterized</code>, <code>interpolated</code>, or <code>allowlist</code>), plus explicit exclusions and assumptions.</li>
+    <li><strong>A provenance file</strong> (<code>my-app.provenance.json</code>) listing SHA-256 hashes of every source file and model file, every database execution sink with its <code>file:line</code>, snippet, Lean symbol, and binding mode (<code>parameterized</code>, <code>interpolated</code>, or <code>allowlist</code>), plus explicit exclusions and assumptions. Set <code>claim</code> to <code>no-injection</code> (the default) or <code>counterexample</code>.</li>
     <li><strong>A problem manifest</strong> (<code>my-app-sqli.json</code>) stating the universal claim (<code>∀ ep req, ¬ hasInjectedClause (appQuery ep req)</code>) or an existential counterexample (<code>∃ ep req, hasInjectedClause (appQuery ep req)</code>), with <code>provenance.trustedModelPath</code> and <code>provenance.trustedModelSha256</code>.</li>
   </ul>
   <p>See <a href="https://github.com/allsmog/Formal-Verify-Anything/tree/main/examples/security/sqli">examples/security/sqli/</a> for a complete vulnerable and fixed Node.js + SQLite store example.</p>
 
-  <h2>2. Cross-check the model against the source</h2>
-<pre><code>node formal/src/cli.mjs check-model path/to/my-app.provenance.json</code></pre>
-  <p><code>check-model</code> verifies file SHA-256 hashes, checks that every recorded <code>file:line</code> matches its snippet, confirms each Lean symbol exists as a definition, rejects <code>theorem</code>, <code>lemma</code>, <code>axiom</code>, or <code>sorry</code> in the model file, scans the listed source files for unmodeled database sinks, and flags template interpolation or string concatenation at sinks marked <code>parameterized</code>.</p>
+  <h2>2. Run the lexical check</h2>
+<pre><code>node formal/src/cli.mjs check-model path/to/my-app.provenance.json --project path/to/my-app</code></pre>
+  <p>Source paths in the manifest are relative to <code>--project</code>, by default the manifest's folder. The model file is relative to the FVA checkout.</p>
+  <p><code>check-model</code> verifies file SHA-256 hashes, checks that every recorded <code>file:line</code> matches its snippet, confirms each Lean symbol exists as a definition, rejects <code>theorem</code>, <code>lemma</code>, <code>axiom</code>, or <code>sorry</code> in the model file, and scans the listed source files for database calls that the manifest does not mention.</p>
+  <p>For a <code>no-injection</code> claim it also fails when a <code>parameterized</code> sink has a SQL argument that is not a plain string literal, when an <code>allowlist</code> sink interpolates anything except a <code>const</code> with only string-literal outcomes, when a sink is <code>interpolated</code>, and when the database handle is used in a way the check cannot follow. You can exclude such a line with a reason, and then a person must review it.</p>
 
   <h2>3. Compile the model and run proof search</h2>
 <pre><code>lake build FormalVerify.UserModels.MyAppModel
@@ -29,8 +34,9 @@ node formal/src/cli.mjs solve path/to/my-app-sqli.json \
 <pre><code>node formal/src/cli.mjs verify path/to/my-app-sqli.json \
   .fva/runs/.../sqli_no_injection.lean \
   --allow-model FormalVerify.UserModels.MyAppModel</code></pre>
-  <p>Verification compiles a read-only snapshot in a fresh Lean process and runs the kernel dependency audit, allowing only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.</p>
+  <p>Verification compiles a read-only snapshot in a fresh sandboxed Lean process, and a second process replays the proof through the kernel, allowing only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.</p>
 
   <h2>What this proves and what it assumes</h2>
-  <p>A passing proof establishes that no modeled request introduces an injected SQL clause <strong>in the extracted Lean model</strong>. It does not verify the JavaScript or application runtime, the database driver, or the SQLite or SQL parser. <code>check-model</code> catches missing sinks, stale hashes, wrong line numbers, and direct interpolation at claimed parameterized sinks, while cross-file dataflow equivalence still requires reviewing the provenance table.</p>
+  <p>A passing proof establishes that no modeled request introduces an injected SQL clause <strong>in the extracted Lean model</strong>. It does not verify the JavaScript or application runtime, the database driver, or the SQLite or SQL parser.</p>
+  <p><strong>A person must confirm that the model matches the code.</strong> <code>check-model</code> reads the listed files as text. It does not follow data between files, it only warns about script files that the manifest leaves out, and it accepts exclusions on the author's word. A passing check does not prove that the application is free of SQL injection.</p>
 </div>

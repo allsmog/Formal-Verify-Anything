@@ -50,6 +50,8 @@ export function renderComparison(evaluation, reportDir, projectRoot) {
     '| --- | ---: |',
     ...Object.entries(evaluation.sharedBudget).map(([key, value]) => `| ${cell(key)} | ${cell(value)} |`),
     '',
+    'Codex has one more limit: each request is stopped after 60 seconds, which the results list as `provider_timeout`. The deterministic policy is a fixed list of simple tactics and splits.',
+    '',
     `Exploration compiler: \`${cell(evaluation.compilerMode)}\`. Model-token admission allowance per Codex invocation: **${evaluation.modelTokenBudget}**; deterministic allowance: **0**. This is not a provider billing cap: an already-running request can exceed the remaining allowance; its actual usage is still charged and its proposals are rejected.`,
     `Requested model: ${evaluation.modelRequest ? `\`${cell(evaluation.modelRequest)}\`` : 'the configured Codex default; resolved identity is recorded where reported by the provider'}.`,
     '',

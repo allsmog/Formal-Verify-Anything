@@ -1,0 +1,36 @@
+{
+  "product": "0.4.0",
+  "channel": "preview",
+  "package": "0.2.0",
+  "server": "0.5.0",
+  "plugin": "0.5.0",
+  "protocols": {
+    "cli": "fva.review.cli/1",
+    "bundle": "fva.review.bundle/1",
+    "mcp": [
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ]
+  },
+  "clients": {
+    "stdio": "negotiated",
+    "agentRegistration": "opt-in"
+  },
+  "node": "24.22.1",
+  "lean": "leanprover/lean4:v4.24.0",
+  "providers": {
+    "finite": {
+      "version": "1",
+      "scope": "queue-model"
+    },
+    "anneal": {
+      "revision": "5dfc2027737adab6685d99bdaa37ea2b63fb5503",
+      "leanToolchain": "leanprover/lean4:v4.35.0",
+      "target": "x86_64-unknown-linux-gnu",
+      "imageDigest": null,
+      "qualification": "planned"
+    }
+  }
+}

@@ -25,6 +25,22 @@ uses `~/.formal-verify-anything/workspace`. Set `FVA_ROOT` to use another folder
 CLI follows the same rule. `fva_doctor` returns `root` and `cli`, the exact command
 prefix for this install.
 
+## Counterexample search
+
+`fva_refute` tests a statement on generated values with Plausible, a Lean library that
+Mathlib already includes. It takes the same problem object as `fva_check`, and optional
+`setup` tactics, `tests` (1000), `maxSize` (100) and `seed` (1).
+
+| Status | Meaning |
+| --- | --- |
+| `COUNTEREXAMPLE` | These values break the statement. Prove it with `fva_verify` and role `counterexample`. |
+| `NONE_FOUND` | No tried value breaks it. This proves nothing. |
+| `GAVE_UP` | The hypotheses almost never held, so little was tested. |
+| `NOT_TESTABLE` | Lean cannot evaluate the statement, for example an existential. |
+| `TIMEOUT`, `ERROR` | The search did not finish, or the statement did not elaborate. |
+
+The search is never sealed in the ledger, and the filing gate cannot cite it.
+
 ## Problems and proofs
 
 A problem is the same object as in a manifest:
@@ -153,3 +169,13 @@ reproduction. A proof record counts only if it was made with the
   exits 1 on any case whose tier or readiness changed.
 - `node formal/scripts/mutate-gate.mjs` flips one operator at a time in the gate,
   ledger and evidence code and reports any mutant the tests do not kill.
+
+## Opt-in offline review
+
+Set `FVA_REVIEW_ROOT` to an absolute, host-controlled directory of review bundles. Place each package in a direct child directory with a short alphanumeric ID (hyphen and underscore may follow the first character). Keep this registry separate from candidate-controlled files. Without this option the tool list stays unchanged.
+
+- `fva_inspect` takes `{"bundleId":"case01"}`.
+- `fva_explain` takes `{"receiptId":"case01"}`.
+- `fva_replay` takes `{"receiptId":"case01","profile":"finite-local"}` and returns a plan.
+
+The host maps these names to directories. Use the returned receipt digest to pin the actual record. The interface refuses execution, arbitrary paths, grants and custom profiles. Review tools return bounded summaries. Producer text is untrusted data. No tool approves a contract. Keep write access to the local trust store outside agent processes.

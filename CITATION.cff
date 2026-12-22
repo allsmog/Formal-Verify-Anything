@@ -8,12 +8,14 @@ authors:
 repository-code: "https://github.com/allsmog/Formal-Verify-Anything"
 url: "https://github.com/allsmog/Formal-Verify-Anything"
 abstract: >-
-  Automated theorem proving for Lean 4 and Mathlib. An LLM proposer (through
-  the Codex CLI) or a deterministic tactic policy suggests proof steps, Lean
-  checks every step, and a proof is accepted only after two fresh
-  compilations and a kernel dependency audit. Includes miniF2F benchmarks
+  Automated theorem proving for Lean 4 and Mathlib. A coding agent
+  (over MCP), an LLM proposer (through the Claude or Codex CLI) or a
+  deterministic tactic policy suggests proof steps, Lean checks every step,
+  and a proof is accepted only after two fresh compilations and a separate
+  process that replays it through the kernel. Includes miniF2F benchmarks
   with complete search traces, an atomic-token security model, and a SQL
-  injection example that checks a code model against its source.
+  injection example that proves properties of a query model and ties the
+  model to source lines with a lexical check.
 keywords:
   - Lean 4
   - Mathlib
@@ -25,5 +27,4 @@ keywords:
   - miniF2F
   - SQL injection
 license: MIT
-version: 0.3.1
-date-released: "2026-12-22"
+version: 0.4.0

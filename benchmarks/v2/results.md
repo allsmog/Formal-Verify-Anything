@@ -22,6 +22,8 @@ The order alternates by the theorem’s frozen index: deterministic first on eve
 | theoremTimeoutMs | 300000 |
 | heartbeats | 200000 |
 
+Codex has one more limit: each request is stopped after 60 seconds, which the results list as `provider_timeout`. The deterministic policy is a fixed list of simple tactics and splits.
+
 Exploration compiler: `worker`. Model-token admission allowance per Codex invocation: **50000**; deterministic allowance: **0**. This is not a provider billing cap: an already-running request can exceed the remaining allowance; its actual usage is still charged and its proposals are rejected.
 Requested model: the configured Codex default; resolved identity is recorded where reported by the provider.
 

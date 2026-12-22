@@ -47,14 +47,12 @@
 
 <div class="prose">
   <h2>1. Set up once</h2>
-  <p>Install Node.js 22 or later, Git and <a href="https://github.com/leanprover/elan">elan</a>, then build the pinned Lean project. The Mathlib cache download saves you from compiling Mathlib yourself.</p>
+  <p>Install Node.js 22 or later, Git and <a href="https://github.com/leanprover/elan">elan</a>, then build the pinned Lean project. <code>prepare</code> downloads the Mathlib cache (about 6 GB), which saves you from compiling Mathlib yourself, and builds the project.</p>
 <pre><code>git clone https://github.com/allsmog/Formal-Verify-Anything.git
 cd Formal-Verify-Anything
-npm ci --prefix formal
-lake exe cache get
-lake build
+node formal/src/cli.mjs prepare
 node formal/src/cli.mjs doctor</code></pre>
-  <p><code>doctor</code> checks the installed Lean and Lake versions against the pinned toolchain and Mathlib commit.</p>
+  <p><code>doctor</code> checks Lean, Lake, the sandbox, Mathlib and the FVA modules, and names the fix for anything that is missing.</p>
 
   <h2>2. Write the theorem as a manifest</h2>
   <p>Save a JSON file with the complete declaration up to its type, without <code>:= by</code> or a proof. The <code>id</code> must match the theorem name.</p>
@@ -82,7 +80,7 @@ node formal/src/cli.mjs doctor</code></pre>
   </main>
   <footer class="site">
     <div class="wrap footer-grid">
-      <p>Formal Verify Anything is open source under the MIT license.</p>
+      <p>Formal Verify Anything 0.4.0 (preview) · MIT license<br><small>fva.review.cli/1 · fva.review.bundle/1</small></p>
       <ul>
         <li><a href="https://github.com/allsmog/Formal-Verify-Anything">Source on GitHub</a></li>
         <li><a href="https://github.com/allsmog/Formal-Verify-Anything/releases">Releases</a></li>

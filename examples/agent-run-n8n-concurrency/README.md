@@ -1,13 +1,14 @@
 # Agent run: n8n ConcurrencyQueue
 
 This example records one run of FVA used the way the README describes: an agent
-with only the FVA MCP tools and the `formal-verify-anything` skill. Nobody gave
-it a model, a property or a proof.
+with the FVA MCP tools, the `formal-verify-anything` skill and its usual file and
+shell tools. The prompt named the property to check, the concurrency limit. It
+gave no model, formal statement or proof.
 
 ## Setup
 
 - **Agent:** Claude Code in headless mode (`claude -p`), model Claude Opus 5.5.
-- **Project:** four files from n8n-io/n8n@5ddb1317d, before the fix:
+- **Project:** four files from n8n-io/n8n@5ddb1317d, which has the bug:
   `concurrency-queue.ts`, its unit test, `concurrency-control.service.ts` and
   `concurrency-capacity-reservation.ts`.
 - **Tools:** Read, Write, Edit, Glob, Grep, Bash, Skill and the six `fva_*` MCP
@@ -23,7 +24,13 @@ it a model, a property or a proof.
   > verified proofs and write the report to formal-verification/concurrency-queue/
   > in this project. Use only this project and the fva tools.
 
-The prompt did not mention `remove()`, the bug or the fix.
+The prompt did not mention `remove()`, the bug or the fix. The unit test in the
+project asserts the faulty behavior, and the agent's report points this out.
+
+The bug was already public. It was reported as
+[n8n-io/n8n#44720](https://github.com/n8n-io/n8n/issues/44720) on November 20,
+2026, before this run. The agent could not search the web, and nothing in its
+prompt or files pointed to the report.
 
 ## Result
 
@@ -48,6 +55,7 @@ independent verifier, using the `problem.json` next to it:
 
 ```sh
 cp output/fixed_invariant/models/ConcurrencyQueue.lean ../../FormalVerify/Models/
+(cd ../.. && lake build FormalVerify.Models.ConcurrencyQueue)
 node ../../formal/src/cli.mjs verify output/fixed_invariant/problem.json output/fixed_invariant/fixed_invariant.lean
 ```
 

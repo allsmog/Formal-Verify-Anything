@@ -1,10 +1,24 @@
-<!--{"title": "Use an AI agent for Lean 4 proof search | Formal Verify Anything", "description": "Let a Codex agent propose Lean 4 proof steps, connect any model through a local command, or have a coding agent drive the proof-search CLI.", "path": "/guides/use-it-with-your-agent/"}-->
+<!--{"title": "Use an AI agent for Lean 4 proof search | Formal Verify Anything", "description": "Have Claude Code, Codex or any MCP client model your code in Lean 4 and prove or refute a claim about it, or let a model propose proof steps inside the search.", "path": "/guides/use-it-with-your-agent/"}-->
 <div class="prose page-head">
   <h1>Use it with your agent</h1>
-  <p>Agents can work at two levels: inside the search, proposing each proof step, or outside it, driving the command line for you.</p>
+  <p>Your agent reads your code, writes a Lean model of it and builds the proofs. Lean checks each step. An agent can also propose steps inside the built-in search.</p>
 </div>
 
 <div class="prose">
+  <h2>Connect your agent</h2>
+  <p>In Claude Code, install the plugin. It brings the MCP server and the skill.</p>
+<pre><code>/plugin marketplace add allsmog/Formal-Verify-Anything
+/plugin install formal-verify-anything --marketplace allsmog/Formal-Verify-Anything</code></pre>
+  <p>From a checkout, for Claude Code, Codex or another MCP client, print the plan first and then apply it:</p>
+<pre><code>node formal/src/cli.mjs prepare
+node formal/src/cli.mjs setup --agent claude
+node formal/src/cli.mjs setup --agent claude --apply</code></pre>
+  <p>You need Node.js 22 or later, Git and <a href="https://github.com/leanprover/elan">elan</a>. <code>prepare</code> downloads the Mathlib cache, about 6 GB. With the plugin, <code>fva_doctor</code> gives your agent the exact command.</p>
+  <p>Restart the agent and ask, from your own project:</p>
+<pre><code>Use Formal Verify Anything to check whether src/orders.mjs has a SQL injection.
+Prove the queries safe, or find a counterexample and confirm it against the real code.</code></pre>
+  <p>The proof is about the model your agent wrote. A person must confirm that the model matches the code.</p>
+
   <h2>Let Codex propose the steps</h2>
   <p>Authenticate the Codex CLI with a ChatGPT login or an API key, check the setup, then search with the Codex proposer.</p>
 <pre><code>codex login
@@ -36,5 +50,5 @@ node formal/src/cli.mjs solve benchmarks/tier1.json \
 accepted proof, the attempts it pruned, and the kernel audit.</code></pre>
 
   <h2>Who has the final word</h2>
-  <p>Whatever proposes the steps, the same gate applies: two fresh compilations and a kernel audit of every dependency. An agent's confidence never turns into an accepted proof by itself.</p>
+  <p>Whatever proposes the steps, the same gate applies: two fresh compilations and a separate kernel replay that audits every dependency. An agent's confidence never turns into an accepted proof by itself.</p>
 </div>
