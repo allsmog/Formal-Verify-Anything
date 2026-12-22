@@ -10,6 +10,7 @@ import { solveTheorem } from '../../formal/src/engine.mjs';
 import { assessFinal } from '../../formal/src/compiler.mjs';
 import { deterministicProposer } from '../../formal/src/proposers.mjs';
 import { sha256, validateProblem, validateStandalone } from '../../formal/src/guard.mjs';
+import { isMain } from '../../formal/src/main.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 const exampleRoot = path.join(projectRoot, 'examples/n8n-concurrency');
@@ -208,7 +209,7 @@ async function run(outputDir) {
   return report;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length && (args.length !== 2 || args[0] !== '--out')) {
     process.stderr.write('Usage: node examples/n8n-concurrency/run.mjs [--out NEW_DIRECTORY]\n');

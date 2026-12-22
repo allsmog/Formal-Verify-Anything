@@ -1,13 +1,16 @@
-import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile, rename, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { Budget, canonicalDigest } from './support.mjs';
-import { compileLean, observationFor, assessFinal, FINAL_VALIDATION_POLICY } from './compiler.mjs';
-import { validateProblem, validateTactic, sourcePrefix, renderStandalone, validateStandalone, GuardError } from './guard.mjs';
+import { compileLean, observationFor, assessBoundFinal, FINAL_VALIDATION_POLICY } from './compiler.mjs';
+import { replayProof } from './kernel-replay.mjs';
+import { validateProblem, validateTactic, sourcePrefix, renderStandalone, boundFinalSource, validateStandalone, GuardError } from './guard.mjs';
 import { deterministicProposer } from './proposers.mjs';
 
-export const ENGINE_VERSION = 'fva-search-v2';
+export const ENGINE_VERSION = 'fva-search-v3';
+export const SYNTHETIC_POLICY = 'synthetic-fixture-no-lean';
 export const DEFAULT_BUDGET = Object.freeze({
   maxCompilerCalls: 64, maxSteps: 64, maxProposalRounds: 3, maxDepth: 8, callTimeoutMs: 30000,
   theoremTimeoutMs: 300000, heartbeats: 200000, maxModelTokens: 0,
@@ -78,8 +81,12 @@ function goalFingerprint(goal) {
  *   { compile(request), close() }, engine-owned and closed in finally.
  * Requests contain exact source/sourceFile, kind, nodeId, projectRoot and
  * remaining timeout/output limits. Results have compileLean's result shape.
- * These backends never receive final/recheck requests: those always use two
- * fresh CLI compileLean invocations and the independent kernel audit.
+ * These backends never receive final/recheck requests: those use two fresh
+ * compileLean processes and then the separate kernel replay, which decides.
+ *
+ * syntheticFinal: { compile, replay } replaces those checks for offline fixtures.
+ * Its results carry SYNTHETIC_POLICY in place of the real policy, so no reader can
+ * take them for proofs.
  * An optional suspend() releases cached worker resources before each final
  * candidate; the same session remains reusable if final validation backtracks.
  * A failed engine-owned cleanup leaves a non-enumerable
@@ -87,7 +94,7 @@ function goalFingerprint(goal) {
  */
 export async function solveTheorem(input, options = {}) {
   const start = performance.now();
-  const problem = validateProblem(input);
+  const problem = validateProblem(input, { allowedModels: options.allowedModels });
   const config = { ...DEFAULT_BUDGET, ...options };
   for (const key of Object.keys(DEFAULT_BUDGET)) {
     if (!Number.isSafeInteger(config[key]) || config[key] < (['maxModelTokens', 'maxDepth'].includes(key) ? 0 : 1))
@@ -98,6 +105,11 @@ export async function solveTheorem(input, options = {}) {
     throw new TypeError('maxOutputBytes must be a positive safe integer');
   const injected = ['explorationSession', 'explorationCompiler', 'explorationSessionFactory']
     .filter(key => options[key] !== undefined);
+  const synthetic = options.syntheticFinal;
+  if (synthetic !== undefined && (typeof synthetic?.compile !== 'function' || typeof synthetic?.replay !== 'function'))
+    throw new TypeError('syntheticFinal needs compile and replay functions');
+  const finalCompile = synthetic?.compile ?? compileLean, finalReplay = synthetic?.replay ?? replayProof;
+  const validationPolicy = synthetic ? SYNTHETIC_POLICY : FINAL_VALIDATION_POLICY;
   if (injected.length > 1) throw new TypeError('Select only one exploration compiler or session');
   if (options.explorationSession !== undefined && typeof options.explorationSession?.compile !== 'function')
     throw new TypeError('explorationSession.compile must be a function');
@@ -148,7 +160,7 @@ export async function solveTheorem(input, options = {}) {
     return explorationSession;
   }
 
-  async function compileSource(source, kind, nodeId, search = true) {
+  async function compileSource(source, kind, nodeId, search = true, exportFile = undefined) {
     // Search must leave room for both independent checks. Rejected complete
     // candidates consume the same budget, then search can resume if it fits.
     if (search && compilerBudget.remaining <= 2) { stop('compiler_budget'); return null; }
@@ -166,7 +178,7 @@ export async function solveTheorem(input, options = {}) {
       const session = search ? await sessionForExploration() : null;
       result = session
         ? await session.compile({ ...compileOptions, projectRoot, sourceFile: recordedPath(filename), source, kind, nodeId })
-        : await compileLean(projectRoot, recordedPath(filename), compileOptions);
+        : await (search ? compileLean : finalCompile)(projectRoot, recordedPath(filename), { ...compileOptions, exportFile });
       if (!result || typeof result.stdout !== 'string' || typeof result.stderr !== 'string' ||
           !['diagnostics', 'states', 'closed', 'audits', 'unparsed'].every(key => Array.isArray(result[key])))
         throw Object.assign(new Error('Exploration compiler returned an invalid result'), { code: 'exploration_protocol' });
@@ -179,7 +191,7 @@ export async function solveTheorem(input, options = {}) {
     }
     const entry = { ...result, sequence: compilerBudget.used, kind, nodeId, sourceFile: recordedPath(filename),
       sourceHash: canonicalDigest(source),
-      backend: search && injected.length ? (result.backend ?? 'injected-exploration') : 'fresh-lean-cli' };
+      backend: search && injected.length ? (result.backend ?? 'injected-exploration') : !search && synthetic ? 'synthetic-final' : 'fresh-lean-cli' };
     entry.evidenceId = `ev_${canonicalDigest({ source, exitCode: result.exitCode,
       stdout: result.stdout, stderr: result.stderr, timedOut: result.timedOut })}`;
     attempts.push(entry);
@@ -211,7 +223,7 @@ export async function solveTheorem(input, options = {}) {
 
   async function verifyComplete() {
     const candidate = { id: `c${finalCandidates.length}`, planHash: canonicalDigest(tree),
-      status: 'CHECKING', policy: FINAL_VALIDATION_POLICY, evidenceIds: [] };
+      status: 'CHECKING', policy: validationPolicy, evidenceIds: [] };
     finalCandidates.push(candidate);
     if (compilerBudget.remaining < 2) { candidate.status = 'REJECTED'; candidate.reason = 'compiler_budget'; return stop('compiler_budget'); }
     let source, guard;
@@ -244,13 +256,21 @@ export async function solveTheorem(input, options = {}) {
         candidate.explorationSuspension.elapsedMs = Math.round(performance.now() - suspensionStart);
       }
     }
+    const exports = await mkdtemp(path.join(os.tmpdir(), 'fva-export-'));
+    try { return await admitCandidate(candidate, source, guard, exports); }
+    finally { await rm(exports, { recursive: true, force: true }); }
+  }
+
+  async function admitCandidate(candidate, source, guard, exports) {
     const checks = [];
+    let exportFile;
     for (const kind of ['final', 'recheck']) {
       // Deliberately independent of every exploration injection path.
-      const compiled = await compileSource(source, kind, tree.id, false);
+      exportFile = path.join(await mkdtemp(path.join(exports, 'out-')), 'proof.txt');
+      const compiled = await compileSource(boundFinalSource(problem, source, config.heartbeats), kind, tree.id, false, exportFile);
       if (!compiled) { candidate.status = 'REJECTED'; candidate.reason = lastFailure; return false; }
       candidate.evidenceIds.push(compiled.evidenceId);
-      const assessment = assessFinal(compiled, problem.id);
+      const assessment = assessBoundFinal(compiled, problem.id);
       checks.push({ kind, evidenceId: compiled.evidenceId, ...assessment });
       candidate.checks = checks;
       if (!assessment.accepted) {
@@ -259,14 +279,23 @@ export async function solveTheorem(input, options = {}) {
         return stop(`final_${assessment.reason}`);
       }
     }
+    // The proof ran in the processes above, so their reports cannot admit it. This one never runs it.
+    if (remainingMs() <= 0) { candidate.status = 'REJECTED'; candidate.reason = 'theorem_timeout'; return stop('theorem_timeout'); }
+    const replayed = await finalReplay(projectRoot, { problem, heartbeats: config.heartbeats, exportFile }, { lake: config.lake,
+      timeoutMs: Math.max(1, Math.min(config.callTimeoutMs, Math.floor(remainingMs()))), maxOutputBytes: config.maxOutputBytes });
+    candidate.replay = replayed;
+    if (!replayed.accepted) {
+      candidate.status = 'REJECTED'; candidate.reason = replayed.reason;
+      return stop(`replay_${replayed.reason}`);
+    }
     proofFile = path.join(outputDir, `${problem.id}.lean`);
     const staging = `${proofFile}.tmp`;
     await writeFile(staging, source, { flag: 'wx' });
     validateStandalone(problem, await readFile(staging, 'utf8'), config.heartbeats);
     await rename(staging, proofFile);
     verification = { ...guard, exitCode: 0, audit: checks[1].audit,
-      compileEvidence: candidate.evidenceIds, standaloneRecheck: true,
-      policy: FINAL_VALIDATION_POLICY, warnings: checks[1].permittedWarnings };
+      compileEvidence: candidate.evidenceIds, standaloneRecheck: true, replay: replayed,
+      policy: validationPolicy, warnings: checks[1].permittedWarnings };
     candidate.status = 'ACCEPTED';
     candidate.reason = null;
     firstCandidateSolved = steps === 1 && tree.children.length === 0;
@@ -455,7 +484,7 @@ export async function solveTheorem(input, options = {}) {
     await rm(path.join(outputDir, `${problem.id}.lean.tmp`), { force: true });
   }
   const result = { id: problem.id, tier: problem.tier, status, proofFile: proofFile && recordedPath(proofFile),
-    engineVersion: ENGINE_VERSION, validationPolicy: FINAL_VALIDATION_POLICY,
+    engineVersion: ENGINE_VERSION, validationPolicy,
     statementHash: problem.statementHash, provenance: problem.provenance ?? null,
     metrics: { compilerCalls: compilerBudget.used, steps, maxDepth,
       elapsedMs: Math.round(performance.now() - start), firstCandidateSolved: status === 'SOLVED' && firstCandidateSolved,

@@ -6,9 +6,9 @@ npm dependencies. The agent proposes models and proofs; Lean checks them. Only
 
 ## Register
 
-The server needs a built checkout: Lean 4.24.0, the Mathlib cache and the FVA
-bridge. See the [Quick start](../../README.md#quick-start). `fva_doctor` reports
-what is missing.
+The server needs Lean 4.24.0, the Mathlib cache and the built FVA modules.
+`fva_doctor` reports what is missing. `node formal/src/cli.mjs prepare` installs the
+cache (about 6 GB) and builds. No MCP tool downloads anything.
 
 | Client | Command |
 | --- | --- |
@@ -20,7 +20,10 @@ what is missing.
 command and copies the skill to `~/.claude/skills/formal-verify-anything`. The
 Claude Code plugin in `.claude-plugin/` does both through the plugin manager.
 
-Set `FVA_ROOT` to use a different built checkout.
+A checkout uses itself for builds, models, receipts and the ledger. A plugin install
+uses `~/.formal-verify-anything/workspace`. Set `FVA_ROOT` to use another folder. The
+CLI follows the same rule. `fva_doctor` returns `root` and `cli`, the exact command
+prefix for this install.
 
 ## Problems and proofs
 
@@ -42,7 +45,8 @@ escapes, as it does for every proposer.
 ## Models
 
 `fva_write_model` writes `FormalVerify/Models/<Name>.lean` and builds it with
-Lake. A model may hold imports of `Init`, `Std`, `Mathlib` or other models, and
+Lake. A model may hold imports of `Init`, `Std`, `Mathlib`, other models or
+`FormalVerify.Security.Sql` (definitions for query models), and
 namespaces, inductive types, structures, `def`, `abbrev`, `instance` and
 `deriving`. The model guard refuses theorems, lemmas, axioms, `sorry`, `opaque`,
 `unsafe`, `partial`, `#` commands, macros and syntax extensions, `set_option`,
@@ -60,8 +64,12 @@ whether the model matches the code. Each receipt says so and marks the model
 runs the kernel dependency audit. It writes the proof, `receipt.json` and
 `problem.json` to `.fva/receipts/<id>-<hash>/`. With `exportDir`, it also copies
 them and the models into `<exportDir>/<id>/`. To recheck a proof later, put its
-model back in `FormalVerify/Models/` and run
+model back in `FormalVerify/Models/`, build it with
+`lake build FormalVerify.Models.<Name>`, and run
 `node formal/src/cli.mjs verify problem.json <id>.lean`.
+
+The status is `VERIFIED`, `REJECTED`, or `UNAVAILABLE` when Lean could not run, ran
+out of time, or found an import that is not built. `UNAVAILABLE` says nothing about the proof.
 
 A receipt records the proof's `role`. The default is `property`: the theorem
 states that the code keeps a rule. With `role: "counterexample"`, the theorem
@@ -74,8 +82,9 @@ shows the same wrong decision.
 `fva_record_finding` takes a security finding record and an absolute
 `exportDir`. It resolves the record's counterexample receipts against
 `exportDir`, runs the filing gate, and writes `<exportDir>/findings/<id>.json`.
-The gate returns `FILEABLE`, or `HELD` with the first blocking classification and
-every reason:
+Only a version-2 finding, which cites [sealed evidence](#evidence-ledger-finding-schema-version-2),
+can pass. A version-1 record is always `HELD`, with the first blocking
+classification and every reason:
 
 | Classification | Meaning |
 | --- | --- |
@@ -87,9 +96,10 @@ every reason:
 | `NEEDS_REPRODUCTION` | No harmless reproduction against the real code with a command, an expected result and a different observed result. |
 | `NEEDS_PRIOR_ART_CHECK` | No search of advisories, changelogs and recent commits. |
 | `POSSIBLE_DUPLICATE` | The search found a possible prior report or fix. |
+| `UNSEALED_EVIDENCE` | Nothing else blocks it, but its evidence is typed into the record. Record it as version 2. |
 
 `node formal/src/cli.mjs gate <finding.json>` runs the same gate without the MCP
-server. It exits 0 for `FILEABLE` and 1 for `HELD`. The record format and the
+server. It exits 0 only for a version-2 finding that is ready to report. The record format and the
 steps that fill it are in
 [`skills/formal-verify-anything/security.md`](../../skills/formal-verify-anything/security.md).
 
@@ -100,8 +110,13 @@ Every evidence-producing tool seals a record into `<FVA_ROOT>/.fva/ledger/`:
 carries an HMAC over the record digest and the previous entry, keyed by
 `<FVA_ROOT>/.fva/ledger.key` (created on first use, mode 0600). A record's ID is
 derived from its content digest, so an edited record is a different record; an
-entry written without the key fails its MAC. `fva_ledger` (or
-`node formal/src/cli.mjs ledger verify`) checks every link, MAC and digest.
+entry written without the key fails its MAC. `head.json` seals the number of
+entries, so removing the newest ones is noticed. `fva_ledger` (or
+`node formal/src/cli.mjs ledger verify`) checks the length, every link, MAC and
+digest. While a ledger does not verify, no new entry is added and every finding is
+`NOT-ESTABLISHED`. A ledger made before head files needs one manual step after you
+have checked its entries: `node formal/src/cli.mjs ledger adopt`. Restoring an older
+copy of the whole ledger cannot be detected from these files.
 
 | Producer | Predicate | Authority | Confidence |
 | --- | --- | --- | --- |
@@ -112,20 +127,24 @@ entry written without the key fails its MAC. `fva_ledger` (or
 | `cli.mjs witness` | `fva.reproduction` | `process-execution` | `observed` (if the run completed) |
 | `fva_record_review` | `fva.review` | `agent-assertion` | `inferred` |
 
-`fva_cite_source` and `fva_search_prior_art` read only files inside the current
-directory or `FVA_SOURCE_ROOTS` (a path-delimited list).
+`fva_cite_source` and `fva_search_prior_art` read only files inside the folders
+that the client reports as open (MCP `roots`), the server's current directory, and
+`FVA_SOURCE_ROOTS` (a path-delimited list).
 
 The witness is deliberately a CLI command, not an MCP tool: an MCP tool that runs
 arbitrary commands would bypass the host's approval of shell commands. Run it from
 the agent's shell. It never uses a shell itself, records the exact argv, and with
-`--net loopback-only` runs the command in a fresh user and network namespace
-(`unshare -rn`, loopback brought up) where only 127.0.0.0/8 is reachable.
+`--net loopback-only` lets the command reach only this machine. On Linux it uses a
+fresh user and network namespace (`unshare -rn`, loopback brought up), on macOS a
+`sandbox-exec` profile that refuses other addresses and name lookups. A command
+that does not start is an error and is not recorded.
 
 A version-2 finding (`fva_record_finding` with `schemaVersion: 2`) lists claims
 and evidence IDs; the gate in `formal/src/claims.mjs` holds the requirements and
 returns `tier` (`VULNERABILITY`, `HARDENING`, `NOT-ESTABLISHED`) and `fileableAs`.
 `node formal/src/cli.mjs gate <finding.json> --replay` re-runs every cited
-reproduction. Version-1 findings are still accepted for old records.
+reproduction. A proof record counts only if it was made with the
+[kernel replay](kernel-replay.md); verify older proofs again.
 
 ## Checking the gate itself
 

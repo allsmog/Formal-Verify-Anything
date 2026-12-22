@@ -93,8 +93,8 @@ of the worker, its handshake, import work and candidate elaboration. The default
 deadline is 30 seconds; the solver passes its remaining per-call budget. Source
 text is capped at 4 MiB. Default output is capped at 1 MiB, and truncation makes
 the observation inadmissible. The process uses one Lean worker thread and Lean's
-2,048 MiB memory setting. These limits do not constitute an operating-system
-sandbox.
+2,048 MiB memory setting. The worker runs in
+the [sandbox](kernel-replay.md#sandbox) and can write no files.
 
 Timeout, crash, malformed JSON or UTF-8, an incorrect request identifier,
 inconsistent diagnostics and exit status, unexpected stderr, and excess output

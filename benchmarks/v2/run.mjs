@@ -3,10 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { loadHoldout, PROJECT_ROOT, sha256 } from './suite.mjs';
 import { renderComparison, summarize } from './report.mjs';
 import { retainCleanupOwners, settleInvocationCleanup } from './lifecycle.mjs';
+import { isMain } from '../../formal/src/main.mjs';
 
 export const SHARED_BUDGET = Object.freeze({
   maxCompilerCalls: 64,
@@ -284,7 +284,7 @@ function parseArgs(args) {
   return options;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options.help) process.stdout.write('Usage: node benchmarks/v2/run.mjs [--provider both|deterministic|codex] [--compiler worker|process] [--only ID] [--model NAME] [--max-model-tokens N]\nOnly a full paired24 run writes benchmarks/v2/results.{md,json}; v1 artifacts are never written.\n');
@@ -294,7 +294,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       else if (result.blockedProviders.length) process.exitCode = 2;
     }
   } catch (error) {
-    process.stderr.write(`${error?.stack ?? error}\n`);
+    process.stderr.write(`${process.env.FVA_DEBUG ? error?.stack ?? error : error?.message ?? error}\n`);
     process.exitCode = 1;
   }
 }

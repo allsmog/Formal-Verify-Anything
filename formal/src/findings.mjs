@@ -5,7 +5,9 @@ import { GuardError } from './guard.mjs';
 // The filing gate. A VERIFIED counterexample is a fact about a model. It becomes a
 // reportable security finding only when the attacker, the entry point, the
 // configuration, the claim and a benign reproduction all hold up. The gate does not
-// judge severity; it decides whether a finding is ready to leave the project.
+// judge severity. This is the version-1 format, whose evidence is typed into the record
+// and checked by nobody, so it can only hold a finding. Version 2 (claims.mjs) cites
+// sealed evidence and is the only format that can pass.
 
 export const FINDING_SCHEMA_VERSION = 1;
 
@@ -21,7 +23,7 @@ export const EVIDENCE_LEVELS = ['model-only', 'source-read', 'reproduced'];
 // blocking reason names the classification; the others are listed as well.
 export const CLASSIFICATIONS = [
   'NO_COUNTEREXAMPLE', 'OUT_OF_THREAT_MODEL', 'CONFIG_DEPENDENT', 'UNREACHABLE_INPUT', 'HARDENING',
-  'NEEDS_REPRODUCTION', 'NEEDS_PRIOR_ART_CHECK', 'POSSIBLE_DUPLICATE',
+  'NEEDS_REPRODUCTION', 'NEEDS_PRIOR_ART_CHECK', 'POSSIBLE_DUPLICATE', 'UNSEALED_EVIDENCE',
 ];
 
 const text = (value, field) => {
@@ -173,14 +175,16 @@ export async function gateFinding(input, { baseDir = process.cwd() } = {}) {
   if (finding.priorArt.matches.length)
     block('POSSIBLE_DUPLICATE', `Possible prior reports or fixes: ${finding.priorArt.matches.join('; ')}`);
 
+  block('UNSEALED_EVIDENCE', 'This version-1 record states its evidence instead of citing sealed records. Record the finding with schemaVersion 2 to file it.');
+
   reasons.sort((a, b) => CLASSIFICATIONS.indexOf(a.classification) - CLASSIFICATIONS.indexOf(b.classification));
-  const classification = reasons[0]?.classification ?? 'FILEABLE';
+  const classification = reasons[0].classification;
   const evidence = r.level === 'reproduced' && !reasons.some(x => x.classification === 'NEEDS_REPRODUCTION') ? 'reproduced'
     : r.level === 'source-read' ? 'source-read' : 'model-only';
   return {
-    status: classification === 'FILEABLE' ? 'FILEABLE' : 'HELD',
+    status: 'HELD',
     classification, evidence, reasons, notes, receipts, finding,
-    wording: evidence === 'reproduced' ? 'You may call this a confirmed defect.'
+    wording: evidence === 'reproduced' ? 'The record says it was reproduced. Run it through fva witness before you call it confirmed.'
       : 'Do not call this confirmed. Say "the model predicts" or "the source suggests" and name what is still unchecked.',
   };
 }

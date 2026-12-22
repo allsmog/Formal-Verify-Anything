@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-import { readFile, writeFile, mkdtemp, readdir, rm, access } from 'node:fs/promises';
+import { realpath, readFile, writeFile, mkdtemp, readdir, rm, access } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   isDefaultAdmittedImport, sha256, validateAllowedModelName,
-  validateModelDefinitionSource, validateProblem, validateStandalone,
+  validateModelDefinitionSource, validateProblem, boundFinalSource, validateStandalone,
 } from './guard.mjs';
+import { PROJECT_ROOT, syncWorkspace } from './root.mjs';
+import { isMain } from './main.mjs';
 
-const PROJECT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const EXPECTED_TOOLCHAIN = 'leanprover/lean4:v4.24.0';
 const EXPECTED_MATHLIB = 'f897ebcf72cd16f89ab4577d0c826cd14afaafc7';
 const MATHLIB_URL = 'https://github.com/leanprover-community/mathlib4.git';
@@ -19,9 +19,10 @@ const HELP = `Formal Verify Anything
 
 Usage:
   node formal/src/cli.mjs setup [--agent claude|codex|other] [--apply]
+  node formal/src/cli.mjs prepare
   node formal/src/cli.mjs mcp
   node formal/src/cli.mjs doctor [--proposer claude|codex]
-  node formal/src/cli.mjs check-model <provenance.json>
+  node formal/src/cli.mjs check-model <provenance.json> [--project DIRECTORY]
   node formal/src/cli.mjs solve <problem-or-dataset.json> [--id ID] [--out DIRECTORY]
       [--allow-model MODULE]
       [--proposer deterministic|claude|codex|command] [--compiler process|worker]
@@ -33,9 +34,9 @@ Usage:
       [--allow-model MODULE]
   node formal/src/cli.mjs gate <finding.json> [--replay]
   node formal/src/cli.mjs witness --decision accept|reject|value|gain [--gain KIND]
-      --expect PATTERN --target FILE [--net inherit|loopback-only] [--timeout-ms N]
+      --expect PATTERN [--expect-exit N] [--expect-stderr] --target FILE [--net inherit|loopback-only] [--timeout-ms N]
       [--cwd DIR] [--claim FINDING#CLAIM] -- <command> [args...]
-  node formal/src/cli.mjs ledger verify | ledger show <evidenceId>
+  node formal/src/cli.mjs ledger verify | ledger show <evidenceId> | ledger adopt
 
 solve defaults to deterministic-v2 and fresh Lean processes. Model proposers are
 explicit: claude uses the Claude Code CLI (a Claude login or ANTHROPIC_API_KEY) and
@@ -46,10 +47,14 @@ A dataset without --id runs all its entries sequentially with a fresh budget eac
 --out names a new or empty output directory; complete evidence is retained there.
 --allow-model admits one explicit user Lean model module after verifying its
 provenance hash and checking that it contains definitions only.
-check-model checks a provenance JSON file against its Lean model and source files.
-verify matches the original manifest, validates the exact scaffold, and compiles
-an immutable snapshot with the mandatory kernel-dependency audit.
-doctor checks command versions and pinned local configuration; it installs nothing.
+check-model runs a lexical check of a provenance JSON file against its Lean model
+and source files. A person must confirm that the model matches the code. Source
+paths in the file are relative to --project, by default the folder of the file.
+verify matches the original manifest, validates the exact scaffold, compiles an
+immutable snapshot in a sandbox and lets a separate kernel replay decide.
+prepare downloads the Mathlib build (about 6 GB) and builds the Lean files, once.
+doctor checks that Lean, Mathlib, the sandbox and the pins are ready. It installs and
+downloads nothing.
 With --proposer claude or codex it also checks that CLI and its authentication,
 without making a model request. Actual token usage is recorded from the provider
 CLI; the token allowance is an admission threshold, not a provider billing cap.
@@ -57,16 +62,21 @@ CLI; the token allowance is an admission threshold, not a provider billing cap.
 witness runs a reproduction without a shell, records the exact argv, the exit
 code and a digest of the output, checks the output against --expect, and seals the
 record into the evidence ledger of FVA_ROOT. Run it from your own shell, so your
-host approves the command. --net loopback-only runs it in a fresh network
-namespace where only 127.0.0.0/8 is reachable. Exit 0 when the output matched.
+host approves the command. --net loopback-only lets it
+reach only this machine (Linux and macOS). A command that does not start is an
+error and is not recorded. Exit 0 when the
+run ended with --expect-exit (default 0) and its standard output matched --expect.
+--expect-stderr matches standard error instead.
 
-ledger verify checks every link, MAC and digest of the evidence ledger.
+ledger verify checks the length, every link, MAC and digest of the evidence ledger.
+ledger adopt seals the length of a ledger made by an older version. Check its
+entries first: entries removed before that cannot be detected.
 
 gate runs the filing gate on a finding record (see skills/formal-verify-anything/
 security.md). Receipt paths in the record are resolved against the record's
 directory, or against its parent when the record is in a findings/ directory
 (where fva_record_finding stores it). It exits 0 only for FILEABLE; a HELD
-finding exits 1.
+finding exits 1. Only a version-2 finding, which cites sealed evidence, can pass.
 
 setup connects FVA to your agent: it registers the MCP server and installs the
 formal-verify-anything skill. Without --apply it only prints the plan.
@@ -74,7 +84,7 @@ mcp serves the FVA tools over stdio for an MCP client. The agent writes models a
 proofs; fva_verify is the only tool that can call a proof VERIFIED.
 
 Exit codes: 0 = all solved/verified or doctor/check-model checks pass; 1 = unsolved/rejected
-or failed check; 2 = malformed input, configuration, or invocation error.
+or failed check; 2 = malformed input or invocation, or Lean could not run (UNAVAILABLE).
 `;
 
 class CliError extends Error {
@@ -91,7 +101,7 @@ function parseArguments(argv) {
       '--max-compiler-calls', '--max-steps', '--max-depth', '--timeout-ms', '--call-timeout-ms',
       '--proposer-timeout-ms', '--max-proposal-rounds', '--heartbeats'])
     : command === 'verify' ? new Set(['--id', '--call-timeout-ms', '--allow-model'])
-    : command === 'check-model' ? new Set() : new Set(['--proposer']);
+    : command === 'check-model' ? new Set(['--project']) : new Set(['--proposer']);
   const parsed = { command, positional: [] };
   for (let i = 0; i < rest.length; i++) {
     const word = rest[i];
@@ -141,6 +151,10 @@ async function enforceAllowedModelFiles(problems, allowModel) {
     if (resolved !== PROJECT_ROOT && !resolved.startsWith(PROJECT_ROOT + path.sep)) {
       throw new CliError(`trustedModelPath escapes the project root: ${modelPath}`);
     }
+    const expectedPath = moduleName.split('.').join(path.sep) + '.lean';
+    if (path.relative(PROJECT_ROOT, resolved) !== expectedPath ||
+        await realpath(resolved) !== path.join(await realpath(PROJECT_ROOT), expectedPath))
+      throw new CliError('trustedModelPath must identify exactly the requested local module');
     const source = await readFile(resolved, 'utf8');
     const actualSha = sha256(source);
     if (actualSha !== expectedSha) {
@@ -165,12 +179,12 @@ async function doctor(args) {
   if (args['--proposer'] !== undefined && !['claude', 'codex'].includes(args['--proposer']))
     throw new CliError('doctor supports only the optional --proposer claude or --proposer codex check');
   const { runProcess } = await runtimeModule('compiler');
-  const checks = [];
-  for (const command of ['lean', 'lake']) {
+  const ready = await (await runtimeModule('tools')).doctor({ root: PROJECT_ROOT });
+  const checks = [...ready.checks];
+  for (const command of ['lake']) {
     const result = await runProcess(command, ['--version'], { cwd: PROJECT_ROOT, timeoutMs: 10000 });
     const text = (result.stdout + result.stderr).trim();
-    const matches = command === 'lean' ? /Lean \(version 4\.24\.0(?:,|\))/.test(text)
-      : /Lean version 4\.24\.0(?:\)|\s|$)/.test(text);
+    const matches = /Lean version 4\.24\.0(?:\)|\s|$)/.test(text);
     checks.push({ name: `${command} --version`, ok: result.exitCode === 0 && !result.timedOut &&
       !result.launchError && !result.truncated && matches, observed: text || result.launchError || null });
   }
@@ -212,9 +226,8 @@ async function doctor(args) {
       observed: runtimeHome, remedy: writable ? null : 'Run Codex from an environment with a writable authenticated runtime directory; a writable project alone is insufficient.' });
   }
   const ok = checks.every(check => check.ok);
-  console.log(JSON.stringify({ status: ok ? 'OK' : 'NOT_READY', projectRoot: PROJECT_ROOT,
-    scope: 'Installed command versions and local lockfile pins; proof compilation and cache completeness are not checked.',
-    checks }, null, 2));
+  console.log(JSON.stringify({ status: ok ? 'READY' : 'NOT_READY', projectRoot: PROJECT_ROOT, checks,
+    next: ok ? 'Lean is ready.' : 'Follow the remedy of each check that has ok: false.' }, null, 2));
   return ok ? 0 : 1;
 }
 
@@ -237,6 +250,7 @@ async function solve(args) {
     `${problems.length === 1 ? problems[0].id : 'batch'}-${randomUUID()}`));
   await ensureEmpty(root);
   const options = { projectRoot: PROJECT_ROOT };
+  if (args['--allow-model']) options.allowedModels = [validateAllowedModelName(args['--allow-model'])];
   const numeric = {
     '--max-compiler-calls': ['maxCompilerCalls', 3], '--max-steps': ['maxSteps', 1], '--max-depth': ['maxDepth', 0],
     '--timeout-ms': ['theoremTimeoutMs', 1], '--call-timeout-ms': ['callTimeoutMs', 1],
@@ -286,6 +300,9 @@ async function solve(args) {
     const { commandProposer } = await runtimeModule('proposers');
     options.proposer = commandProposer(argv, { timeoutMs: proposerTimeoutMs });
   }
+  // Say why before a search starts, instead of after each theorem fails.
+  const { ok, checks } = await (await runtimeModule('tools')).doctor({ root: PROJECT_ROOT }).then(r => ({ ok: r.status === 'READY', checks: r.checks }));
+  if (!ok) throw new CliError(`Lean is not ready. ${checks.filter(c => !c.ok).map(c => `${c.name}: ${c.remedy}`).join(' | ')}`);
   const results = [];
   const providerCleanup = [];
   let explorationCleanupBlocked = false;
@@ -325,7 +342,7 @@ async function solve(args) {
 }
 
 async function verify(args) {
-  const { compileLean, assessFinal } = await runtimeModule('compiler');
+  const { compileLean, assessBoundFinal, UNAVAILABLE_REASONS } = await runtimeModule('compiler');
   const { DEFAULT_BUDGET } = await runtimeModule('engine');
   const proofFile = path.resolve(args.positional[1]);
   const source = await readFile(proofFile, 'utf8');
@@ -349,23 +366,33 @@ async function verify(args) {
     return 1;
   }
   const directory = await mkdtemp(path.join(os.tmpdir(), 'fva-verify-'));
-  let result;
+  const { replayProof } = await runtimeModule('kernel-replay');
+  let result, assessment, replayed = null;
   try {
     const snapshot = path.join(directory, `${problem.id}.lean`);
-    await writeFile(snapshot, source, { flag: 'wx', mode: 0o444 });
+    await writeFile(snapshot, boundFinalSource(problem, source, heartbeats), { flag: 'wx', mode: 0o444 });
     const timeoutMs = args['--call-timeout-ms'] === undefined ? DEFAULT_BUDGET.callTimeoutMs : Number(args['--call-timeout-ms']);
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw new CliError('--call-timeout-ms must be a positive integer');
-    result = await compileLean(PROJECT_ROOT, snapshot, { timeoutMs });
+    // The proof can write only to this directory, so it cannot touch the snapshot beside it.
+    const exportFile = path.join(await mkdtemp(path.join(directory, 'out-')), 'proof.txt');
+    result = await compileLean(PROJECT_ROOT, snapshot, { timeoutMs, exportFile });
+    assessment = assessBoundFinal(result, problem.id, { allowStyle: true });
+    if (assessment.accepted) replayed = await replayProof(PROJECT_ROOT, { problem, heartbeats, exportFile }, { timeoutMs });
   } finally { await rm(directory, { recursive: true, force: true }); }
   const unchanged = await readFile(proofFile, 'utf8').then(text => text === source, () => false);
-  const assessment = assessFinal(result, problem.id);
-  const verified = unchanged && assessment.accepted;
-  console.log(JSON.stringify({ status: verified ? 'VERIFIED' : 'REJECTED', id: problem.id,
+  const verified = unchanged && assessment.accepted && replayed?.accepted === true;
+  const { replayWarnings } = await runtimeModule('kernel-replay');
+  const warnings = replayWarnings(replayed);
+  const reason = assessment.accepted ? replayed?.reason : assessment.reason;
+  const unavailable = !verified && UNAVAILABLE_REASONS.includes(reason);
+  console.log(JSON.stringify({ status: verified ? 'VERIFIED' : unavailable ? 'UNAVAILABLE' : 'REJECTED', id: problem.id,
+    ...(unavailable ? { unavailable: `Lean did not judge this proof: ${result.launchError ?? replayed?.detail ?? reason}. ${reason === 'timeout' ? 'Free some memory, then verify again.' : 'Run doctor.'}` } : {}),
+    ...(warnings.length ? { warnings } : {}),
     proofFile, ...guard, heartbeats, fileUnchanged: unchanged, exitCode: result.exitCode,
     timedOut: result.timedOut, launchError: result.launchError, truncated: result.truncated,
-    assessment,
+    assessment, replay: replayed,
     diagnostics: result.diagnostics, unparsed: result.unparsed, stderr: result.stderr }, null, 2));
-  return verified ? 0 : 1;
+  return verified ? 0 : unavailable ? 2 : 1;
 }
 
 async function gateV2(finding, fvaRoot, replayFlag) {
@@ -392,8 +419,10 @@ async function witnessCommand(args, fvaRoot) {
   const split = args.indexOf('--');
   if (split < 0) throw new CliError('witness needs -- before the command');
   const flags = args.slice(0, split), argv = args.slice(split + 1);
-  const known = new Set(['--decision', '--gain', '--expect', '--target', '--net', '--timeout-ms', '--cwd', '--claim']);
+  const known = new Set(['--decision', '--gain', '--expect', '--target', '--net', '--timeout-ms', '--cwd', '--claim', '--expect-exit']);
   const options = {};
+  const stderrAt = flags.indexOf('--expect-stderr');
+  if (stderrAt >= 0) flags.splice(stderrAt, 1);
   for (let i = 0; i < flags.length; i += 2) {
     if (!known.has(flags[i]) || flags[i + 1] === undefined) throw new CliError(`Unknown or incomplete witness option: ${flags[i]}`);
     options[flags[i]] = flags[i + 1];
@@ -403,7 +432,8 @@ async function witnessCommand(args, fvaRoot) {
   const timeout = options['--timeout-ms'] === undefined ? 120000 : Number(options['--timeout-ms']);
   const record = await witness({ argv, cwd: path.resolve(options['--cwd'] ?? process.cwd()), expect: options['--expect'],
     decision: options['--decision'], gain: options['--gain'], target: options['--target'] && path.resolve(options['--target']),
-    network: options['--net'] ?? 'inherit', timeoutMs: timeout, claimRef: options['--claim'] ?? null });
+    network: options['--net'] ?? 'inherit', timeoutMs: timeout,
+    expectExit: options['--expect-exit'] === undefined ? 0 : Number(options['--expect-exit']), expectStderr: stderrAt >= 0, claimRef: options['--claim'] ?? null });
   await (await openLedger(fvaRoot, { create: true })).append(record);
   const p = record.payload;
   console.log(JSON.stringify({ status: 'RECORDED', evidenceId: record.evidenceId, matched: p.matched, confidence: record.confidence,
@@ -414,7 +444,15 @@ async function witnessCommand(args, fvaRoot) {
 
 async function ledgerCommand(args, fvaRoot) {
   const { openLedger } = await runtimeModule('ledger');
-  const ledger = await openLedger(fvaRoot);
+  const known = (['verify', 'adopt'].includes(args[0]) && args.length === 1) || (args[0] === 'show' && args.length === 2);
+  if (!known) throw new CliError('ledger takes: verify | show <evidenceId> | adopt');
+  let ledger;
+  try { ledger = await openLedger(fvaRoot); }
+  catch (error) {
+    if (error.code !== 'empty_ledger') throw error;
+    console.log(JSON.stringify({ status: 'EMPTY', message: error.message }, null, 2));
+    return args[0] === 'show' ? 1 : 0;
+  }
   if (args[0] === 'verify' && args.length === 1) {
     const result = await ledger.verify();
     console.log(JSON.stringify({ status: result.ok ? 'INTACT' : 'DAMAGED', ...result }, null, 2));
@@ -425,20 +463,49 @@ async function ledgerCommand(args, fvaRoot) {
     console.log(JSON.stringify(got.ok ? { status: 'FOUND', record: got.record, seq: got.entry.seq } : { status: 'NOT_VALID', reason: got.reason }, null, 2));
     return got.ok ? 0 : 1;
   }
-  throw new CliError('ledger takes: verify | show <evidenceId>');
+  if (args[0] === 'adopt' && args.length === 1) {
+    console.log(JSON.stringify(await ledger.adopt(), null, 2));
+    return 0;
+  }
+  throw new CliError('ledger takes: verify | show <evidenceId> | adopt');
+}
+
+/** The only command that downloads. Lake and Lean print their own progress. */
+async function prepare() {
+  const { spawn } = await import('node:child_process');
+  const { managed } = await syncWorkspace(PROJECT_ROOT);
+  if (managed) process.stderr.write(`Using the FVA workspace ${PROJECT_ROOT}\n`);
+  for (const args of [['exe', 'cache', 'get'], ['build']]) {
+    process.stderr.write(`Running: lake ${args.join(' ')}\n`);
+    const code = await new Promise(resolve => {
+      const child = spawn('lake', args, { cwd: PROJECT_ROOT, stdio: ['ignore', 2, 2] });
+      child.on('error', error => { process.stderr.write(`Could not start lake: ${error.message}. Install elan first: https://github.com/leanprover/elan\n`); resolve(127); });
+      child.on('close', resolve);
+    });
+    if (code !== 0) throw new CliError(`lake ${args.join(' ')} failed (exit ${code}). Fix the message above, then run prepare again.`);
+  }
+  return doctor({});
 }
 
 async function checkModel(args) {
   const { checkModelProvenance } = await runtimeModule('provenance');
-  const report = await checkModelProvenance(args.positional[0], { projectRoot: PROJECT_ROOT });
+  const report = await checkModelProvenance(args.positional[0], { projectRoot: PROJECT_ROOT, cwd: process.cwd(),
+    ...(args['--project'] === undefined ? {} : { sourceBase: path.resolve(args['--project']) }) });
   console.log(JSON.stringify(report, null, 2));
   return report.ok ? 0 : 1;
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  // Every command answers --help. Words after `--` belong to the witnessed command.
+  const own = argv.slice(0, argv.includes('--') ? argv.indexOf('--') : argv.length);
+  if (['setup', 'prepare', 'gate', 'witness', 'ledger', 'mcp'].includes(argv[0]) &&
+      (own.includes('--help') || own.includes('-h'))) {
+    process.stdout.write(HELP);
+    return 0;
+  }
   if (argv[0] === 'mcp') {
     if (argv.length !== 1) throw new CliError('mcp takes no options');
-    (await runtimeModule('mcp-server')).serve();
+    await (await runtimeModule('mcp-server')).serve();
     return new Promise(() => {});
   }
   if (argv[0] === 'setup') {
@@ -447,14 +514,18 @@ export async function main(argv = process.argv.slice(2)) {
     for (let i = 0; i < rest.length; i++) {
       if (rest[i] === '--apply') apply = true;
       else if (rest[i] === '--agent' && rest[i + 1]) agent = rest[++i];
-      else throw new CliError(`Unknown setup option: ${rest[i]}`);
+      else throw new CliError(rest[i] === '--agent' ? 'Missing value for --agent: claude, codex, or other' : `Unknown setup option: ${rest[i]}`);
     }
     if (!['claude', 'codex', 'other'].includes(agent)) throw new CliError('--agent must be claude, codex, or other');
     const report = await (await runtimeModule('setup')).setup({ agent, apply });
     console.log(JSON.stringify(report, null, 2));
     return ['PLANNED', 'APPLIED'].includes(report.status) ? 0 : 1;
   }
-  const fvaRoot = path.resolve(process.env.FVA_ROOT ?? PROJECT_ROOT);
+  if (argv[0] === 'prepare') {
+    if (argv.length > 1) throw new CliError('prepare takes no arguments');
+    return prepare();
+  }
+  const fvaRoot = PROJECT_ROOT;
   if (argv[0] === 'witness') return witnessCommand(argv.slice(1), fvaRoot);
   if (argv[0] === 'ledger') return ledgerCommand(argv.slice(1), fvaRoot);
   if (argv[0] === 'gate') {
@@ -465,6 +536,7 @@ export async function main(argv = process.argv.slice(2)) {
     let finding;
     try { finding = JSON.parse(await readFile(file, 'utf8')); }
     catch (error) { throw new CliError(`cannot read ${rest[0]}: ${error.message}`); }
+    if (finding === null || typeof finding !== 'object' || Array.isArray(finding)) throw new CliError(`${rest[0]} must hold one finding object`);
     const input = finding.finding ?? finding;
     if (input?.schemaVersion === 2) return gateV2(input, fvaRoot, replayFlag);
     if (replayFlag) throw new CliError('--replay needs a version-2 finding');
@@ -475,7 +547,7 @@ export async function main(argv = process.argv.slice(2)) {
     const baseDir = path.basename(directory) === 'findings' ? path.dirname(directory) : directory;
     const result = await gateFinding(finding.finding ?? finding, { baseDir });
     console.log(JSON.stringify(result, null, 2));
-    return result.status === 'FILEABLE' ? 0 : 1;
+    return 1;
   }
   const args = parseArguments(argv);
   if (args.command === 'help') { process.stdout.write(HELP); return 0; }
@@ -485,7 +557,7 @@ export async function main(argv = process.argv.slice(2)) {
   return verify(args);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main().then(code => { process.exitCode = code; }).catch(error => {
     process.stderr.write(JSON.stringify({ status: 'ERROR', code: error.code ?? 'invalid_invocation', message: error.message }) + '\n');
     process.exitCode = 2;

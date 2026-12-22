@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { FINAL_VALIDATION_POLICY } from '../../src/compiler.mjs';
 import { makeEvidence } from '../../src/evidence.mjs';
 import { openLedger } from '../../src/ledger.mjs';
 import { citeSource, searchPriorArt } from '../../src/sources.mjs';
@@ -34,14 +35,15 @@ async function fixture(dir) {
   return {
     src, fvaRoot,
     proof: () => add(makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: 2 }, confidence: 'inferred',
-      payload: { status: 'VERIFIED', role: 'counterexample', id: 'cx', statement: 'theorem cx : True',
+      payload: { status: 'VERIFIED', validationPolicy: FINAL_VALIDATION_POLICY, role: 'counterexample', id: 'cx', statement: 'theorem cx : allow member = true',
+        modelConstants: ['FormalVerify.Models.Check.allow'], overrides: [], vacuous: false,
         models: [{ module: 'FormalVerify.Models.Check', sha256: sha256(MODEL) }], axioms: [] } })),
     link: () => citeSource({ path: 'check.ts', lineStart: 2, lineEnd: 2, quote: 'role === "admin"', sourceKind: 'code',
       about: { model: 'Check', definition: 'allow' } }, { roots, fvaRoot }).then(add),
     cite: (file, a, b, quote, sourceKind) => citeSource({ path: file, lineStart: a, lineEnd: b, quote, sourceKind }, { roots, fvaRoot }).then(add),
     run: (script, extra) => witness({ argv: [process.execPath, path.join(src, script)], cwd: src, target: path.join(src, 'check.ts'),
       timeoutMs: 10000, ...extra }).then(add),
-    review: (findingId, claim, reason, citations) => recordReview({ findingId, claim, stance: 'contradicts', reason, citations, reviewer: 'bench-reviewer' }, { root: fvaRoot }),
+    review: (findingId, claim, reason, citations, disputes) => recordReview({ findingId, claim, stance: 'contradicts', reason, citations, disputes, reviewer: 'bench-reviewer' }, { root: fvaRoot }),
     search: () => searchPriorArt({ corpus: ['advisories'], terms: ['export'] }, { roots }).then(add),
   };
 }
@@ -86,7 +88,7 @@ export const CASES = [
       const roleDoc = await w.cite('roles.md', 3, 3, 'An editor can run code in the sandbox', 'vendor-docs');
       f.evidence['attacker-below-baseline'] = [roleDoc];
       f.evidence['gain-demonstrated'] = [await w.run('sandbox.mjs', { expect: 'code ran', decision: 'gain', gain: 'host-code-execution' })];
-      await w.review(f.id, 'attacker-below-baseline', 'The role docs say an editor already runs code; the run shows nothing beyond that.', [roleDoc]); } },
+      await w.review(f.id, 'attacker-below-baseline', 'The role docs say an editor already runs code; the run shows nothing beyond that.', [roleDoc], [roleDoc]); } },
   { name: 'gain-not-reproduced', verdict: 'not-a-vulnerability', expect: { tier: 'HARDENING', fileableAs: null },
     change: async (f, w) => { f.evidence['gain-demonstrated'] = [await w.run('blocked.mjs', { expect: 'HTTP 200', decision: 'gain', gain: 'privilege-escalation' })]; } },
   { name: 'already-reported', verdict: 'duplicate', expect: { tier: 'VULNERABILITY', fileableAs: null },

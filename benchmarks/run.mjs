@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from '../formal/src/main.mjs';
 
 export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FIXED_BUDGET = Object.freeze({
@@ -317,13 +318,13 @@ function parseArgs(args) {
   return options;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options.help) process.stdout.write('Usage: node benchmarks/run.mjs [--tier all|1|2] [--only ID] [--canonical]\nRuns are diagnostic by default. --canonical runs the complete suite and writes\nbenchmarks/results.{json,md}; it refuses to replace existing published results.\n');
     else await runBenchmarks(options);
   } catch (error) {
-    process.stderr.write(`${error?.stack ?? error}\n`);
+    process.stderr.write(`${process.env.FVA_DEBUG ? error?.stack ?? error : error?.message ?? error}\n`);
     process.exitCode = 1;
   }
 }

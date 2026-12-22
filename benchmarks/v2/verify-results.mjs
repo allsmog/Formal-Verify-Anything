@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { loadHoldout, PROJECT_ROOT, sha256 } from './suite.mjs';
 import { SHARED_BUDGET } from './run.mjs';
+import { isMain } from '../../formal/src/main.mjs';
 
 const expect = (condition, message) => { if (!condition) throw new Error(message); };
 const equal = (actual, expected, message) => expect(isDeepStrictEqual(actual, expected), message);
@@ -223,23 +223,25 @@ export async function verifyResults({ projectRoot = PROJECT_ROOT, reportFile = '
     const { problem: _problem, ...proof } = item;
     if (structuralOnly) checks.push({ ...proof, status: 'RECORDED_EVIDENCE_CHECKED', independentlyCompiled: false });
     else {
-      // item.proofFile is repository-relative (checked by localArtifact), so the
-      // receipt's compiler output never records where the checkout lives.
-      const result = await compiler.compileLean(projectRoot, item.proofFile, { lake, timeoutMs });
-      const assessment = compiler.assessFinal(result, item.id);
+      const source = await readFile(path.resolve(projectRoot, item.proofFile), 'utf8');
+      const { recheckProof } = await import('../../formal/src/kernel-replay.mjs');
+      const { accepted, assessment, replay, compiler: result } = await recheckProof(projectRoot,
+        { problem: item.problem, source, heartbeats: report.sharedBudget.heartbeats }, { lake, timeoutMs });
       const after = await readFile(path.resolve(projectRoot, item.proofFile), 'utf8');
       const sourceUnchanged = sha256(after) === item.sourceHash;
-      checks.push({ ...proof, status: assessment.accepted && sourceUnchanged ? 'VERIFIED' : 'REJECTED',
-        independentlyCompiled: true, sourceUnchanged, assessment, compiler: result });
+      checks.push({ ...proof, status: accepted && sourceUnchanged ? 'VERIFIED'
+        : compiler.UNAVAILABLE_REASONS.includes(replay?.reason ?? assessment.reason) ? 'UNAVAILABLE' : 'REJECTED',
+        independentlyCompiled: true, sourceUnchanged, assessment, replay, compiler: result });
       process.stdout.write(`${proof.method}/${proof.id}: ${checks.at(-1).status}\n`);
     }
   }
   const receipt = {
     schemaVersion: 1, capturedAt, completedAt: new Date().toISOString(), reportFile: path.relative(projectRoot, reportPath),
     reportSha256: sha256(reportBytes), runId: report.runId,
-    status: structuralOnly ? 'STRUCTURAL_ONLY' : checks.every((check) => check.status === 'VERIFIED') ? 'VERIFIED' : 'REJECTED',
+    status: structuralOnly ? 'STRUCTURAL_ONLY' : checks.every((check) => check.status === 'VERIFIED') ? 'VERIFIED'
+      : checks.some((check) => check.status === 'REJECTED') ? 'REJECTED' : 'UNAVAILABLE',
     scope: structuralOnly ? 'Frozen selection, complete denominator, artifact hashes, recorded receipts, branch restoration, and usage accounting. No fresh proof compilation.'
-      : 'Complete accounting and artifact integrity plus one new standalone Lean process for every recorded SOLVED proof. Failed theorems are neither retried nor rescored.',
+      : 'Complete accounting and artifact integrity plus one fresh compilation and one separate kernel replay for every recorded SOLVED proof. Failed theorems are neither retried nor rescored.',
     accounting: { ...accounting, compilerCalls: artifacts.compilerCalls, prunedBranches: artifacts.prunedBranches },
     validationPolicy: compiler.FINAL_VALIDATION_POLICY,
     inputHashes: frozen.inputHashes, currentExecutionHashes: currentHashes, executionByteDifferences,
@@ -268,10 +270,10 @@ function parseArgs(args) {
   return options;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options.help) process.stdout.write('Usage: node benchmarks/v2/verify-results.mjs [--report PATH] [--output PATH] [--structural-only] [--lake PATH] [--timeout-ms N]\nMissing/incomplete reports always fail. By default, every SOLVED proof is independently compiled.\n');
-    else { const result = await verifyResults(options); if (result.status === 'REJECTED') process.exitCode = 1; }
+    else { const result = await verifyResults(options); if (result.status === 'REJECTED') process.exitCode = 1; else if (result.status === 'UNAVAILABLE') process.exitCode = 2; }
   } catch (error) { process.stderr.write(`${error?.stack ?? error}\n`); process.exitCode = 1; }
 }

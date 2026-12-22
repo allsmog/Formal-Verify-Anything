@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { appendFile, chmod, cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { appendFile, chmod, cp, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { GuardError } from './guard.mjs';
 import { checkEvidenceIntegrity } from './evidence.mjs';
@@ -11,6 +11,9 @@ import { checkEvidenceIntegrity } from './evidence.mjs';
 // means a forger must read the key, which an audit of the agent's actions shows.
 // The key protects provenance, not confidentiality: anyone who can read the FVA
 // root can verify, and anyone who reads the key can forge.
+// head.json holds an authenticated count of the entries, so dropping the last lines
+// of the chain is noticed. Restoring an older copy of the whole ledger, head
+// included, cannot be noticed from these files alone.
 
 const GENESIS = 'genesis';
 const LOCK_STALE_MS = 30000;
@@ -19,17 +22,26 @@ const LOCK_TIMEOUT_MS = 15000;
 const ledgerDir = root => path.join(root, '.fva', 'ledger');
 const keyFile = root => path.join(root, '.fva', 'ledger.key');
 const chainFile = root => path.join(ledgerDir(root), 'chain.jsonl');
+const headFile = root => path.join(ledgerDir(root), 'head.json');
 const recordFile = (root, id) => path.join(ledgerDir(root), 'records', `${id}.json`);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function loadKey(root, { create }) {
   try { return Buffer.from((await readFile(keyFile(root), 'utf8')).trim(), 'hex'); }
   catch (error) {
-    if (error.code !== 'ENOENT' || !create) throw new GuardError(`ledger key is missing at ${keyFile(root)}`);
+    if (error.code !== 'ENOENT') throw new GuardError(`the ledger key at ${keyFile(root)} is unreadable: ${error.message}`);
+    const found = await Promise.all([chainFile(root), headFile(root)].map(file => stat(file).catch(() => null)));
+    if (found.some(Boolean)) throw new GuardError(`the ledger key is missing at ${keyFile(root)}, so the entries of this ledger cannot be checked`);
+    if (!create) throw Object.assign(new GuardError(`No evidence is recorded in ${root} yet`), { code: 'empty_ledger' });
   }
   await mkdir(path.dirname(keyFile(root)), { recursive: true });
-  try { await writeFile(keyFile(root), randomBytes(32).toString('hex') + '\n', { flag: 'wx', mode: 0o600 }); }
-  catch (error) { if (error.code !== 'EEXIST') throw error; }
+  await withLedgerLock(root, async () => {
+    try { await writeFile(keyFile(root), randomBytes(32).toString('hex') + '\n', { flag: 'wx', mode: 0o600 }); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; return; }
+    // A new key starts a new ledger. From here on a missing head is a problem, never a fresh start.
+    const key = Buffer.from((await readFile(keyFile(root), 'utf8')).trim(), 'hex');
+    if (!(await readChain(root)).length) await writeHead(root, key, []);
+  });
   await chmod(keyFile(root), 0o600);
   return Buffer.from((await readFile(keyFile(root), 'utf8')).trim(), 'hex');
 }
@@ -49,22 +61,59 @@ async function readChain(root) {
   });
 }
 
-async function withLock(root, fn) {
-  const lock = path.join(ledgerDir(root), '.lock');
+const headMac = (key, head) => createHmac('sha256', key).update(`head\n${head.length}\n${head.last}`).digest('hex');
+
+async function writeHead(root, key, chain) {
+  const head = { version: 1, length: chain.length, last: chain.at(-1)?.mac ?? GENESIS };
+  const staging = `${headFile(root)}.${process.pid}.tmp`;
+  await writeFile(staging, JSON.stringify({ ...head, mac: headMac(key, head) }) + '\n', { mode: 0o644 });
+  await rename(staging, headFile(root));
+}
+
+/**
+ * Compare the chain with its sealed length. A chain longer than the head is fine: a
+ * crash between the two writes leaves that, and every entry has its own MAC.
+ */
+async function headProblem(root, key, chain) {
+  let head;
+  try { head = JSON.parse(await readFile(headFile(root), 'utf8')); }
+  catch (error) {
+    return error.code === 'ENOENT'
+      ? 'the ledger has no head file, so removed entries would not be noticed. If this ledger was made by an older version, check its entries and run: fva ledger adopt'
+      : 'the ledger head file is unreadable';
+  }
+  if (!Number.isSafeInteger(head?.length) || head.length < 0 || !sameMac(head.mac, headMac(key, head))) return 'the ledger head has an invalid MAC';
+  if (chain.length < head.length) return `the chain holds ${chain.length} entries but ${head.length} were sealed; entries were removed`;
+  if ((head.length ? chain[head.length - 1].mac : GENESIS) !== head.last) return `entry ${head.length} is not the one the head sealed`;
+  return null;
+}
+
+export const ledgerLockPath = root => path.join(ledgerDir(root), '.lock');
+
+/**
+ * Run fn while holding the ledger's directory lock. A lock older than staleMs is
+ * taken over, even when its directory is not empty. The lock is released when fn
+ * returns or throws, and releasing tolerates a lock another owner already
+ * removed. The options exist so tests can use short timings and observe the
+ * stale check; production callers use the defaults.
+ */
+export async function withLedgerLock(root, fn, { staleMs = LOCK_STALE_MS, timeoutMs = LOCK_TIMEOUT_MS, statLock = stat } = {}) {
+  const lock = ledgerLockPath(root);
   await mkdir(ledgerDir(root), { recursive: true });
   const started = Date.now();
   for (;;) {
     try { await mkdir(lock); break; }
     catch (error) {
       if (error.code !== 'EEXIST') throw error;
-      const age = await stat(lock).then(s => Date.now() - s.mtimeMs, () => 0);
-      if (age > LOCK_STALE_MS) { await rm(lock, { recursive: true, force: true }); continue; }
-      if (Date.now() - started > LOCK_TIMEOUT_MS) throw new GuardError('the evidence ledger is locked by another writer');
+      const age = await statLock(lock).then(s => Date.now() - s.mtimeMs, () => 0);
+      if (age > staleMs) { await rm(lock, { recursive: true, force: true }); continue; }
+      if (Date.now() - started > timeoutMs) throw new GuardError('the evidence ledger is locked by another writer');
       await sleep(25);
     }
   }
   try { return await fn(); } finally { await rm(lock, { recursive: true, force: true }); }
 }
+const withLock = (root, fn) => withLedgerLock(root, fn);
 
 /** Open the ledger of an FVA root. `create` makes the key on first use; readers never create one. */
 export async function openLedger(root, { create = false } = {}) {
@@ -75,6 +124,8 @@ export async function openLedger(root, { create = false } = {}) {
     if (problem) throw new GuardError(`refusing a damaged evidence record: ${problem}`);
     return withLock(root, async () => {
       const chain = await readChain(root);
+      const damaged = await headProblem(root, key, chain) ?? (await verifyEntries(chain)).problems[0];
+      if (damaged) throw new GuardError(`refusing to extend the evidence ledger: ${damaged}`);
       const existing = chain.find(entry => entry.evidenceId === record.evidenceId);
       if (existing) {
         if (existing.contentDigest !== record.contentDigest) throw new GuardError(`evidence ${record.evidenceId} already exists with different content`);
@@ -86,13 +137,33 @@ export async function openLedger(root, { create = false } = {}) {
       await mkdir(path.dirname(recordFile(root, record.evidenceId)), { recursive: true });
       await writeFile(recordFile(root, record.evidenceId), JSON.stringify(record, null, 2) + '\n', { flag: 'w', mode: 0o444 });
       await appendFile(chainFile(root), JSON.stringify(entry) + '\n');
+      await writeHead(root, key, [...chain, entry]);
       return { record, entry };
     });
   }
 
-  /** Walk the whole chain: every link, every MAC, every record digest. */
+  /** Walk the whole chain: the sealed length, every link, every MAC, every record digest. */
   async function verify() {
     const chain = await readChain(root);
+    const damaged = await headProblem(root, key, chain);
+    const { problems, head } = await verifyEntries(chain);
+    if (damaged) problems.unshift(damaged);
+    return { ok: problems.length === 0, length: chain.length, head, problems };
+  }
+
+  /** Seal the length of a ledger made before head files existed. A person decides this, after checking its entries. */
+  async function adopt() {
+    return withLock(root, async () => {
+      if (await stat(headFile(root)).then(() => true, () => false)) throw new GuardError('the ledger already has a head file');
+      const chain = await readChain(root);
+      const { problems, head } = await verifyEntries(chain);
+      if (problems.length) throw new GuardError(`the ledger has problems: ${problems.join('; ')}`);
+      await writeHead(root, key, chain);
+      return { ok: true, length: chain.length, head };
+    });
+  }
+
+  async function verifyEntries(chain) {
     const problems = [];
     let previous = GENESIS;
     const seen = new Set();
@@ -112,7 +183,7 @@ export async function openLedger(root, { create = false } = {}) {
       }
       previous = entry.mac;
     }
-    return { ok: problems.length === 0, length: chain.length, head: previous, problems };
+    return { problems, head: previous };
   }
 
   /** Read one record and prove it is the one the chain sealed. */
@@ -147,5 +218,5 @@ export async function openLedger(root, { create = false } = {}) {
   /** The chain entries in order. Callers read records through get(), which checks each one. */
   async function entries() { return readChain(root); }
 
-  return { append, verify, get, entries, exportTo, root };
+  return { append, verify, adopt, get, entries, exportTo, root };
 }

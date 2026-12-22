@@ -1,19 +1,23 @@
-import { access, cp, mkdir, readFile, readdir, rm, writeFile, chmod } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile, chmod } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { GuardError, renderStandalone, sha256, sourcePrefix, validateProblem, validateStandalone, validateTactic } from './guard.mjs';
-import { assessFinal, compileLean, runProcess } from './compiler.mjs';
+import { GuardError, renderStandalone, sha256, sourcePrefix, statementLinkage, validateProblem, boundFinalSource, validateStandalone, validateTactic } from './guard.mjs';
+import { FINAL_VALIDATION_POLICY, UNAVAILABLE_REASONS, assessBoundFinal, compileLean, runProcess } from './compiler.mjs';
+import { buildFreshness, replayProof, replayWarnings } from './kernel-replay.mjs';
 import { assertModelImports, MODEL_DIRECTORY, writeModel } from './models.mjs';
+import { cliCommand, missingPackages, PROJECT_ROOT, syncWorkspace } from './root.mjs';
+import { detectIsolation, UNSANDBOXED_VARIABLE } from './sandbox.mjs';
 
 // The agent-facing operations behind the MCP server. Each one returns plain JSON.
 // The agent proposes; Lean checks; only fva_verify can call a proof VERIFIED.
-export const PROJECT_ROOT = path.resolve(process.env.FVA_ROOT ?? fileURLToPath(new URL('../../', import.meta.url)));
-export const TOOL_VERSION = 2;
+export { PROJECT_ROOT };
+export const TOOL_VERSION = 3;
 const DEFAULT_HEARTBEATS = 400000;
 const CHECK_TIMEOUT_MS = 120000;
-const FINAL_TIMEOUT_MS = 180000;
+// Loading Mathlib alone can take minutes on a machine that is short of memory.
+const FINAL_TIMEOUT_MS = 300000;
 const LEAN = 'leanprover/lean4:v4.24.0';
 
 const exists = file => access(file, constants.F_OK).then(() => true, () => false);
@@ -47,21 +51,29 @@ function locate(diagnostic, prefixLines) {
 }
 
 export async function doctor({ root = PROJECT_ROOT } = {}) {
+  await syncWorkspace(root);
   const checks = [];
   const lean = await runProcess('lean', ['--version'], { cwd: root, timeoutMs: 10000 });
   checks.push({ name: 'Lean 4.24.0', ok: lean.exitCode === 0 && /version 4\.24\.0/u.test(lean.stdout),
     observed: lean.stdout.trim() || lean.launchError,
     remedy: `Install elan, then run: elan toolchain install ${LEAN}` });
-  const mathlib = await exists(path.join(root, '.lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean'));
-  checks.push({ name: 'Mathlib build cache', ok: mathlib, remedy: `cd ${root} && lake exe cache get` });
-  const bridge = await exists(path.join(root, '.lake/build/lib/lean/FormalVerify/Bridge.olean'));
-  checks.push({ name: 'FVA Lean bridge', ok: bridge, remedy: `cd ${root} && lake build` });
+  const missing = await missingPackages(root);
+  const mathlib = !missing.length && await exists(path.join(root, '.lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean'));
+  const prepare = cliCommand('prepare');
+  checks.push({ name: 'Mathlib build cache', ok: mathlib, observed: missing.length ? `not downloaded: ${missing.join(', ')}` : undefined,
+    remedy: `${prepare}   (downloads about 6 GB into ${root}; ask the user first)` });
+  const built = missing.length ? { ok: false, detail: 'not built yet' } : await buildFreshness(root, []);
+  checks.push({ name: 'FVA Lean bridge', ok: built.ok, observed: built.detail || undefined, remedy: prepare });
+  const isolation = detectIsolation();
+  checks.push({ name: 'Lean sandbox', ok: isolation !== null || process.env[UNSANDBOXED_VARIABLE] === '1', observed: isolation ?? 'none',
+    remedy: process.platform === 'linux' ? 'Install bubblewrap and allow unprivileged user namespaces' : `No sandbox works here; see formal/docs/kernel-replay.md` });
   let models = [];
   try {
     models = (await readdir(path.join(root, MODEL_DIRECTORY))).filter(x => x.endsWith('.lean')).map(x => x.slice(0, -5));
   } catch { models = []; }
   const ok = checks.every(check => check.ok);
-  return { status: ok ? 'READY' : 'NOT_READY', root, checks: checks.map(c => c.ok ? { name: c.name, ok: true, observed: c.observed } : c),
+  return { status: ok ? 'READY' : 'NOT_READY', root,
+    cli: cliCommand(), checks: checks.map(c => c.ok ? { name: c.name, ok: true, observed: c.observed } : c),
     models: models.map(name => `FormalVerify.Models.${name}`) };
 }
 
@@ -69,10 +81,12 @@ export async function writeModelTool({ name, source }, { root = PROJECT_ROOT } =
   const result = await writeModel(root, name, source);
   return { status: result.built ? 'BUILT' : 'BUILD_FAILED', module: result.module, path: result.path,
     sha256: result.sha256, messages: result.messages,
-    next: result.built ? `Import ${result.module} in a problem, then call fva_check.` : 'Fix the messages and write the model again.' };
+    next: result.built ? `Import ${result.module} in a problem, then call fva_check.`
+      : 'Nothing was saved, and any earlier version of this model is unchanged. Fix the messages and write the model again.' };
 }
 
 export async function readModelTool({ name }, { root = PROJECT_ROOT } = {}) {
+  if (typeof name !== 'string' || !/^[A-Z][A-Za-z0-9]*$/u.test(name)) throw new GuardError('A model name is one capitalized identifier, such as ConcurrencyQueue');
   const [model] = await assertModelImports(root, [`FormalVerify.Models.${name}`]);
   return { ...model, source: await readFile(path.join(root, model.path), 'utf8') };
 }
@@ -88,6 +102,12 @@ export async function check({ problem: input, proof, heartbeats }, { root = PROJ
   const models = await assertModelImports(root, problem.imports);
   const body = proofText(proof);
   const budget = heartbeatsFrom(heartbeats);
+  const built = await buildFreshness(root, problem.imports);
+  if (!built.ok) return { status: 'ERROR', id: problem.id, models: models.map(m => ({ module: m.module, sha256: m.sha256 })), goals: [],
+    errors: [{ severity: 'error', category: built.reason, proofLine: null, column: null, message: built.detail }], warnings: [],
+    next: built.reason === 'stale_build' ? 'Lean would load an outdated compiled file. Build it as the message says, or write the model again with fva_write_model.'
+      : 'Lean could not start. Run fva_doctor and follow its remedies.',
+    note: 'fva_check is exploration only. A proof counts only after fva_verify accepts it.' };
   const prefix = sourcePrefix(problem, budget);
   const prefixLines = prefix.split('\n').length - 1;
   // Lean reports the goals that a proof leaves open as one "unsolved goals" error at the
@@ -104,6 +124,7 @@ export async function check({ problem: input, proof, heartbeats }, { root = PROJ
   const openGoals = errors.filter(x => x.category === 'unsolved_goals' && /^unsolved goals/u.test(x.message) &&
     (x.start?.line ?? 0) <= prefixLines);
   const otherErrors = errors.filter(x => !openGoals.includes(x));
+  if (result.launchError) otherErrors.push({ severity: 'error', category: result.failureCode ?? 'environment', message: result.launchError, start: null });
   const status = result.timedOut ? 'TIMEOUT' : otherErrors.length ? 'ERROR' : openGoals.length ? 'OPEN'
     : result.exitCode === 0 ? 'CLOSED' : 'ERROR';
   return {
@@ -119,12 +140,14 @@ export async function check({ problem: input, proof, heartbeats }, { root = PROJ
   };
 }
 
-/** The final gate: two fresh compilations of the standalone proof and the kernel audit. */
+/** The final gate: two fresh compilations, then a separate kernel replay that decides. */
 const ROLES = ['property', 'counterexample'];
 
 export async function verify({ problem: input, proof, heartbeats, exportDir, role = 'property' }, { root = PROJECT_ROOT } = {}) {
   if (!ROLES.includes(role)) throw new GuardError('role must be "property" or "counterexample"');
+  if (exportDir !== undefined && (typeof exportDir !== 'string' || !path.isAbsolute(exportDir))) throw new GuardError('exportDir must be an absolute path');
   const problem = validateProblem(input);
+  const linkage = statementLinkage(input);
   const models = await assertModelImports(root, problem.imports);
   const body = proofText(proof);
   if (!body) throw new GuardError('fva_verify needs a complete proof');
@@ -138,27 +161,43 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
   await writeFile(proofFile, source, { flag: 'wx' });
   await chmod(proofFile, 0o444);
   const checks = [];
+  let replayed = null;
   for (const kind of ['final', 'recheck']) {
-    // Each check compiles its own read-only copy in a fresh Lean process.
+    // Each check compiles its own read-only copy in a fresh Lean process. The proof
+    // runs in that process, so the replay of its export decides, not its messages.
     const copy = await scratchFile(root, `${problem.id}-${kind}`);
+    const output = await mkdtemp(path.join(os.tmpdir(), 'fva-export-'));
     try {
-      await writeFile(copy, source, { flag: 'wx', mode: 0o444 });
-      const result = await compileLean(root, copy, { timeoutMs: FINAL_TIMEOUT_MS });
-      const assessment = assessFinal(result, problem.id);
+      await writeFile(copy, boundFinalSource(problem, source, budget), { flag: 'wx', mode: 0o444 });
+      const exportFile = path.join(output, 'proof.txt');
+      const result = await compileLean(root, copy, { timeoutMs: FINAL_TIMEOUT_MS, exportFile });
+      const assessment = assessBoundFinal(result, problem.id, { allowStyle: true });
       checks.push({ kind, exitCode: result.exitCode, accepted: assessment.accepted, reason: assessment.reason,
         audit: assessment.audit, permittedWarnings: assessment.permittedWarnings.map(x => x.message),
-        errors: result.diagnostics.filter(x => x.severity === 'error').map(x => x.message.slice(0, 2000)).slice(0, 10) });
-    } finally { await rm(copy, { force: true }); }
+        errors: [...(result.launchError ? [result.launchError] : []),
+          ...[...result.diagnostics.filter(x => x.severity === 'error'), ...assessment.rejectedWarnings].map(x => x.message.slice(0, 2000))].slice(0, 10) });
+      if (kind === 'recheck' && assessment.accepted)
+        replayed = await replayProof(root, { problem, heartbeats: budget, exportFile }, { timeoutMs: FINAL_TIMEOUT_MS });
+    } finally { await rm(copy, { force: true }); await rm(output, { recursive: true, force: true }); }
     if (!checks.at(-1).accepted) break;
   }
   const modelsAfter = await assertModelImports(root, problem.imports);
   const modelsUnchanged = JSON.stringify(models.map(m => m.sha256)) === JSON.stringify(modelsAfter.map(m => m.sha256));
-  const verified = checks.length === 2 && checks.every(c => c.accepted) && modelsUnchanged;
+  const reason = checks.at(-1).accepted ? replayed?.reason ?? null : checks.at(-1).reason;
+  const verified = checks.length === 2 && checks.every(c => c.accepted) && replayed?.accepted === true && modelsUnchanged;
   const receipt = {
-    schemaVersion: 1, tool: 'fva_verify', toolVersion: TOOL_VERSION, status: verified ? 'VERIFIED' : 'REJECTED',
+    schemaVersion: 1, tool: 'fva_verify', toolVersion: TOOL_VERSION, status: verified ? 'VERIFIED' : UNAVAILABLE_REASONS.includes(reason) ? 'UNAVAILABLE' : 'REJECTED',
+    ...(UNAVAILABLE_REASONS.includes(reason) ? { unavailable: `Lean did not judge this proof: ${checks.at(-1).errors[0] ?? replayed?.detail ?? reason}. This says nothing about the proof. ${reason === 'timeout'
+      ? 'Import fewer modules, split the proof, or free some memory, then verify again.' : 'Run fva_doctor.'}` } : {}),
     id: problem.id, statement: problem.statement, statementHash: guard.statementHash, sourceHash: guard.sourceHash,
-    imports: problem.imports, opens: problem.opens, heartbeats: budget, checks, modelsUnchanged,
-    models: models.map(m => ({ module: m.module, path: m.path, sha256: m.sha256, reviewed: false })),
+    // Explicit digest roles. sourceHash above is kept for older readers and is
+    // the proof file digest. A proof about a model never names program bytes.
+    proofSourceSha256: guard.proofSourceSha256, programSourceSha256: null, statementLinkage: linkage,
+    imports: problem.imports, opens: problem.opens, heartbeats: budget, checks, replay: replayed, modelsUnchanged,
+    // oleanSha256 is the compiled file the kernel check loaded, built from the source with this sha256.
+    models: models.map(m => ({ module: m.module, path: m.path, sha256: m.sha256,
+      oleanSha256: replayed?.artifacts.find(a => a.module === m.module)?.oleanSha256 ?? null, reviewed: false })),
+    warnings: replayWarnings(replayed),
     role,
     ...(role === 'counterexample' ? { evidence: 'model-only',
       evidenceNote: 'This proves a counterexample about the model. It is not a confirmed defect until the real code shows the same wrong decision with a harmless input. Record the finding with fva_record_finding.' } : {}),
@@ -170,11 +209,14 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
     try {
       const { makeEvidence } = await import('./evidence.mjs');
       const { openLedger } = await import('./ledger.mjs');
-      const axioms = [...new Set(checks.flatMap(c => c.audit?.axioms ?? []))].sort();
+      const axioms = [...replayed.axioms].sort();
       const record = makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: TOOL_VERSION },
         confidence: 'inferred', payload: { receiptId: path.basename(receiptDir), status: receipt.status, role, id: problem.id,
           statement: problem.statement, statementHash: guard.statementHash, sourceHash: guard.sourceHash,
-          models: receipt.models.map(m => ({ module: m.module, sha256: m.sha256 })), axioms },
+          proofSourceSha256: guard.proofSourceSha256, programSourceSha256: null,
+          models: receipt.models.map(m => ({ module: m.module, sha256: m.sha256, oleanSha256: m.oleanSha256 })), axioms,
+          modelConstants: replayed.modelConstants, overrides: replayed.overrides, vacuous: replayed.vacuous,
+          validationPolicy: FINAL_VALIDATION_POLICY, isolation: replayed.isolation },
         coverage: { complete: true, scope: 'this theorem about the models listed' },
         limitations: [role === 'counterexample' ? 'A counterexample about the model, not yet about the real code.' : 'A property of the model.'] });
       await (await openLedger(root, { create: true })).append(record);
@@ -187,7 +229,6 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
     imports: problem.imports, opens: problem.opens, statementSha256: guard.statementHash }, null, 2) + '\n');
   let exported = null;
   if (exportDir !== undefined) {
-    if (typeof exportDir !== 'string' || !path.isAbsolute(exportDir)) throw new GuardError('exportDir must be an absolute path');
     const destination = path.join(exportDir, problem.id);
     await mkdir(path.join(destination, 'models'), { recursive: true });
     await cp(receiptDir, destination, { recursive: true, force: true });
@@ -195,6 +236,54 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
     exported = destination;
   }
   return { ...receipt, proofFile: path.relative(root, proofFile), receiptFile: path.relative(root, path.join(receiptDir, 'receipt.json')), exported };
+}
+
+const SHA256_HEX = /^[0-9a-f]{64}$/u;
+const digestField = (receipt, key) => {
+  if (!Object.hasOwn(receipt, key)) return undefined;
+  const value = receipt[key];
+  if (typeof value !== 'string' || !SHA256_HEX.test(value)) throw new GuardError(`receipt ${key} must be 64 lowercase hex digits`);
+  return value;
+};
+
+/**
+ * Read the digest roles of a legacy or current proof receipt without running
+ * anything. The legacy `sourceHash` is the digest of the generated Lean proof
+ * file and maps to `proofSourceSha256` only. `programSourceSha256` names actual
+ * application bytes; an fva_verify receipt is a proof about a model, so it can
+ * carry neither a program digest nor an implementation claim. Every statement
+ * digest spelling present must agree with the exact statement bytes.
+ */
+export function readProofDigests(receipt) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) throw new GuardError('receipt must be a JSON object');
+  if (Object.hasOwn(receipt, 'tool') && receipt.tool !== 'fva_verify') throw new GuardError('not an fva_verify proof receipt');
+  const legacy = digestField(receipt, 'sourceHash');
+  const explicit = digestField(receipt, 'proofSourceSha256');
+  if (legacy !== undefined && explicit !== undefined && legacy !== explicit)
+    throw new GuardError('receipt sourceHash and proofSourceSha256 disagree');
+  const proofSourceSha256 = explicit ?? legacy ?? null;
+  if (Object.hasOwn(receipt, 'programSourceSha256') && receipt.programSourceSha256 !== null) {
+    const program = digestField(receipt, 'programSourceSha256');
+    if (program === proofSourceSha256) throw new GuardError('receipt names proof file bytes as program source bytes');
+    throw new GuardError('a proof about a model cannot carry a program source digest');
+  }
+  if (Object.hasOwn(receipt, 'implementationClaim') && receipt.implementationClaim !== false)
+    throw new GuardError('a proof about a model cannot claim the implementation');
+  let statementSha256 = null;
+  const statementKeys = ['statementHash', 'statementSha256'].filter(key => Object.hasOwn(receipt, key));
+  for (const key of statementKeys) {
+    const value = digestField(receipt, key);
+    if (statementSha256 !== null && value !== statementSha256) throw new GuardError('receipt statement digests disagree');
+    statementSha256 = value;
+  }
+  if (typeof receipt.statement === 'string' && statementSha256 !== null && sha256(receipt.statement) !== statementSha256)
+    throw new GuardError('receipt statement digest does not match the statement bytes');
+  return Object.freeze({
+    proofSourceSha256, programSourceSha256: null, statementSha256,
+    statementLinkage: statementSha256 === null ? 'unknown' : 'bound',
+    scope: 'model', implementationClaim: false,
+    legacyFieldsOnly: explicit === undefined && legacy !== undefined,
+  });
 }
 
 /** Run the built-in bounded search. It needs no model account and solves easy goals. */
@@ -229,8 +318,7 @@ export async function recordFinding({ finding, exportDir }, { root = PROJECT_ROO
   const file = path.join(directory, `${result.finding.id}.json`);
   await writeFile(file, JSON.stringify({ ...result, gatedAt: new Date().toISOString(), toolVersion: TOOL_VERSION }, null, 2) + '\n');
   return { ...result, file: path.relative(exportDir, file),
-    next: result.status === 'FILEABLE' ? 'The finding passed the filing gate. A person still decides whether to report it.'
-      : `Held as ${result.classification}. Fix what the reasons name, or report it as what it is (hardening, documentation, configuration note), not as a vulnerability.` };
+    next: `Held as ${result.classification}. Fix what the reasons name, or report it as what it is (hardening, documentation, configuration note), not as a vulnerability.` };
 }
 
 /** Gate a version-2 finding against the ledger and store the result with copies of its evidence. */
@@ -246,7 +334,7 @@ async function recordFindingV2({ finding, exportDir }, { root }) {
   const file = path.join(directory, `${result.id}.json`);
   await writeFile(file, JSON.stringify({ ...result, gatedAt: new Date().toISOString(), toolVersion: TOOL_VERSION }, null, 2) + '\n');
   return { ...result, file: path.relative(exportDir, file),
-    next: result.fileableAs ? `Ready to report as a ${result.fileableAs}. A person still decides whether to report it.`
+    next: result.fileableAs ? `Ready for a person to review as a ${result.fileableAs}. Show them every line of humanReview. They decide whether to report it.`
       : result.tier === 'NOT-ESTABLISHED' ? 'Not established yet. Add the evidence the reasons name.'
       : `A ${result.tier.toLowerCase()} finding that is not ready to report yet. Add what the readiness list names.` };
 }
@@ -271,7 +359,7 @@ export async function searchPriorArtTool(args, { root = PROJECT_ROOT } = {}) {
 }
 
 /** Record a reviewer's verdict on one claim of a finding. A contradiction blocks the claim. */
-export async function recordReview({ findingId, claim, stance, reason, citations = [], reviewer }, { root = PROJECT_ROOT } = {}) {
+export async function recordReview({ findingId, claim, stance, reason, citations = [], disputes, reviewer }, { root = PROJECT_ROOT } = {}) {
   const { CLAIMS } = await import('./claims.mjs');
   const { makeEvidence } = await import('./evidence.mjs');
   const { openLedger } = await import('./ledger.mjs');
@@ -282,14 +370,17 @@ export async function recordReview({ findingId, claim, stance, reason, citations
   if (typeof reviewer !== 'string' || !reviewer.trim()) throw new GuardError('reviewer must name the reviewing agent or person');
   if (!Array.isArray(citations) || (stance === 'contradicts' && !citations.length))
     throw new GuardError('a contradiction must cite at least one evidence record, for example a source citation');
+  // The dispute follows the evidence, so the same evidence under another finding ID stays disputed.
+  if (stance === 'contradicts' && !Array.isArray(disputes))
+    throw new GuardError('a contradiction must list in disputes the evidence IDs that the finding cites for this claim ([] only if it cites none)');
   const ledger = await openLedger(root, { create: true });
-  for (const id of citations) {
+  for (const [label, list] of [['citation', citations], ['disputed evidence', disputes ?? []]]) for (const id of list) {
     const got = await ledger.get(id);
-    if (!got.ok) throw new GuardError(`citation ${id}: ${got.reason}`);
+    if (!got.ok) throw new GuardError(`${label} ${id}: ${got.reason}`);
   }
   return record(root, makeEvidence({ predicateType: 'fva.review', producer: { tool: 'fva_record_review', toolVersion: TOOL_VERSION },
     confidence: 'inferred', claimRef: `${findingId}#${claim}`, stance,
-    payload: { reviewer: reviewer.trim(), reason: reason.trim(), citations },
+    payload: { reviewer: reviewer.trim(), reason: reason.trim(), citations, ...(disputes?.length ? { disputes } : {}) },
     limitations: ['A reviewer\'s judgement. It can block a claim; it can never satisfy one.'] }));
 }
 

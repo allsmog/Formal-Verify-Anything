@@ -87,7 +87,7 @@ test('provider startup block, invalid response and timeout retain honest usage a
     const root = await mkdtemp(path.join(os.tmpdir(), 'fva-provider-failure-'));
     try {
       const proposer = makeCodexProposer({ command: process.execPath, commandArgs: [fixture, mode, path.join(root, 'capture.json')],
-        temporaryRoot: root, timeoutMs: mode === 'timeout' ? 500 : 5000 });
+        temporaryRoot: root, timeoutMs: mode === 'timeout' ? 3000 : 15000 });
       await assert.rejects(proposer(context), error => error.code === code && error.modelTokens === tokens);
       assert.deepEqual(await readdir(root), ['capture.json']);
     } finally { await rm(root, { recursive: true, force: true }); }

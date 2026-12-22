@@ -1,4 +1,4 @@
-# Evidence fidelity: a design for REA-parity in FVA
+# Evidence fidelity: a design for tool-produced evidence in FVA
 
 Status: implemented (milestones 1-4), with the corrections in §0. Author: design round, 2026-11-30. Scope: the FVA security
 pipeline (`formal/src/findings.mjs`, `tools.mjs`, `mcp-server.mjs`, `cli.mjs`,
@@ -80,16 +80,15 @@ one vendor's verdicts on 26 reports, the current filing gate:
 6. **Rests on thin evidence.** 26 verdicts, one vendor, labels that must stay
    private.
 
-REA (Reverse Engineer Anything) does not have these problems, because of one
-architectural decision: **tools produce evidence; the agent only cites it.** An
-analysis tool returns a sealed Evidence record carrying its own authority,
+One architectural decision removes these problems: **tools produce evidence; the
+agent only cites it.** A tool returns a sealed Evidence record carrying its own authority,
 confidence, environment, and coverage. The agent writes conclusions that
 reference evidence IDs, and the system refuses to call anything verified unless
-a qualifying record backs it. This document ports that architecture to FVA.
+a qualifying record backs it. This document brings that architecture to FVA.
 
-### Parity target
+### Target
 
-| REA mechanism | FVA today | This design |
+| Mechanism | FVA today | This design |
 | --- | --- | --- |
 | Every analysis tool emits an Evidence record | Only `fva_verify` emits a receipt | §4 evidence-producing tools for source citation, reproduction, prior art |
 | Evidence carries authority / confidence / environment | Receipt has `role` + `evidence: model-only` | §3 evidence schema |
@@ -100,11 +99,11 @@ a qualifying record backs it. This document ports that architecture to FVA.
 | Mutation + conformance + evaluation suites | Unit tests only | §9 self-evaluation |
 | "observed" ≠ "inferred" ≠ "unknown" in every conclusion | Wording table in the skill, unenforced | §3.2 + §7 enforced by evidence level |
 
-Non-goals: FVA is not becoming a binary-analysis tool. We copy REA's evidence
-*discipline*, not its analyzers. We also keep FVA's core guarantee unchanged:
+Non-goals: FVA is not becoming a binary-analysis tool. We adopt an
+evidence *discipline*, not analyzers. We also keep FVA's core guarantee unchanged:
 Lean is the only thing that can call a proof `VERIFIED`.
 
-## 2. Design principles (adopted from REA)
+## 2. Design principles
 
 1. **The producer is a tool, never the agent.** A claim's support is a record
    written by code that did the work (ran Lean, read a file, ran a command,
@@ -165,7 +164,7 @@ A single record type carries every kind of evidence. New file
 ```
 
 `evidenceId` is derived from `contentDigest`, so a record cannot be edited
-without changing its ID — the REA property that an edited record is a different
+without changing its ID, the property that an edited record is a different
 record, enforced by construction.
 
 ### 3.2 Authority and confidence
@@ -181,11 +180,11 @@ the producing tool, never by the agent:
 | `corpus-search` | `fva_search_prior_art` | "no advisory matched these terms" |
 | `agent-assertion` | the agent, explicitly | a threat-model judgement with no tool behind it |
 
-`confidence` is the REA rank, `inferred (1) < derived (2) < observed (3)`:
+`confidence` is a rank, `inferred (1) < derived (2) < observed (3)`:
 
-- `inferred` — true of the model only (a counterexample receipt).
-- `derived` — read from the real source but not executed (a source citation).
-- `observed` — the real code did it (a reproduction).
+- `inferred`: true of the model only (a counterexample receipt).
+- `derived`: read from the real source but not executed (a source citation).
+- `observed`: the real code did it (a reproduction).
 
 An `agent-assertion` record is capped at `inferred` and is only admissible where
 the gate explicitly allows an assertion (e.g. naming the attacker role); it can
@@ -193,23 +192,23 @@ never satisfy a requirement that asks for `observed`.
 
 ### 3.3 Payloads by predicate
 
-- **`fva.proof`** — wraps the existing receipt: `{ receiptId, status, role,
+- **`fva.proof`**: wraps the existing receipt: `{ receiptId, status, role,
   statement, statementHash, sourceHash, models: [{module, sha256}], axioms }`.
   `role: "counterexample"` ⇒ `confidence: inferred`, `authority: lean-kernel`.
-- **`fva.source-citation`** — `{ path, lineStart, lineEnd, quote, fileSha256,
+- **`fva.source-citation`**: `{ path, lineStart, lineEnd, quote, fileSha256,
   matched: true }`. Produced only if the file at `path` contains `quote` within
   the line range; `authority: filesystem-read`, `confidence: derived`.
-- **`fva.reproduction`** — `{ command, argvHash, expectedPattern, exitCode,
+- **`fva.reproduction`**: `{ command, argvHash, expectedPattern, exitCode,
   stdoutSha256, stdout (truncated), matched: true, decision: "accept|reject|
   value", environmentId }`. `authority: process-execution`,
   `confidence: observed` only when `matched` is true.
-- **`fva.prior-art`** — `{ sources: [...searched], query, corpusDigest, hits:
+- **`fva.prior-art`**: `{ sources: [...searched], query, corpusDigest, hits:
   [...], coverage }`. `authority: corpus-search`, `confidence: derived`.
-- **`fva.model-fidelity`** — links a model definition to the source lines it
+- **`fva.model-fidelity`**: links a model definition to the source lines it
   claims to model: `{ module, defName, sourcePath, sourceLines, sourceSha256,
   citedBy: <source-citation evidenceId> }`. Lets the gate check that a model's
   mapping to code was at least read (see §6.3).
-- **`fva.review`** — the adversary agent's record (§8): `{ reviewer, verdict,
+- **`fva.review`**: the adversary agent's record (§8): `{ reviewer, verdict,
   disputedFields, citations }`.
 
 ## 4. Evidence-producing tools
@@ -227,7 +226,7 @@ Reads `path` (must resolve inside the project or a declared source root),
 checks that the text spanning `lineStart..lineEnd` contains `quote` after
 whitespace-normalization, and records the file's sha256. If the quote is not
 there, it returns `REFUSED` with the actual lines, so the agent cannot cite a
-line that does not say what it claims. This is the REA "cite evidence_id, don't
+line that does not say what it claims. This is the "cite evidence_id, don't
 retype the record" contract applied to source quotes, and it directly fixes the
 mislabels in problems (3) and (4): a precondition's `controlledBy` must point at
 a citation of the config default or the vendor doc, not a free-text label.
@@ -241,7 +240,7 @@ fva_run_reproduction({
 }) -> Evidence(fva.reproduction)
 ```
 
-Runs `command` with `args` (never a shell string — argv only), under a wrapper
+Runs `command` with `args` (never a shell string, argv only), under a wrapper
 that:
 - refuses any `cwd`/`targetPath` outside the workspace or declared roots;
 - with `network: "loopback-only"`, blocks non-loopback connections (the runner
@@ -256,7 +255,7 @@ that:
 
 `decisionKind` names what the run demonstrates: `accept` (code accepted input
 its contract rejects), `reject`, `value` (a computed value differs from the
-reference), or `gain` (an observed capability — see §7.4). The record is
+reference), or `gain` (an observed capability, see §7.4). The record is
 `observed` only if the process ran to completion and `matched` is true. A
 timeout or a scope refusal yields a record with `confidence: derived` at most
 and `matched: false`. This is the tool that makes a reproduction checkable
@@ -292,7 +291,7 @@ filing (soft: a warning, not a refusal, in v1).
 
 New module `formal/src/ledger.mjs`, storage under `<exportDir>/.fva-ledger/`.
 
-### 5.1 Properties (from REA's EvidenceLedger)
+### 5.1 Properties of the ledger
 
 - **Append-only.** Records are added, never mutated. `addRecord` rejects an ID
   that already exists with different content.
@@ -303,7 +302,7 @@ New module `formal/src/ledger.mjs`, storage under `<exportDir>/.fva-ledger/`.
   out-of-band edit breaks the chain and `gate` reports `LEDGER_TAMPERED`.
 - **Import-validated.** `cli.mjs gate <finding>` and `--replay` load the ledger
   and re-verify every content digest and the chain before gating. This is the
-  REA "imports validate the complete graph" rule.
+  rule that imports validate the complete graph.
 
 ### 5.2 Why this fixes problem (2)
 
@@ -330,7 +329,7 @@ graph (§6) whose leaves are evidence IDs.
 
 ## 6. Claims and residual unknowns
 
-This is REA's `ResidualUnknown` applied to a security finding. A finding is a
+This is a list of residual unknowns applied to a security finding. A finding is a
 small graph of **claims**; each claim states what evidence would settle it.
 
 ### 6.1 Claim schema
@@ -359,8 +358,8 @@ A claim is `verified` iff:
      rank, and
    - the record's `environment` satisfies `requiredEnvironment`.
 
-If no record qualifies, the claim is `open` with reason `resolution_unproven` —
-the exact REA failure mode, now applied to "you asserted a gain but produced no
+If no record qualifies, the claim is `open` with reason `resolution_unproven`,
+the exact failure mode, now applied to "you asserted a gain but produced no
 observed run."
 
 ### 6.3 Standard claims of a security finding
@@ -399,15 +398,15 @@ gate(finding, ledger):
 The core fix for problems (1),(3),(4): one axis could not separate "is a real
 defect" from "is a vulnerability." Three tiers:
 
-- **`VULNERABILITY`** — every standard claim verified, including
+- **`VULNERABILITY`**: every standard claim verified, including
   `gain-demonstrated` (observed) and `attacker-below-baseline`. Fileable to a
   VDP.
-- **`HARDENING`** — `counterexample-holds` + `model-matches-code` verified, but
+- **`HARDENING`**: `counterexample-holds` + `model-matches-code` verified, but
   the broken claim is prover-authored (`claim-is-the-vendors` refuted) or the
   attacker is already able to do it (`attacker-below-baseline` refuted) or no
   gain was demonstrated. A real defect, reportable as a low-priority / defense-
   in-depth note, not a vulnerability.
-- **`NOT-ESTABLISHED`** — `counterexample-holds` or `model-matches-code` is
+- **`NOT-ESTABLISHED`**: `counterexample-holds` or `model-matches-code` is
   open. Nothing to report yet.
 
 Each tier carries the unresolved claims and the specific missing record, so the
@@ -416,12 +415,12 @@ output is actionable ("add an observed reproduction of the gain").
 ### 7.3 Configuration preconditions become citations
 
 The `controlledBy` enum stays, but each precondition must carry a
-`sourceEvidence` id — an `fva.source-citation` of the config default
+`sourceEvidence` id, an `fva.source-citation` of the config default
 (`enabled: boolean = true`), the license gate, or the vendor doc that calls the
 setting unsafe. The gate derives the category from the cited line, so the agent
 can no longer mislabel "the owner changes a role" as an operator setting: the
 citation shows it is an ordinary admin action, and `normal-use`/`license` pass
-with a note exactly as they do today — but now provably, not by the agent's
+with a note exactly as they do today, but now provably, not by the agent's
 word.
 
 ### 7.4 "Gain" is a closed list, demonstrated
@@ -431,15 +430,15 @@ word.
 `cross-tenant-data`, `denial-of-service`, `named-info-leak`, `none`. The
 `gain-demonstrated` claim requires an `fva.reproduction` with
 `decisionKind: "gain"` whose `expectedPattern` encodes the observed capability.
-A finding whose gain is `none` cannot reach `VULNERABILITY` — which is exactly
+A finding whose gain is `none` cannot reach `VULNERABILITY`, which is exactly
 what should have held the match-pattern finding that slipped through.
 
 ## 8. Adversary review
 
-Port REA's "contradicting evidence blocks a verified resolution." After the
+Contradicting evidence blocks a verified resolution. After the
 primary agent records a finding, a **separate reviewer agent** runs with a
 deliberately adversarial brief, seeing the code, the vendor docs, and the
-finding's claims — but not the primary agent's reasoning. For each claim it
+finding's claims, but not the primary agent's reasoning. For each claim it
 either adds nothing or appends an `fva.review` record with `stance: contradicts`
 and its own citations.
 
@@ -466,7 +465,7 @@ escaped.
 
 ### 9.2 Mutation testing of the gate
 
-Adopt REA's practice for the one module that most needs it. Run Stryker (or a
+Mutation-test the one module that most needs it: run Stryker (or a
 minimal mutant runner) over `findings.mjs` + `evidence.mjs` + `ledger.mjs`; a
 surviving mutant means the gate's logic is under-tested. Target: no survivors in
 the resolution rule and the tier classifier.
@@ -474,9 +473,9 @@ the resolution rule and the tier classifier.
 ### 9.3 Benchmark corpus
 
 A labelled set the gate is measured against before any change:
-- **Private split** — real vendor verdicts, kept out of the public repo
+- **Private split**: real vendor verdicts, kept out of the public repo
   (`.fva-bench/` gitignored; a checksum manifest is committed, the data is not).
-- **Public split** — synthetic findings + published advisories from several
+- **Public split**: synthetic findings + published advisories from several
   vendors as positives, and issues closed "informational / by-design / not a
   vulnerability" as negatives.
 
@@ -514,7 +513,7 @@ write "confirmed" for a claim only when its settling record is `observed`.
 
 Milestones 1–2 are the core: they move FVA from "the agent answers the gate's
 questions" to "tools produce the evidence and the gate reads it," which is the
-REA property that every other improvement depends on. Each milestone keeps
+property that every other improvement depends on. Each milestone keeps
 Lean as the only path to `VERIFIED`, and ships with its own tests measured
 against the benchmark before merge.
 
