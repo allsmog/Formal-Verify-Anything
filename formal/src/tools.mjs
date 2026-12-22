@@ -9,6 +9,7 @@ import { buildFreshness, replayProof, replayWarnings } from './kernel-replay.mjs
 import { assertModelImports, MODEL_DIRECTORY, writeModel } from './models.mjs';
 import { cliCommand, missingPackages, PROJECT_ROOT, syncWorkspace } from './root.mjs';
 import { detectIsolation, UNSANDBOXED_VARIABLE } from './sandbox.mjs';
+import { refute } from './refute.mjs';
 
 // The agent-facing operations behind the MCP server. Each one returns plain JSON.
 // The agent proposes; Lean checks; only fva_verify can call a proof VERIFIED.
@@ -90,6 +91,9 @@ export async function readModelTool({ name }, { root = PROJECT_ROOT } = {}) {
   const [model] = await assertModelImports(root, [`FormalVerify.Models.${name}`]);
   return { ...model, source: await readFile(path.join(root, model.path), 'utf8') };
 }
+
+/** Look for values that break a statement. See refute.mjs. */
+export const refuteTool = (args, { root = PROJECT_ROOT } = {}) => refute(args, { root, scratchFile, proofText });
 
 /** Split Lean's "unsolved goals" message into one pretty-printed goal for each case. */
 function unsolvedGoals(message) {

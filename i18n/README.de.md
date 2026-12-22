@@ -29,15 +29,15 @@ Dies ist eine Übersetzung. Maßgeblich ist die englische README, die auch aktue
 
 Formuliere ein Theorem in Lean. Lass einen KI-Agenten nach dem Beweis suchen. Behalte nur, was der Lean-Kernel akzeptiert.
 
-Ein Agent (über die Codex CLI) oder eine deterministische Taktik-Policy schlägt Beweisschritte vor. Lean kompiliert jeden Schritt und meldet die neuen Ziele, fehlgeschlagene Zweige werden genau auf den Elternplan zurückgesetzt, und ein Beweis wird erst nach zwei frischen Kompilierungen und einem Kernel-Abhängigkeitsaudit akzeptiert. Jeder Versuch, jeder Zielzustand und jeder Beleg wird gespeichert, sodass du nachvollziehen kannst, wie jeder Beweis gefunden wurde, und ihn selbst prüfen kannst.
+Ein Agent (über die Codex CLI) oder eine deterministische Taktik-Policy schlägt Beweisschritte vor. Lean kompiliert jeden Schritt und meldet die neuen Ziele, fehlgeschlagene Zweige werden genau auf den Elternplan zurückgesetzt, und ein Beweis wird erst akzeptiert, wenn er zweimal frisch kompiliert und ein separater Prozess ihn im Kernel erneut geprüft hat. Jeder Versuch, jeder Zielzustand und jeder Beleg wird gespeichert, sodass du nachvollziehen kannst, wie jeder Beweis gefunden wurde, und ihn selbst prüfen kannst.
 
-Auf einem eingefrorenen Holdout-Set aus 24 miniF2F-Problemen löste der Codex-Agent **17/24** und die deterministische Baseline **11/24**. Jeder akzeptierte Beweis bestand ein Kernel-Audit und eine unabhängige Neukompilierung. Siehe [Ergebnisse](#results).
+Auf einem eingefrorenen Holdout-Set aus 24 miniF2F-Problemen löste der Codex-Agent **17/24** und die deterministische Baseline, eine feste Liste einfacher Taktiken, **11/24**. Jede Methode lief pro Theorem nur einmal. Die Probleme sind öffentlich, das Modell kann sie also im Training gesehen haben. Jeder akzeptierte Beweis bestand ein Kernel-Audit und eine unabhängige Neukompilierung. Siehe [Ergebnisse](#results).
 
 **Der Standard-Solver ist eine deterministische Taktiksuch-Baseline.** Sie ruft kein Modell auf. Ein explizit gewählter Codex-CLI-Adapter oder ein vertrauenswürdiger lokaler Befehl kann modellgenerierte Vorschläge mit eingegrenztem Zielkontext und Compiler-Feedback liefern; diese Vorschläge durchlaufen dieselbe Validierung. Deterministische Ergebnisse und Fixture-Tests werden nie als gemessene Modellleistung dargestellt.
 
-Version 0.2 enthält eine Reparatur, die die finale Verifikation berücksichtigt, einen optionalen persistenten Lean-Explorations-Worker, einen Vergleich auf einem eingefrorenen Holdout-Set aus 24 Problemen und ein auditiertes Sicherheitsmodell für atomare Token.
+Das Projekt enthält eine Reparatur, die die finale Verifikation berücksichtigt, einen optionalen persistenten Lean-Explorations-Worker, einen Vergleich auf einem eingefrorenen Holdout-Set aus 24 Problemen und ein auditiertes Sicherheitsmodell für atomare Token.
 
-Es kann auch Code prüfen. [Das SQL-Injection-Beispiel](../examples/security/sqli/README.md) modelliert den Code, mit dem eine kleine App ihre Abfragen baut, gleicht dieses Modell Zeile für Zeile mit dem Quellcode ab und beweist, dass die verwundbare Version eine Injektion zulässt und die korrigierte nicht. Dazu gibt es eine [Anleitung für dein eigenes Repository](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
+Es kann auch Code prüfen. [Das SQL-Injection-Beispiel](../examples/security/sqli/README.md) modelliert den Code, mit dem eine kleine App ihre Abfragen baut, und beweist, dass das Modell der verwundbaren Version eine Injektion zulässt und das der korrigierten nicht. Eine lexikalische Prüfung vergleicht Datei-Hashes, zitierte Zeilen und Datenbankaufrufe mit dem Quellcode. Ein Mensch muss bestätigen, dass das Modell dem Code entspricht. Dazu gibt es eine [Anleitung für dein eigenes Repository](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
 
 <a id="quick-start"></a>
 ## Schnellstart
@@ -48,9 +48,7 @@ Das Repository pinnt Lean 4.24.0 und einen exakten Mathlib-Commit.
 ```sh
 git clone https://github.com/allsmog/Formal-Verify-Anything.git
 cd Formal-Verify-Anything
-npm ci --prefix formal
-lake exe cache get
-lake build
+node formal/src/cli.mjs prepare
 node formal/src/cli.mjs doctor
 node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
 ```
@@ -78,7 +76,7 @@ Um einen Agenten als Proposer innerhalb der Suchschleife zu verwenden, authentif
 3. Sendet nur diesen lokalen Kontext an eine Vorschlags-Policy. Vorschläge können Taktiken, case/induction-Aufteilungen oder ein strukturiertes `have`-Hilfslemma mit Fortsetzung verwenden.
 4. Spielt jeden Zweig in einer frischen Datei mit dem ursprünglichen Theorem erneut ab. Fehlgeschlagene Zweige stellen genau den Elternplan wieder her; jeder Versuch behält Quelltext, Diagnosen, Exit-Code, Laufzeit und Evidenz-Digest.
 5. Teilt die Budgets für Compiler-Aufrufe, Vorschlagsschritte, Tiefe, Heartbeats, Modell-Token und Wall-Time über den gesamten Rekursionsbaum.
-6. Gibt einen gelösten Beweis erst aus, wenn zwei frische, eigenständige Compiler-Aufrufe erfolgreich sind, die ursprüngliche Deklaration unverändert ist und ein Abhängigkeitsaudit die Theoremdeklaration im Kernel akzeptiert.
+6. Gibt einen gelösten Beweis erst aus, wenn zwei frische, eigenständige Compiler-Aufrufe erfolgreich sind und ein dritter Prozess, der den Beweis nie ausführt, die exportierten Beweisterme im Kernel prüft und die ursprüngliche Aussage sowie nur erlaubte Axiome findet.
 
 Lehnt die finale Verifikation einen lokal geschlossenen Beweis ab, setzt die Suche mit dem verbleibenden gemeinsamen Budget und dem Compiler-Feedback fort. Sie kann einen früheren Geschwisterzweig reparieren oder eine Zerlegung ändern. `--compiler worker` verwendet importierte Bibliotheken während der Exploration wieder, während beide finalen Prüfungen weiterhin in frischen Lean-Prozessen laufen.
 
@@ -105,14 +103,14 @@ node benchmarks/run.mjs --only mathd_algebra_142
 
 Die kanonische **v1**-Baseline akzeptierte **5/5 grundlegende Theoreme und 8/12 miniF2F-Probleme: insgesamt 13/17 (76.5%)**. Sie machte **414 Compiler-Aufrufe**, erreichte Rekursionstiefe **8** und verbrauchte **0 Modell-Token**. Alle vier Fehlschläge haben das Budget für Compiler-Aufrufe ausgeschöpft.
 
-Die [v2-Evaluation](../benchmarks/v2/README.md) verwendet acht Aussagen aus der Algebra, acht aus der Zahlentheorie und acht zur Induktion, disjunkt zu diesen zwölf miniF2F-Einträgen. Ihre Auswahl und die exakten Deklarationen wurden vor jeder v2-Suche eingefroren. Im gepaarten Lauf bekam jede Methode pro Theorem einen begrenzten Aufruf unter denselben Limits:
+Die [v2-Evaluation](../benchmarks/v2/README.md) verwendet acht Aussagen aus der Algebra, acht aus der Zahlentheorie und acht zur Induktion, disjunkt zu diesen zwölf miniF2F-Einträgen. Ihre Auswahl und die exakten Deklarationen wurden vor jeder v2-Suche eingefroren. Im gepaarten Lauf bekam jede Methode pro Theorem einen begrenzten Aufruf unter denselben Compiler-Limits. Für Codex galten zusätzlich 60 Sekunden pro Anfrage und 50,000 Token pro Theorem:
 
 | Methode | Gelöst (pass@1) | Compiler-Aufrufe | Modell-Token |
 | --- | ---: | ---: | ---: |
 | Codex-CLI-Proposer | **17/24** (70.8%) | 97 | 471,764 gemeldet |
 | Deterministische Policy | **11/24** (45.8%) | 979 | 0 |
 
-Codex löste jedes Theorem, das die deterministische Policy löste, und sechs weitere. Vier Codex-Aufrufe endeten mit Provider-Timeouts, die keine Token-Nutzung meldeten, daher ist die Token-Summe eine untere Schranke. Der [v2-Bericht](../benchmarks/v2/results.md) schlüsselt die Ergebnisse nach Algebra, Zahlentheorie und Induktion auf und verlinkt jeden Beweis und jeden Trace. Ein blockierter Provider-Preflight würde separat gemeldet und nie in einen Modell-Score umgerechnet.
+Codex löste jedes Theorem, das die deterministische Policy löste, und sechs weitere. Bei den elf Theoremen, die beide lösten, brauchte Codex 47 Compiler-Aufrufe und die Policy 173. Unser Limit von 60 Sekunden pro Anfrage brach vier Codex-Aufrufe ab. Sie meldeten keine Token-Nutzung, daher ist die Token-Summe eine untere Schranke. Die Codex CLI meldete nicht, welches Modell sie verwendete. Ein Lauf über 24 öffentliche Probleme ist eine kleine Stichprobe. Der [v2-Bericht](../benchmarks/v2/results.md) schlüsselt die Ergebnisse nach Algebra, Zahlentheorie und Induktion auf und verlinkt jeden Beweis und jeden Trace. Ein blockierter Provider-Preflight würde separat gemeldet und nie in einen Modell-Score umgerechnet.
 
 Hier bedeutet `pass@1` einen Aufruf der **gesamten begrenzten Such-Policy** pro Theorem. Das schließt das interne Backtracking dieses Aufrufs ein. Der Erfolg mit dem ersten Kandidaten wird separat berichtet. Eine ausgeschöpfte Suche zeigt nicht, dass das Theorem falsch oder unbeweisbar ist.
 
@@ -148,7 +146,7 @@ Der Policy stehen keine ursprünglichen Beweisrümpfe der Benchmarks zur Verfüg
 
 [Das Atomic-Token-Beispiel](../examples/security/README.md) definiert eine fresh/spent-Zustandsmaschine mit autorisiertem Verbrauch und abgelehnten Selbstschleifen. Seine vier auditierten Beweise zeigen Erhaltung über endliche Traces, höchstens einmaligen Erfolg, die Ablehnung einer Wiederverwendung nach dem Verbrauch und die Unmöglichkeit zweier Erfolge. Separate Problemmanifeste importieren nur Definitionen, sodass ein Beweissuchlauf das fertige Beweismodul des Beispiels nicht wiederverwenden kann. Die Aussagen betreffen dieses abstrakte atomare Modell; sie belegen weder die Korrektheit einer Rust-Implementierung noch eine Exactly-once-Zustellung im Netzwerk.
 
-[Das SQL-Injection-Beispiel](../examples/security/sqli/README.md) modelliert einen kleinen Node.js- und SQLite-Store mit [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) und [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean). Es stellt einer verwundbaren interpolierten Abfrage eine korrigierte Variante mit Parameterbindung und Allowlist gegenüber, beweist ein kernel-geprüftes Gegenbeispiel für die verwundbare Version sowie ein universelles Theorem ohne Injektion für die korrigierte Version und prüft die `file:line`-Provenienz der Sinks mit `node formal/src/cli.mjs check-model`. Eigene Benutzermodelle lassen sich nach Hash- und Definitionsprüfung explizit über `--allow-model` zulassen. Diese Beweise zeigen Eigenschaften des extrahierten Lean-Modells; sie verifizieren weder die JavaScript-Laufzeit noch den Datenbanktreiber oder den SQLite-C-Parser.
+[Das SQL-Injection-Beispiel](../examples/security/sqli/README.md) modelliert einen kleinen Node.js- und SQLite-Store mit [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) und [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean). Es stellt einer verwundbaren interpolierten Abfrage eine korrigierte Variante mit Parameterbindung und Allowlist gegenüber, beweist ein kernel-geprüftes Gegenbeispiel für die verwundbare Version sowie ein universelles Theorem ohne Injektion für die korrigierte Version und prüft die `file:line`-Provenienz der Sinks mit `node formal/src/cli.mjs check-model`. Diese Prüfung ist lexikalisch. Sie schlägt bei jedem Datenbankzugriff fehl, dem sie nicht folgen kann, außer das Manifest schließt ihn mit Begründung aus. Sie beweist nicht, dass eine Anwendung frei von SQL-Injection ist, und ein Mensch muss bestätigen, dass das Modell dem Code entspricht. Eigene Benutzermodelle lassen sich nach Hash- und Definitionsprüfung explizit über `--allow-model` zulassen. Diese Beweise zeigen Eigenschaften des extrahierten Lean-Modells; sie verifizieren weder die JavaScript-Laufzeit noch den Datenbanktreiber oder den SQLite-C-Parser.
 
 <a id="scope-and-limits"></a>
 ## Umfang und Grenzen

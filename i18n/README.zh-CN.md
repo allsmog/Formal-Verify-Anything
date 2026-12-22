@@ -29,15 +29,15 @@
 
 用 Lean 陈述一个定理，让 AI 智能体去搜索证明，只保留 Lean 内核接受的结果。
 
-证明步骤由智能体（通过 Codex CLI）或确定性的 tactic 策略提出。Lean 编译每一步并报告新的目标，失败的分支回滚到确切的父计划，只有在两次全新编译和一次内核依赖审计都通过后，证明才会被接受。每次尝试、目标状态和回执都会被保存，因此你可以看到每个证明是怎样找到的，并自行检查。
+证明步骤由智能体（通过 Codex CLI）或确定性的 tactic 策略提出。Lean 编译每一步并报告新的目标，失败的分支回滚到确切的父计划，只有在两次全新编译成功、并由一个独立进程在内核中重新检查之后，证明才会被接受。每次尝试、目标状态和回执都会被保存，因此你可以看到每个证明是怎样找到的，并自行检查。
 
-在一个冻结的 24 题 miniF2F 留出集上，Codex 智能体解决了 **17/24**，确定性基线解决了 **11/24**。每个被接受的证明都通过了内核审计和一次独立的重新编译。参见[结果](#results)。
+在一个冻结的 24 题 miniF2F 留出集上，Codex 智能体解决了 **17/24**，确定性基线（一份固定的简单 tactic 列表）解决了 **11/24**。每种方法对每个定理只运行一次。这些题目是公开的，模型可能在训练中见过。每个被接受的证明都通过了内核审计和一次独立的重新编译。参见[结果](#results)。
 
 **默认求解器是一个确定性的 tactic 搜索基线。** 它不调用任何模型。显式启用的 Codex CLI 适配器或受信任的本地命令可以提供模型生成的提议，并附带限定范围的目标上下文和编译器反馈；这些提议接受同样的验证。确定性得分和 fixture 测试从不被当作实测的模型性能来呈现。
 
-0.2 版包括感知最终验证的修复、可选的持久化 Lean 探索 worker、冻结的 24 题留出集对比，以及经过审计的原子令牌（atomic-token）安全模型。
+本项目包括感知最终验证的修复、可选的持久化 Lean 探索 worker、冻结的 24 题留出集对比，以及经过审计的原子令牌（atomic-token）安全模型。
 
-它也可以检查代码。[SQL 注入示例](../examples/security/sqli/README.md)对一个小应用构建查询的代码进行建模，逐行将模型与源码核对，并证明漏洞版本存在注入而修复版本不存在。另附[在你自己的仓库中使用的指南](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/)。
+它也可以检查代码。[SQL 注入示例](../examples/security/sqli/README.md)对一个小应用构建查询的代码进行建模，并证明漏洞版本的模型存在注入，而修复版本的模型不存在。一个词法检查会把文件哈希、引用的代码行和数据库调用与源码核对；模型是否与代码一致，必须由人确认。另附[在你自己的仓库中使用的指南](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/)。
 
 <a id="quick-start"></a>
 ## 快速开始
@@ -48,9 +48,7 @@
 ```sh
 git clone https://github.com/allsmog/Formal-Verify-Anything.git
 cd Formal-Verify-Anything
-npm ci --prefix formal
-lake exe cache get
-lake build
+node formal/src/cli.mjs prepare
 node formal/src/cli.mjs doctor
 node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
 ```
@@ -78,7 +76,7 @@ accepted proof, the attempts it pruned, and the kernel audit.
 3. 只把这部分局部上下文发送给提议策略。提议可以使用 tactic、case/induction 拆分，或者带后续部分的结构化 `have` 子引理。
 4. 在包含原始定理的全新文件中重放每个分支。失败的分支恢复到确切的父计划；每次尝试都保留其源码、诊断信息、退出码、耗时和证据摘要。
 5. 编译器调用、提议步数、深度、heartbeat、模型 token 和墙钟时间的预算在整个递归树中共享。
-6. 只有在两次全新的独立编译器调用都成功、原始声明未被改动、并且依赖审计接受其内核定理声明之后，才输出已解决的证明。
+6. 只有在两次全新的独立编译器调用都成功，并且从不运行该证明的第三个进程在内核中重新检查导出的证明项、确认其为原始命题且只使用允许的公理之后，才输出已解决的证明。
 
 如果最终验证拒绝了一个在局部已闭合的证明，搜索会带着剩余的共享预算和编译器反馈继续进行。它可以修复较早的兄弟分支，或者改变分解方式。`--compiler worker` 在探索期间复用已导入的库，而两次最终检查仍然在全新的 Lean 进程中运行。
 
@@ -105,14 +103,14 @@ node benchmarks/run.mjs --only mathd_algebra_142
 
 规范的 **v1** 基线接受了 **5/5 个基础定理和 8/12 个 miniF2F 问题：总计 13/17 (76.5%)**。它进行了 **414 次编译器调用**，达到递归深度 **8**，使用了 **0 个模型 token**。全部四个失败都是因为耗尽了编译器调用预算。
 
-[v2 评估](../benchmarks/v2/README.md)使用八个代数、八个数论和八个归纳陈述，与上述十二个 miniF2F 条目不相交。它的选题和确切声明在任何 v2 搜索之前就已冻结。在配对运行中，每种方法对每个定理在相同限制下获得一次有界调用：
+[v2 评估](../benchmarks/v2/README.md)使用八个代数、八个数论和八个归纳陈述，与上述十二个 miniF2F 条目不相交。它的选题和确切声明在任何 v2 搜索之前就已冻结。在配对运行中，每种方法对每个定理在相同的编译器限制下获得一次有界调用。Codex 另外还受每次请求 60 秒和每个定理 50,000 token 的限制：
 
 | 方法 | 已解决 (pass@1) | 编译器调用 | 模型 token |
 | --- | ---: | ---: | ---: |
 | Codex CLI 提议器 | **17/24** (70.8%) | 97 | 471,764（已报告） |
 | 确定性策略 | **11/24** (45.8%) | 979 | 0 |
 
-Codex 解决了确定性策略解决的每一个定理，另外还多解决了六个。有四次 Codex 调用以提供方超时结束，且未报告 token 用量，因此 token 总数是一个下界。[v2 报告](../benchmarks/v2/results.md)按代数、数论和归纳分类给出结果，并链接到每个证明和追踪记录。如果提供方预检被阻止，会单独报告，绝不会换算成模型得分。
+Codex 解决了确定性策略解决的每一个定理，另外还多解决了六个。在两者都解决的十一个定理上，Codex 用了 47 次编译器调用，确定性策略用了 173 次。有四次 Codex 调用被我们设置的 60 秒请求限制中止，且未报告 token 用量，因此 token 总数是一个下界。Codex CLI 没有报告所用的模型。在 24 道公开题目上各运行一次，样本很小。[v2 报告](../benchmarks/v2/results.md)按代数、数论和归纳分类给出结果，并链接到每个证明和追踪记录。如果提供方预检被阻止，会单独报告，绝不会换算成模型得分。
 
 这里的 `pass@1` 指对每个定理调用一次**整个有界搜索策略**。它包括该次调用内部的回溯。首个候选的成功率单独报告。搜索耗尽并不说明该定理为假或不可证明。
 
@@ -148,7 +146,7 @@ token 额度是一个准入阈值，而不是提供方的计费上限。
 
 [原子令牌示例](../examples/security/README.md)定义了一个 fresh/spent 状态机，包含经授权的消费和被拒绝的自环。它的四个经过审计的证明分别确立了：有限轨迹上的守恒、至多一次成功、消费后拒绝重用，以及不可能出现两次成功。独立的问题清单只导入定义，因此证明搜索运行无法复用该示例已完成的证明模块。这些结论只涉及这个抽象的原子模型；它们并不能确立某个 Rust 实现的正确性，也不能确立网络传递的恰好一次语义。
 
-[SQL 注入示例](../examples/security/sqli/README.md)使用 [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) 和 [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean) 对一个小型 Node.js 与 SQLite 存储模块进行建模。它对照了存在字符串插值漏洞的版本和改为参数绑定与白名单排序的修复版本，为漏洞版本证明了经内核检查的反例，为修复版本证明了全称无注入定理，并通过 `node formal/src/cli.mjs check-model` 检查 `file:line` 汇点溯源。用户自己的模型在通过哈希和仅定义检查后，可通过 `--allow-model` 显式准入。这些证明确立的是所提取 Lean 模型的性质，并不验证 JavaScript 运行时、数据库驱动或 SQLite C 解析器。
+[SQL 注入示例](../examples/security/sqli/README.md)使用 [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) 和 [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean) 对一个小型 Node.js 与 SQLite 存储模块进行建模。它对照了存在字符串插值漏洞的版本和改为参数绑定与白名单排序的修复版本，为漏洞版本证明了经内核检查的反例，为修复版本证明了全称无注入定理，并通过 `node formal/src/cli.mjs check-model` 检查 `file:line` 汇点溯源。该检查是词法层面的：遇到无法跟踪的数据库访问就会失败，除非清单将其排除并说明理由。它不能证明应用不存在 SQL 注入，模型是否与代码一致必须由人确认。用户自己的模型在通过哈希和仅定义检查后，可通过 `--allow-model` 显式准入。这些证明确立的是所提取 Lean 模型的性质，并不验证 JavaScript 运行时、数据库驱动或 SQLite C 解析器。
 
 <a id="scope-and-limits"></a>
 ## 范围与限制

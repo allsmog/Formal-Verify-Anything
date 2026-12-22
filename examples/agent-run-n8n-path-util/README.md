@@ -1,8 +1,8 @@
 # Agent run: n8n path containment
 
-This example records a defensive verification run. An agent with only the FVA
-MCP tools and the `formal-verify-anything` skill proved that n8n's
-path-containment check is sound.
+This example records a defensive verification run. An agent with the FVA MCP
+tools, the `formal-verify-anything` skill and its usual file and shell tools proved
+that a POSIX model of n8n's path-containment check is sound.
 
 ## Setup
 

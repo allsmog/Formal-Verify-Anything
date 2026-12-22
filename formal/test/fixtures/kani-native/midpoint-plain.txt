@@ -1,0 +1,132 @@
+Kani Rust Verifier 0.68.0 (standalone)
+CBMC 6.11.0
+Checking harness fva_kani::check_midpoint...
+CBMC 6.11.0 (cbmc-6.11.0)
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit arm64 macos
+Reading GOTO program from file /work/lib__RNvNtCs93VvMmNVVEc_3lib8fva_kani14check_midpoint.out
+Generating GOTO Program
+Adding CPROVER library (arm64)
+Removal of function pointers and virtual functions
+Generic Property Instrumentation
+Running with 16 object bits, 48 offset bits (user-specified)
+Starting Bounded Model Checking
+Runtime Symex: 0.00201671s
+size of program expression: 190 steps
+simple slicing removed 4 assignments
+Generated 14 VCC(s), 10 remaining after simplification
+Runtime Postprocess Equation: 1.3584e-05s
+Passing problem to propositional reduction
+converting SSA
+Runtime Convert SSA: 0.0004965s
+Running propositional reduction
+Post-processing
+Runtime Post-process: 2.1708e-05s
+Solving with CaDiCaL 3.0.0
+739 variables, 867 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 8.575e-05s
+Runtime decision procedure: 0.000649833s
+Running propositional reduction
+Solving with CaDiCaL 3.0.0
+740 variables, 868 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 6.5375e-05s
+Runtime decision procedure: 8.3375e-05s
+Running propositional reduction
+Solving with CaDiCaL 3.0.0
+741 variables, 869 clauses
+SAT checker: instance is UNSATISFIABLE
+Runtime Solver: 0.0005285s
+Runtime decision procedure: 0.000539791s
+
+RESULTS:
+Check 1: fva_kani::check_midpoint.cover.1
+	 - Status: SATISFIED
+	 - Description: "fva:reachable"
+	 - Location: lib.rs:19:9 in function fva_kani::check_midpoint
+
+Check 2: fva_kani::check_midpoint.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: lib.rs:21:30 in function fva_kani::check_midpoint
+
+Check 3: fva_kani::check_midpoint.assertion.2
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: lib.rs:21:29 in function fva_kani::check_midpoint
+
+Check 4: fva_kani::check_midpoint.arithmetic_overflow.1
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: lib.rs:21:29 in function fva_kani::check_midpoint
+
+Check 5: fva_kani::check_midpoint.assertion.3
+	 - Status: SUCCESS
+	 - Description: ""fva:property""
+	 - Location: lib.rs:21:9 in function fva_kani::check_midpoint
+
+Check 6: midpoint.assertion.1
+	 - Status: FAILURE
+	 - Description: "attempt to add with overflow"
+	 - Location: lib.rs:6:6 in function midpoint
+
+Check 7: midpoint.assertion.2
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: lib.rs:6:5 in function midpoint
+
+Check 8: midpoint.arithmetic_overflow.1
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: lib.rs:6:5 in function midpoint
+
+
+SUMMARY:
+ ** 1 of 7 failed
+
+ ** 1 of 1 cover properties satisfied
+
+Failed Checks: attempt to add with overflow
+ File: "lib.rs", line 6, in midpoint
+
+VERIFICATION:- FAILED
+Verification Time: 0.03263583s
+
+Concrete playback unit test for `fva_kani::check_midpoint`:
+```
+/// Test generated for harness `fva_kani::check_midpoint`
+///
+/// Check for `cover`: "fva:reachable"
+
+#[test]
+fn kani_concrete_playback_check_midpoint_6250254684215708483() {
+    let concrete_vals: Vec<Vec<u8>> = vec![
+        // 0
+        vec![0],
+        // 0
+        vec![0],
+    ];
+    kani::concrete_playback_run(concrete_vals, check_midpoint);
+}
+```
+Concrete playback unit test for `fva_kani::check_midpoint`:
+```
+/// Test generated for harness `fva_kani::check_midpoint`
+///
+/// Check for `assertion`: "attempt to add with overflow"
+
+#[test]
+fn kani_concrete_playback_check_midpoint_5048812967062244937() {
+    let concrete_vals: Vec<Vec<u8>> = vec![
+        // 255
+        vec![255],
+        // 255
+        vec![255],
+    ];
+    kani::concrete_playback_run(concrete_vals, check_midpoint);
+}
+```
+INFO: To automatically add the concrete playback unit test(s) to the src code, run Kani with `--concrete-playback=inplace`.
+Manual Harness Summary:
+Verification failed for - fva_kani::check_midpoint
+Complete - 0 successfully verified harnesses, 1 failures, 1 total.

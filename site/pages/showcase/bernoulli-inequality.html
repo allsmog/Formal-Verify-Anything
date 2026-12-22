@@ -5,12 +5,12 @@
 </div>
 
 <div class="prose">
-  <h2>Two searches, same limits</h2>
+  <h2>Two searches, same compiler limits</h2>
   <div class="versus">
     <div class="won"><p class="figure">Accepted</p><p>Codex agent: one proposal, 4 compiler calls, 18,212 model tokens, 39 seconds.</p></div>
     <div><p class="figure">Out of budget</p><p>Deterministic search: 52 branches tried and pruned, 62 compiler calls, depth 7.</p></div>
   </div>
-  <p>Both ran in the v2 holdout under identical limits: 64 compiler calls, depth 8, 300 seconds. The deterministic policy tries generic tactics and splits; none of them closed the inductive step.</p>
+  <p>Both ran in the v2 holdout under the same limits of 64 compiler calls, depth 8 and 300 seconds. Codex also had 60 seconds per request and 50,000 tokens. The deterministic policy tries generic tactics and splits; none of them closed the inductive step.</p>
 
   <h2>The accepted proof</h2>
   <p>The agent's first proposal was the whole proof. It drops the unneeded <code>0 &lt; n</code> hypothesis, inducts on <em>n</em>, and closes the step with a <code>calc</code> chain whose key move is that the difference of the two sides equals <em>k·x²</em>, which is nonnegative.</p>

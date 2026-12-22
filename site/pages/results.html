@@ -6,7 +6,7 @@
 
 <div class="prose">
   <h2>v2: agent against baseline</h2>
-  <p>Twenty-four public miniF2F statements, eight each from algebra, number theory and induction, were selected and frozen before any v2 search, disjoint from the v1 problems. Each proposer got one bounded search per theorem with identical limits, imports and compiler mode, using the persistent worker for exploration.</p>
+  <p>Twenty-four public miniF2F statements, eight each from algebra, number theory and induction, were selected and frozen before any v2 search, disjoint from the v1 problems. Each proposer got one bounded search per theorem with identical compiler limits, imports and compiler mode, using the persistent worker for exploration. Codex also had a limit of 60 seconds per request and 50,000 tokens per theorem. The baseline tries a fixed list of simple tactics and splits.</p>
   <div class="table-scroll">
     <table>
       <caption>Paired holdout, 25 November 2026</caption>
@@ -28,7 +28,7 @@
       </tbody>
     </table>
   </div>
-  <p>The agent solved every theorem the baseline solved, plus six more. Its seven failures were four provider timeouts and three runs that exceeded the 50,000-token allowance per theorem. The timed-out calls reported no usage, so the token total is a lower bound. The Codex CLI ran with API-key authentication and a configuration that requested <code>gpt-6.2-sol</code> at high reasoning effort; the CLI did not report the resolved model.</p>
+  <p>The agent solved every theorem the baseline solved, plus six more. On the eleven theorems both solved, the agent used 47 compiler calls and the baseline 173. Of its seven failures, our 60-second request limit stopped four, and three exceeded the 50,000-token allowance per theorem. The stopped calls reported no usage, so the token total is a lower bound. The Codex CLI ran with API-key authentication and a configuration that requested <code>gpt-6.2-sol</code> at high reasoning effort; the CLI did not report the resolved model.</p>
   <p>These are public problems, so the holdout is disjoint from v1 but may appear in model training data. One run per theorem is not a repeated-sampling estimate.</p>
   <p><a href="https://github.com/allsmog/Formal-Verify-Anything/blob/main/benchmarks/v2/results.md">Open the v2 report</a> for every proof and trace.</p>
 

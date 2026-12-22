@@ -27,16 +27,22 @@ Commands below run from the repository root. The project pins:
 elan toolchain install leanprover/lean4:v4.24.0
 lean --version
 lake --version
-npm ci --prefix formal
-lake exe cache get
-lake build FormalVerify
+node formal/src/cli.mjs prepare
 node formal/src/cli.mjs doctor
 ```
 
-Mathlib's cache avoids
-building its imported libraries from source. `doctor` checks the installed Lean
-and Lake versions and the local toolchain/Mathlib pins. It performs no installs,
-network requests, proof compilation, or exhaustive cache validation.
+`prepare` runs `lake exe cache get` and `lake build`. The cache is about 6 GB and
+avoids building Mathlib from source. `prepare` is the only command that downloads:
+every other command stops and names `prepare` when the packages are missing.
+`doctor` checks Lean, Lake, the sandbox, Mathlib and the FVA modules by loading them.
+It installs nothing and makes no network request.
+
+### Where files live
+
+A checkout keeps its build, models, receipts and evidence ledger in itself. A plugin
+install keeps them in `~/.formal-verify-anything/workspace`, because the plugin
+folder is replaced by each update. `FVA_ROOT` names another folder. The CLI and the
+MCP server use the same rule, so they share one ledger. `doctor` prints the folder.
 
 If `lean` or `lake` is missing, put the toolchain manager's binary directory on
 your shell's `PATH`. Missing Lean object files normally require the cache and
@@ -157,8 +163,9 @@ validity, not the historical budget or search statistics of an earlier run.
 
 `VERIFIED` requires compiler exit code `0`, no compiler errors or disallowed
 warnings, and a successful audit of the named theorem in Lean's checked kernel
-environment. The only permitted warning is the exact pinned unused-variable
-linter message. It remains in the verification receipt; unknown warnings fail.
+environment. `verify` accepts linter notes and deprecation warnings and lists them
+in the receipt. `sorry` and unknown warnings fail. The search and the recorded
+benchmarks accept only the exact pinned unused-variable linter message.
 The audit follows transitive constant dependencies and permits only `propext`,
 `Classical.choice`, and `Quot.sound` as foundational axioms. Imported placeholder
 proofs and newly introduced axioms fail this audit. The proof guard separately
@@ -166,7 +173,8 @@ rejects placeholder tokens, declaration injection, native evaluation shortcuts,
 and changes to the original statement.
 
 Exit codes are `0` for complete success, `1` for a failed proof attempt,
-verification, or doctor check, and `2` for malformed input or invocation errors.
+verification, or doctor check, and `2` for malformed input, invocation errors, or a
+Lean that could not run (`UNAVAILABLE`).
 
 ## Check a code model against its source
 
@@ -180,20 +188,25 @@ source and model file, one entry per database sink (`file`, `line`, `api`,
 node formal/src/cli.mjs check-model examples/security/sqli/sqli-fixed.provenance.json
 ```
 
-`check-model` recomputes the hashes, confirms each snippet appears at its recorded
-`file:line`, checks that the Lean model contains definitions only, looks for
-database sinks in the source that the manifest does not cover, and flags sinks
-claimed as parameterized that still interpolate values. It prints a JSON report
-and exits `0` only when there are no errors. Cross-file dataflow and control-flow
-equivalence between the code and the model still need human review of the
-provenance table.
+`check-model` is a lexical check. It recomputes the hashes, confirms each snippet
+appears at its recorded `file:line`, checks that the Lean model contains
+definitions only, and looks for database sinks in the source that the manifest does
+not cover. A `parameterized` sink needs a plain string literal. An `allowlist` sink
+may interpolate only a `const` whose possible values are string literals. An
+`interpolated` sink fails unless the manifest declares `"claim": "counterexample"`.
+A database handle that is aliased, returned or passed on fails unless that line is
+excluded with a reason, and so does source that the check cannot read with
+certainty. It prints a JSON report and exits `0` only when there are no errors. A
+pass does not prove that the model matches the code or that the app is free of SQL
+injection. A person must review the provenance table, cross-file data flow and
+control flow.
 
 To search for or verify proofs against your own model module, admit it
 explicitly:
 
 ```sh
-node formal/src/cli.mjs solve my-claims.json --allow-model MyRepo.Model
-node formal/src/cli.mjs verify my-claims.json proof.lean --allow-model MyRepo.Model
+node formal/src/cli.mjs solve my-claims.json --allow-model FormalVerify.UserModels.MyApp
+node formal/src/cli.mjs verify my-claims.json proof.lean --allow-model FormalVerify.UserModels.MyApp
 ```
 
 `--allow-model` admits one module after checking its recorded hash and that it
@@ -342,13 +355,14 @@ Open nodes are labeled `ELABORATOR_OBSERVED`; this means a tactic prefix exposed
 a particular Lean state. It is not a kernel proof certificate. Nodes retained
 in an accepted complete theorem become `VERIFIED_IN_FINAL_PROOF`. `SOLVED` is
 published only after two fresh compiler processes accept the complete guarded
-standalone source with its dependency audit.
+standalone source and a [separate kernel replay](docs/kernel-replay.md) accepts
+its exported terms.
 
 The trusted base includes the pinned Lean installation, the pinned library
 artifacts, this bridge and verifier, and any explicitly selected local proposer
-command. Process-group timeout cleanup is exercised on Linux and macOS. This is not an
-operating-system sandbox for hostile Lean metaprograms, compromised imported
-libraries, or an untrusted external executable. Other platforms require their
+command. Process-group timeout cleanup is exercised on Linux and macOS. Lean runs
+proofs and models in an operating-system sandbox. It does not contain compromised
+imported libraries or an untrusted proposer command. Other platforms require their
 own process-cleanup validation before equivalent containment claims are made.
 
 The [atomic-token example](../examples/security/README.md) proves conservation

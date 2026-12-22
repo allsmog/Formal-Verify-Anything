@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&amp;display=swap">
   <link rel="stylesheet" href="./style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Formal Verify Anything","description":"Agent-driven proof search for Lean 4 and Mathlib. AI agents propose proof steps, Lean checks every step, and accepted proofs pass a kernel dependency audit.","codeRepository":"https://github.com/allsmog/Formal-Verify-Anything","programmingLanguage":["JavaScript","Lean"],"license":"https://opensource.org/licenses/MIT","version":"0.2.0","keywords":"Lean 4, Mathlib, automated theorem proving, LLM, AI agents, formal verification, proof search, miniF2F"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Formal Verify Anything","description":"Agent-driven proof search for Lean 4 and Mathlib. AI agents propose proof steps, Lean checks every step, and accepted proofs pass a kernel dependency audit.","codeRepository":"https://github.com/allsmog/Formal-Verify-Anything","programmingLanguage":["JavaScript","Lean"],"license":"https://opensource.org/licenses/MIT","version":"0.4.0","keywords":"Lean 4, Mathlib, automated theorem proving, LLM, AI agents, formal verification, proof search, miniF2F"}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -65,7 +65,7 @@
     <li><strong>Lean reports the goal.</strong> The runner locks the original statement and asks Lean for the current target, hypotheses and goal structure.</li>
     <li><strong>An agent proposes a step.</strong> The Codex CLI, your own model command, or a deterministic tactic policy suggests a tactic, a case split, or a <code>have</code> sublemma, seeing only the local goal and its own recent compiler feedback.</li>
     <li><strong>Lean checks it.</strong> Each branch is replayed in a fresh file with the original theorem. A failed branch rolls back to the exact parent plan and the search tries something else, within shared limits on compiler calls, depth, tokens and time.</li>
-    <li><strong>The kernel decides.</strong> A proof is accepted only after two fresh standalone compilations and an audit of every transitive dependency. <code>sorry</code>, new axioms and trust shortcuts are rejected; only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code> are allowed.</li>
+    <li><strong>The kernel decides.</strong> A proof is accepted only after two fresh standalone compilations and a separate process that replays it through the kernel and audits every transitive dependency. <code>sorry</code>, new axioms and trust shortcuts are rejected; only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code> are allowed.</li>
   </ol>
 </section>
 
@@ -74,9 +74,7 @@
   <p>You need Node.js 22 or later, Git and <a href="https://github.com/leanprover/elan">elan</a>. The repository pins Lean 4.24.0 and an exact Mathlib commit, and the runtime has no npm dependencies.</p>
 <pre><code>git clone https://github.com/allsmog/Formal-Verify-Anything.git
 cd Formal-Verify-Anything
-npm ci --prefix formal
-lake exe cache get
-lake build
+node formal/src/cli.mjs prepare
 node formal/src/cli.mjs doctor
 node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation</code></pre>
   <p>The default solver makes no model calls. Add <code>--proposer codex</code> to let a Codex agent propose the steps; see <a href="guides/use-it-with-your-agent/">using it with your agent</a>.</p>
@@ -84,7 +82,7 @@ node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
 
 <section class="prose band">
   <h2>What the agent adds</h2>
-  <p>On a frozen 24-problem miniF2F holdout, each method got one bounded search per theorem under the same limits.</p>
+  <p>On a frozen 24-problem miniF2F holdout, each method got one bounded search per theorem under the same compiler limits. Codex also had 60 seconds per request and 50,000 tokens per theorem.</p>
   <div class="table-scroll">
     <table>
       <caption>v2 paired holdout, 25 November 2026</caption>
@@ -95,7 +93,7 @@ node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
       </tbody>
     </table>
   </div>
-  <p>The agent solved every theorem the baseline solved, plus six more, with a tenth of the compiler calls. Every accepted proof passed the kernel audit and an independent recompile. <a href="results/">Full results</a> include the v1 suite, per-category numbers and token usage.</p>
+  <p>The agent solved every theorem the baseline solved, plus six more. On the eleven theorems both solved, it used 47 compiler calls against 173. The baseline is a fixed list of simple tactics. This is one run per theorem on public problems, which the model may have seen in training. Every accepted proof passed the kernel audit and an independent recompile. <a href="results/">Full results</a> include the v1 suite, per-category numbers and token usage.</p>
 </section>
 
 <section class="prose band">
@@ -109,18 +107,18 @@ node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
 </section>
 
 <section class="prose band">
-  <h2>Prove a repo has no SQL injection</h2>
-  <p>Your agent models how the code builds its queries, with every database call tied to its <code>file:line</code>. <code>check-model</code> checks that model against the source. Then Lean proves the claim and the kernel decides.</p>
+  <h2>Prove a query model has no SQL injection</h2>
+  <p>Your agent models how the code builds its queries, with every database call tied to its <code>file:line</code>. <code>check-model</code> checks file hashes, quoted lines and a list of database calls. A person must confirm that the model matches the code. Then Lean proves the claim about the model and the kernel decides.</p>
   <div class="versus">
     <div><p class="figure">Vulnerable</p><p>A kernel-checked counterexample: one input injects a clause through an interpolated query.</p></div>
-    <div class="won"><p class="figure">Fixed</p><p>A proof that no endpoint, for any input, injects a clause.</p></div>
+    <div class="won"><p class="figure">Fixed</p><p>A proof that no modeled endpoint, for any modeled input, injects a clause.</p></div>
   </div>
   <p>The proofs are about the model, not the runtime or database. <a href="guides/prove-no-sqli-in-your-repo/">Try it on your repo</a>.</p>
 </section>
   </main>
   <footer class="site">
     <div class="wrap footer-grid">
-      <p>Formal Verify Anything is open source under the MIT license.</p>
+      <p>Formal Verify Anything 0.4.0 (preview) · MIT license<br><small>fva.review.cli/1 · fva.review.bundle/1</small></p>
       <ul>
         <li><a href="https://github.com/allsmog/Formal-Verify-Anything">Source on GitHub</a></li>
         <li><a href="https://github.com/allsmog/Formal-Verify-Anything/releases">Releases</a></li>

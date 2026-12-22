@@ -8,6 +8,7 @@ suite, and the v2 harness never writes v1 manifests, traces, proofs, or reports.
 The source is
 [yangky11/miniF2F-lean4 at 5746b7d6c47855ce1294bed87329618ff7f1bc31](https://github.com/yangky11/miniF2F-lean4/tree/5746b7d6c47855ce1294bed87329618ff7f1bc31).
 Selection was recorded at **2026-11-20 06:58:07.774924 UTC**, before v2 solver runs.
+That time is the project's own record, not an outside timestamp.
 The immutable [`holdout.json`](holdout.json) has SHA-256:
 
 ```text
@@ -95,7 +96,10 @@ code 2 after writing its measured results and blocker evidence.
 
 The shared limits are 64 compiler calls, 64 proposal steps, three proposal rounds
 per node, depth eight, 30 seconds per compiler call, 300 seconds per theorem, and
-200,000 Lean heartbeats. The model-token admission allowance is **50,000 per theorem** by
+200,000 Lean heartbeats. Codex has one more limit that the deterministic policy does
+not: each Codex request is stopped after 60 seconds (`timeoutMs` in
+[`run.mjs`](run.mjs)). `protocol.json` does not record it. In the published run it
+stopped four theorems, which the results list as `provider_timeout`. The model-token admission allowance is **50,000 per theorem** by
 default; `--max-model-tokens N` changes that allowance before the run begins and
 records the chosen value. The deterministic policy has a zero-token allowance.
 This is not a provider billing cap: an already-running request can exceed the
@@ -162,6 +166,8 @@ presented as evidence that the original and recheck environments were identical.
 v2 evaluation. These are public problems, so that does not establish that the
 Codex model has never seen them in training. This is one bounded invocation per
 provider and problem, not a repeated-sampling estimate or a full miniF2F score.
+The deterministic policy tries a fixed list of simple tactics and splits. It is a
+baseline, not a strong automated prover.
 
 The v2 validation policy and the disjoint statement selection also prevent
 treating its success rate as a controlled numerical improvement over v1. The

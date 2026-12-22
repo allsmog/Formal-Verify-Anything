@@ -1,0 +1,60 @@
+name: Native scalar and correspondence controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/review-verification]
+permissions:
+  contents: read
+jobs:
+  native:
+    # The scalar check requires unprivileged nested namespaces and
+    # Bubblewrap's --disable-userns. Keep the host security policy intact.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Verify pinned inputs and build the two checkers
+        id: setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap zstd meson ninja-build libcap-dev libselinux1-dev
+          sudo mkdir -m 755 /anneal-ci
+          sudo install -m 755 workers/anneal/scalar/native-check.sh /anneal-ci/native-check
+          cd "$RUNNER_TEMP"
+          curl --fail --retry 3 -L https://codeload.github.com/containers/bubblewrap/tar.gz/refs/tags/v0.11.0 -o bwrap.tgz
+          echo 'cfeeb15fcc47d177d195f06fdf0847e93ee3aa6bf46f6ac0a141fa142759e2c3  bwrap.tgz' | sha256sum -c -
+          tar -xzf bwrap.tgz
+          meson setup bwrap-build bubblewrap-0.11.0 -Dtests=false -Dman=disabled -Dbash_completion=disabled
+          ninja -C bwrap-build bwrap
+          sudo install -m 755 bwrap-build/bwrap /anneal-ci/bwrap
+          curl --fail --retry 3 -L https://codeload.github.com/google/anneal/tar.gz/5dfc2027737adab6685d99bdaa37ea2b63fb5503 -o source.tgz
+          curl --fail --retry 3 -L https://github.com/google/anneal/releases/download/anneal-toolchain-30f745ebcf00-1f7a3997b2e7f11c/anneal-toolchain-linux-x86_64.tar.zst -o tools.zst
+          echo 'e182a596bc18839ea636dff927f7eb236ce3c8b9875eaa936527f183a442dda3  source.tgz' | sha256sum -c -
+          echo '1f7a3997b2e7f11c714de8eec62beb58b4dc035dd7bfa9cfe1bfd5e8e300e37e  tools.zst' | sha256sum -c -
+          sudo mkdir /anneal-ci/anneal /anneal-ci/anneal-source
+          sudo tar --no-same-owner -xzf source.tgz --strip-components=1 -C /anneal-ci/anneal-source
+          sudo tar --no-same-owner --zstd -xf tools.zst -C /anneal-ci/anneal
+          /anneal-ci/anneal/lean/bin/lean --version
+          /anneal-ci/anneal/rust/bin/rustc -Vv
+          rustup toolchain install 1.99.1 --profile minimal
+          cargo +1.99.1 build --manifest-path /anneal-ci/anneal-source/Cargo.toml --locked --release --no-default-features --target-dir "$RUNNER_TEMP/build" -p cargo-anneal -p anneal-audit
+          sudo install -m 755 build/release/{cargo-anneal,anneal-audit} /anneal-ci/
+          sha256sum /anneal-ci/{cargo-anneal,anneal-audit}
+      - name: Replay both inputs without network access
+        run: sudo env -i PATH=/usr/bin:/bin unshare --net --mount --fork /anneal-ci/native-check scalar
+      - name: Compare independent captures, proof, behavior and edited source
+        run: |
+          # Receipts are mode 0600 and artifact directories are mode 0700.
+          # Hand off only the completed outputs without following symlinks.
+          sudo chown -hR "$(id -u):$(id -g)" /tmp/controls
+          node formal/scripts/check-anneal-pair.mjs /tmp/controls
+      - name: Check the upstream correspondence closure independently
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: sudo env -i PATH=/usr/bin:/bin unshare --net --mount --fork /anneal-ci/native-check correspondence

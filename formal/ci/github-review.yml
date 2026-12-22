@@ -1,0 +1,14 @@
+# Template for a trusted, preprovisioned, isolated runner. No candidate checkout.
+name: Offline revision review
+on: workflow_dispatch
+permissions: {}
+jobs:
+  review:
+    runs-on: [self-hosted, fva-protected]
+    timeout-minutes: 5
+    steps:
+      - name: Run the protected revision policy
+        shell: bash
+        run: |
+          cd /opt/fva
+          node formal/scripts/revision-review.mjs

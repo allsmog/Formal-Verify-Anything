@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { reviewSummary } from '../src/reports/pr.mjs';
+import { approve, check } from '../src/review/service.mjs';
+
+test('advisory summary requires a matching protected request and retains the original claim', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'fva-ci-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  const base = path.join(root, 'base');
+  const trustDir = path.join(root, 'trust');
+  const example = name => fileURLToPath(new URL('../../examples/queue/' + name, import.meta.url));
+  const head = example('base');
+  const original = await check({target: head, contract: head, out: base});
+  const context = { base, head, trustDir, baseId: 'a'.repeat(40), headId:'b'.repeat(40) };
+  await approve({ bundle: base, reviewer:'unit-test', confirm: original.base.contractSha256, trustDir });
+  assert.equal((await reviewSummary(context)).decision, 'hold');
+  const current = await reviewSummary({...context, expectedRequest: original.base.requestSha256});
+  assert.equal(current.decision, 'pass');
+  const changed = await reviewSummary({...context, head: example('weakened'), expectedRequest: original.base.requestSha256});
+  assert.equal(changed.binding, 'superseded');
+  assert.equal(changed.decision, 'hold');
+  assert.equal(changed.counts.stale, 2);
+  assert.match(changed.markdown, /Original .*refuted/);
+  assert.match(changed.markdown, /Proposal .*established/);
+  await assert.rejects(reviewSummary({...context, headId:'<b>not a revision</b>'}));
+});

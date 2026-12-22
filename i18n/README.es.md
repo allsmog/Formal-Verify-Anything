@@ -29,15 +29,15 @@ Esta es una traducción. El README en inglés es la versión de referencia y pue
 
 Enuncia un teorema en Lean. Deja que un agente de IA busque la demostración. Conserva solo lo que acepta el núcleo de Lean.
 
-Un agente (a través de Codex CLI) o una política determinista de tácticas propone pasos de demostración. Lean compila cada paso e informa de los nuevos objetivos, las ramas fallidas vuelven exactamente al plan padre, y una demostración solo se acepta tras dos compilaciones desde cero y una auditoría de dependencias del núcleo. Se guardan todos los intentos, estados de objetivos y comprobantes, así que puedes ver cómo se encontró cada demostración y comprobarla tú mismo.
+Un agente (a través de Codex CLI) o una política determinista de tácticas propone pasos de demostración. Lean compila cada paso e informa de los nuevos objetivos, las ramas fallidas vuelven exactamente al plan padre, y una demostración solo se acepta tras dos compilaciones desde cero y un proceso aparte que la vuelve a comprobar en el núcleo. Se guardan todos los intentos, estados de objetivos y comprobantes, así que puedes ver cómo se encontró cada demostración y comprobarla tú mismo.
 
-En un conjunto reservado (holdout) congelado de 24 problemas de miniF2F, el agente Codex resolvió **17/24** y la línea base determinista **11/24**. Todas las demostraciones aceptadas pasaron una auditoría del núcleo y una recompilación independiente. Consulta [Resultados](#results).
+En un conjunto reservado (holdout) congelado de 24 problemas de miniF2F, el agente Codex resolvió **17/24** y la línea base determinista, una lista fija de tácticas simples, **11/24**. Cada método se ejecutó una sola vez por teorema. Los problemas son públicos, así que el modelo puede haberlos visto durante su entrenamiento. Todas las demostraciones aceptadas pasaron una auditoría del núcleo y una recompilación independiente. Consulta [Resultados](#results).
 
 **El solucionador por defecto es una línea base determinista de búsqueda de tácticas.** No hace llamadas a modelos. Un adaptador explícito de Codex CLI o un comando local de confianza puede aportar propuestas generadas por un modelo, con contexto de objetivos acotado y retroalimentación del compilador; esas propuestas pasan por la misma validación. Las puntuaciones deterministas y las pruebas con fixtures nunca se presentan como rendimiento medido de un modelo.
 
-La versión 0.2 incluye reparación que tiene en cuenta la verificación final, un worker de exploración de Lean persistente y opcional, una comparación sobre un conjunto reservado congelado de 24 problemas y un modelo de seguridad de token atómico auditado.
+El proyecto incluye reparación que tiene en cuenta la verificación final, un worker de exploración de Lean persistente y opcional, una comparación sobre un conjunto reservado congelado de 24 problemas y un modelo de seguridad de token atómico auditado.
 
-También puede comprobar código. [El ejemplo de inyección SQL](../examples/security/sqli/README.md) modela el código con el que una pequeña aplicación construye sus consultas, contrasta ese modelo con el código fuente línea por línea y demuestra que la versión vulnerable admite una inyección y la corregida no. Incluye una [guía para tu propio repositorio](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
+También puede comprobar código. [El ejemplo de inyección SQL](../examples/security/sqli/README.md) modela el código con el que una pequeña aplicación construye sus consultas y demuestra que el modelo de la versión vulnerable admite una inyección y el de la corregida no. Una comprobación léxica compara los hashes de los archivos, las líneas citadas y las llamadas a la base de datos con el código fuente. Una persona debe confirmar que el modelo corresponde al código. Incluye una [guía para tu propio repositorio](https://allsmog.github.io/Formal-Verify-Anything/guides/prove-no-sqli-in-your-repo/).
 
 <a id="quick-start"></a>
 ## Inicio rápido
@@ -48,9 +48,7 @@ El repositorio fija Lean 4.24.0 y un commit exacto de Mathlib.
 ```sh
 git clone https://github.com/allsmog/Formal-Verify-Anything.git
 cd Formal-Verify-Anything
-npm ci --prefix formal
-lake exe cache get
-lake build
+node formal/src/cli.mjs prepare
 node formal/src/cli.mjs doctor
 node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
 ```
@@ -78,7 +76,7 @@ Para usar un agente como proponente dentro del bucle de búsqueda, autentica Cod
 3. Envía solo ese contexto local a una política de propuestas. Las propuestas pueden usar tácticas, divisiones por casos o inducción, o un sublema `have` estructurado con una continuación.
 4. Reproduce cada rama en un archivo nuevo que contiene el teorema original. Las ramas fallidas restauran exactamente el plan padre; cada intento conserva su código fuente, diagnósticos, código de salida, tiempo transcurrido y digest de evidencia.
 5. Comparte los presupuestos de llamadas al compilador, pasos de propuesta, profundidad, heartbeats, tokens de modelo y tiempo real en todo el árbol de recursión.
-6. Emite una demostración resuelta solo después de que dos invocaciones independientes y desde cero del compilador tengan éxito, su declaración original no haya cambiado y una auditoría de dependencias acepte su declaración de teorema en el núcleo.
+6. Emite una demostración resuelta solo después de que dos invocaciones independientes y desde cero del compilador tengan éxito y un tercer proceso, que nunca ejecuta la demostración, compruebe en el núcleo sus términos exportados y encuentre el enunciado original y solo axiomas permitidos.
 
 Si la verificación final rechaza una demostración cerrada localmente, la búsqueda continúa con el presupuesto compartido restante y la retroalimentación del compilador. Puede reparar una rama hermana anterior o cambiar una descomposición. `--compiler worker` reutiliza las bibliotecas importadas durante la exploración, mientras que ambas comprobaciones finales siguen ejecutándose en procesos de Lean nuevos.
 
@@ -105,14 +103,14 @@ node benchmarks/run.mjs --only mathd_algebra_142
 
 La línea base canónica **v1** aceptó **5/5 teoremas fundacionales y 8/12 problemas de miniF2F: 13/17 en total (76.5%)**. Hizo **414 llamadas al compilador**, alcanzó una profundidad de recursión de **8** y usó **0 tokens de modelo**. Los cuatro fallos agotaron el presupuesto de llamadas al compilador.
 
-La [evaluación v2](../benchmarks/v2/README.md) usa ocho enunciados de álgebra, ocho de teoría de números y ocho de inducción, disjuntos de esos doce elementos de miniF2F. Su selección y sus declaraciones exactas se congelaron antes de cualquier búsqueda v2. En la ejecución emparejada, cada método recibió una invocación acotada por teorema bajo los mismos límites:
+La [evaluación v2](../benchmarks/v2/README.md) usa ocho enunciados de álgebra, ocho de teoría de números y ocho de inducción, disjuntos de esos doce elementos de miniF2F. Su selección y sus declaraciones exactas se congelaron antes de cualquier búsqueda v2. En la ejecución emparejada, cada método recibió una invocación acotada por teorema bajo los mismos límites del compilador. Codex tenía además un límite de 60 segundos por petición y 50,000 tokens por teorema:
 
 | Método | Resueltos (pass@1) | Llamadas al compilador | Tokens de modelo |
 | --- | ---: | ---: | ---: |
 | Proponente Codex CLI | **17/24** (70.8%) | 97 | 471,764 informados |
 | Política determinista | **11/24** (45.8%) | 979 | 0 |
 
-Codex resolvió todos los teoremas que resolvió la política determinista y seis más. Cuatro invocaciones de Codex terminaron en tiempos de espera del proveedor que no informaron del uso de tokens, así que el total de tokens es una cota inferior. El [informe v2](../benchmarks/v2/results.md) desglosa los resultados por álgebra, teoría de números e inducción, y enlaza cada demostración y traza. Una comprobación previa del proveedor bloqueada se informaría por separado y nunca se convertiría en una puntuación del modelo.
+Codex resolvió todos los teoremas que resolvió la política determinista y seis más. En los once teoremas que resolvieron ambos, Codex usó 47 llamadas al compilador y la política 173. Nuestro límite de 60 segundos por petición detuvo cuatro invocaciones de Codex. No informaron del uso de tokens, así que el total de tokens es una cota inferior. Codex CLI no informó de qué modelo usó. Una sola ejecución sobre 24 problemas públicos es una muestra pequeña. El [informe v2](../benchmarks/v2/results.md) desglosa los resultados por álgebra, teoría de números e inducción, y enlaza cada demostración y traza. Una comprobación previa del proveedor bloqueada se informaría por separado y nunca se convertiría en una puntuación del modelo.
 
 Aquí `pass@1` significa una invocación de **toda la política de búsqueda acotada** por teorema. Incluye el backtracking interno de esa invocación. El éxito con el primer candidato se informa por separado. Agotar la búsqueda no demuestra que el teorema sea falso o indemostrable.
 
@@ -148,7 +146,7 @@ La política no tiene acceso a ningún cuerpo de demostración original del benc
 
 [El ejemplo del token atómico](../examples/security/README.md) define una máquina de estados fresh/spent con consumo autorizado y autobucles denegados. Sus cuatro demostraciones auditadas establecen la conservación a lo largo de trazas finitas, el éxito como máximo una vez, el rechazo de la reutilización tras el consumo y la imposibilidad de dos éxitos. Manifiestos de problema separados importan solo definiciones, de modo que una ejecución de búsqueda de demostraciones no puede reutilizar el módulo de demostración completo del ejemplo. Las afirmaciones se refieren a este modelo atómico abstracto; no establecen la corrección de una implementación en Rust ni una entrega en red exactamente una vez.
 
-[El ejemplo de inyección SQL](../examples/security/sqli/README.md) modela un pequeño almacén en Node.js y SQLite usando [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) y [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean). Compara una consulta vulnerable con interpolación frente a una versión corregida con parámetros enlazados y lista blanca, demuestra un contraejemplo verificado por el núcleo para la versión vulnerable y un teorema universal sin inyección para la versión corregida, y comprueba la procedencia `file:line` de los sinks con `node formal/src/cli.mjs check-model`. Los modelos propios de usuario pueden admitirse de forma explícita con `--allow-model` tras verificar su hash y que solo contengan definiciones. Estas demostraciones prueban propiedades del modelo Lean extraído; no verifican el runtime de JavaScript, el controlador de base de datos ni el parser en C de SQLite.
+[El ejemplo de inyección SQL](../examples/security/sqli/README.md) modela un pequeño almacén en Node.js y SQLite usando [FormalVerify/Security/Sql.lean](../FormalVerify/Security/Sql.lean) y [FormalVerify/Examples/SqliModel.lean](../FormalVerify/Examples/SqliModel.lean). Compara una consulta vulnerable con interpolación frente a una versión corregida con parámetros enlazados y lista blanca, demuestra un contraejemplo verificado por el núcleo para la versión vulnerable y un teorema universal sin inyección para la versión corregida, y comprueba la procedencia `file:line` de los sinks con `node formal/src/cli.mjs check-model`. Esa comprobación es léxica. Falla ante cualquier acceso a la base de datos que no pueda seguir, salvo que el manifiesto lo excluya con un motivo. No demuestra que una aplicación esté libre de inyección SQL, y una persona debe confirmar que el modelo corresponde al código. Los modelos propios de usuario pueden admitirse de forma explícita con `--allow-model` tras verificar su hash y que solo contengan definiciones. Estas demostraciones prueban propiedades del modelo Lean extraído; no verifican el runtime de JavaScript, el controlador de base de datos ni el parser en C de SQLite.
 
 <a id="scope-and-limits"></a>
 ## Alcance y límites

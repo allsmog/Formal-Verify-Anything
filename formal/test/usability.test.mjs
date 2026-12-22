@@ -33,10 +33,10 @@ test('no program compares the typed path with its own path unresolved', async ()
 });
 
 test('every command answers --help, and the words after -- are left alone', async () => {
-  for (const command of ['setup', 'prepare', 'doctor', 'solve', 'verify', 'gate', 'witness', 'ledger', 'mcp', 'check-model']) {
+  for (const command of ['setup', 'prepare', 'doctor', 'solve', 'verify', 'gate', 'witness', 'ledger', 'mcp', 'check-model', 'inspect-anneal', 'inspect-anneal-run', 'approve']) {
     const result = await cli(command, '--help');
     assert.equal(result.exitCode, 0, `${command}: ${result.stderr}`);
-    assert.match(result.stdout, /Usage/u, command);
+    assert.match(result.stdout, /Usage|Review commands/u, command);
   }
   assert.doesNotMatch((await cli('witness', '--', 'node', '--help')).stdout, /Usage/u);
 });

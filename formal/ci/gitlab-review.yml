@@ -1,0 +1,13 @@
+# Protected manual pipeline. Runner provides the same immutable files and variables.
+revision_review:
+  tags: [fva-protected]
+  variables:
+    GIT_STRATEGY: none
+  timeout: 5m
+  rules:
+    - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+      when: manual
+      allow_failure: false
+  script:
+    - cd /opt/fva
+    - node formal/scripts/revision-review.mjs
