@@ -71,8 +71,9 @@ is still in place.
 
 Every Lean process that reads a proof or model runs in an operating-system sandbox
 ([sandbox.mjs](../src/sandbox.mjs)): `sandbox-exec` on macOS, Bubblewrap on Linux.
-It has no network, cannot start other programs, and can write only to one private
-output directory. Common credential files and the ledger key are hidden. Other
+It has no network and can write only to one private output directory. On macOS it
+cannot start other programs. On Linux it can, but such a program stays in the same
+sandbox, with the same limits, and is stopped when Lean exits. Common credential files and the ledger key are hidden. Other
 files that your user can read stay readable.
 
 If no sandbox works, Lean does not start. `FVA_ALLOW_UNSANDBOXED=1` turns that rule

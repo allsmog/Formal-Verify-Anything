@@ -6,9 +6,10 @@ import path from 'node:path';
 import { requirePackages } from './root.mjs';
 
 // Lean runs code while it checks a file, so submitted proofs, statements and
-// models run only inside an operating-system sandbox: no network, no other
-// programs, and no writes outside one output directory. Without that boundary a
-// proof could rewrite the checker that judges it. If no sandbox works here, Lean
+// models run only inside an operating-system sandbox: no network and no writes
+// outside one output directory. macOS also refuses to start other programs. On
+// Linux a started program stays in the sandbox and ends with Lean. Without that
+// boundary a proof could rewrite the checker that judges it. If no sandbox works here, Lean
 // is not started. FVA_ALLOW_UNSANDBOXED=1 accepts the risk, and every result then
 // records `isolation: "none"`.
 

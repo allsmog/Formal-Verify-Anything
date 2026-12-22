@@ -10,6 +10,7 @@ import { redactSecrets, setup, setupPlan } from '../src/setup.mjs';
 // home. No real client is launched and no real configuration is read or written.
 
 const FIXTURE_SECRET = 'sk-fixture-0000000000000000';
+const FIXTURE_BEARER = 'fixture'.repeat(3);
 const READY = async () => ({ status: 'READY', checks: [] });
 const SKILL = 'formal-verify-anything';
 
@@ -355,12 +356,12 @@ test('setup refuses relative paths', async () => {
 test('redactSecrets removes common credential shapes', () => {
   const input = [
     `ANTHROPIC_API_KEY=${FIXTURE_SECRET}`,
-    'Authorization: Bearer abcdefghijklmnop',
+    `Authorization: Bearer ${FIXTURE_BEARER}`,
     'password: "hunter2-fixture"',
     'token ghp_FIXTUREFIXTUREFIXTURE',
     'plain text stays',
   ].join('\n');
   const out = redactSecrets(input);
-  for (const secret of [FIXTURE_SECRET, 'abcdefghijklmnop', 'hunter2-fixture', 'ghp_FIXTUREFIXTUREFIXTURE']) assert.ok(!out.includes(secret), secret);
+  for (const secret of [FIXTURE_SECRET, FIXTURE_BEARER, 'hunter2-fixture', 'ghp_FIXTUREFIXTUREFIXTURE']) assert.ok(!out.includes(secret), secret);
   assert.match(out, /plain text stays/);
 });

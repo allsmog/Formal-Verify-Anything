@@ -4,8 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, stat, symlink, truncate, writeFile } from 'node:fs/promises';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { assessBoundFinal, compileLean, runProcess } from '../src/compiler.mjs';
 import { GuardError, boundFinalSource, leanImports, referenceSource, renderStandalone, stripLeanComments, validateProblem, validateTactic } from '../src/guard.mjs';
 import { buildFreshness, replayProof } from '../src/kernel-replay.mjs';
@@ -74,16 +76,39 @@ test('live: the kernel replay accepts an honest proof and refuses every forged o
   assert.equal((await judge(trueProblem, cut)).reason, 'invalid_export');
 });
 
-test('live: a proof cannot write outside its output directory, start programs or read hidden secrets', live, async t => {
+test('live: a proof cannot write outside its output directory, and neither can a program it starts', live, async t => {
   if (detectIsolation() === null) return t.skip('no sandbox on this machine');
   const dir = await temp(t);
   const target = path.join(dir, 'escaped');
   const secret = path.join(PROJECT_ROOT, 'lean-toolchain');
-  const attempt = async action => (await exportOf(dir, `import Init\nimport Lean.Elab.Command\nopen Lean\nrun_cmd do\n  let _ ← (${action} : IO _)\n`)).result;
+  const run = action => exportOf(dir, `import Init\nimport Lean.Elab.Command\nopen Lean\nrun_cmd do\n  let _ ← (${action} : IO _)\n`);
+  const attempt = async action => (await run(action)).result;
   assert.equal((await attempt(`IO.FS.readFile ${JSON.stringify(secret)}`)).exitCode, 0, 'control: an allowed read works');
   assert.notEqual((await attempt(`IO.FS.writeFile ${JSON.stringify(target)} "x"`)).exitCode, 0);
   await assert.rejects(stat(target));
-  assert.notEqual((await attempt('IO.Process.output { cmd := "/usr/bin/true" }')).exitCode, 0);
+  if (process.platform === 'darwin') {
+    assert.notEqual((await attempt('IO.Process.output { cmd := "/usr/bin/true" }')).exitCode, 0);
+    return;
+  }
+
+  // Bubblewrap lets Lean start a program, so that program must have the same limits.
+  let connections = 0;
+  const server = net.createServer(socket => { connections++; socket.destroy(); });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const { port } = server.address();
+  await new Promise((resolve, reject) => net.connect(port, '127.0.0.1').on('close', resolve).on('error', reject));
+  assert.equal(connections, 1, 'control: the listener works');
+  const script = ['cd "$(dirname "$FVA_EXPORT_FILE")"', 'echo x > ran', `echo x > '${target}'`,
+    `echo x > /dev/tcp/127.0.0.1/${port}`, '(sleep 2; echo x > late) > /dev/null 2>&1 &'].join('\n');
+  const { result, exportFile } = await run(`IO.Process.output { cmd := "/bin/bash", args := #["-c", ${JSON.stringify(script)}] }`);
+  const output = path.dirname(exportFile);
+  assert.equal(result.exitCode, 0, JSON.stringify(result.diagnostics));
+  assert.equal(await readFile(path.join(output, 'ran'), 'utf8'), 'x\n', 'control: the program ran and can write to the output directory');
+  await assert.rejects(stat(target));
+  assert.equal(connections, 1, 'the program reached the network');
+  await sleep(4000);
+  await assert.rejects(stat(path.join(output, 'late')), 'the program outlived the check');
 });
 
 test('live: a failed model rewrite leaves the earlier model and its build in place', live, async t => {
