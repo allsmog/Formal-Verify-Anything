@@ -2,10 +2,11 @@
 
 The search engine uses Lean observations to propose and compose proofs. A closed
 exploratory goal is provisional: a theorem becomes `SOLVED` only after its
-complete, guarded standalone source passes two fresh compiler invocations and
-the kernel dependency audit. The engine version is `fva-search-v2`; final
-admission uses `lean-kernel-v2-unused-variable-lint`. Historical v1 benchmark
-artifacts retain their original policy and results.
+complete, guarded standalone source passes two fresh compiler invocations and a
+[separate kernel replay](kernel-replay.md). The engine version is `fva-search-v3`;
+final admission uses `lean-kernel-v4-model-replay`. Archived v1 and v2 benchmark
+artifacts retain their original policy and results. Those policies trusted the
+report of the process that compiled the proof.
 
 The owning implementations are [`engine.mjs`](../src/engine.mjs),
 [`compiler.mjs`](../src/compiler.mjs), and [`guard.mjs`](../src/guard.mjs).
@@ -54,12 +55,14 @@ For each complete candidate, the engine performs these checks in order:
 2. Suspend an exploratory worker, if its session exposes `suspend()`, releasing
    resident imported environments before independent compilation. Suspension
    failure stops admission and retains cleanup ownership.
-3. Run fresh `lake env lean --json` processes for `final` and `recheck`.
+3. Run fresh, sandboxed `lean --json` processes for `final` and `recheck`.
 4. Require exit code zero, complete output, no substantive errors or rejected
    warnings, and the matching successful kernel audit from each process.
-5. Atomically publish the standalone proof and its verification receipt.
+5. Replay the exported proof through the kernel in a process that never runs it.
+   Steps 3 and 4 can only reject; this step decides.
+6. Atomically publish the standalone proof and its verification receipt.
 
-The only permitted warning is the complete pinned Lean unused-variable linter
+For the search, the only permitted warning is the complete pinned Lean unused-variable linter
 diagnostic, including its standard linter-disable note. The warning remains in
 the receipt. Partial matches, unused-tactic warnings, and unknown warnings remain
 rejections. This policy changes admission of benign lint; it does not relax the

@@ -51,6 +51,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  process.stderr.write(`${error?.stack ?? error}\n`);
+  process.stderr.write(`${process.env.FVA_DEBUG ? error?.stack ?? error : error?.message ?? error}\n`);
   process.exitCode = 1;
 });

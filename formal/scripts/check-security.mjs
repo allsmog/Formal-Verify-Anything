@@ -2,8 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { sha256, validateProblem, validateStandalone } from '../src/guard.mjs';
-import { compileLean, assessFinal, finalAcceptance } from '../src/compiler.mjs';
+import { compileLean, assessFinal } from '../src/compiler.mjs';
+import { recheckProof } from '../src/kernel-replay.mjs';
 import { checkModelProvenance } from '../src/provenance.mjs';
+import { isMain } from '../src/main.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export async function recheckSecurity() {
@@ -75,9 +77,8 @@ export async function recheckSecurity() {
     const guard = validateStandalone(manifest, proofSource, sqliReport.budget.heartbeats);
     if (guard.sourceHash !== row.verification.sourceHash)
       throw new Error(`Recorded SQLi proof hash changed: ${row.id}`);
-    const compiledRecorded = await compileLean(root, proofPath, { timeoutMs: sqliReport.budget.callTimeoutMs });
-    if (!finalAcceptance(compiledRecorded, manifest.id) || await readFile(proofPath, 'utf8') !== proofSource)
-      throw new Error(`Recorded SQLi proof failed independent recheck: ${row.id}`);
+    const recheck = await recheckProof(root, { problem: manifest, source: proofSource, heartbeats: sqliReport.budget.heartbeats });
+    if (!recheck.accepted) throw new Error(`Recorded SQLi proof failed its recheck: ${row.id}: ${recheck.reason} ${recheck.replay?.detail ?? ''}`);
     console.log(`VERIFIED recorded ${row.id}`);
   }
 
@@ -87,10 +88,10 @@ export async function recheckSecurity() {
     throw new Error('An SQLi security source changed during verification');
 
   const total = names.length + sqliNames.length + sqliReport.results.length;
-  console.log(`Rechecked ${total} abstract security-model proofs with the independent kernel audit.`);
+  console.log(`Rechecked ${total} abstract security-model proofs. The recorded search proofs also passed a separate kernel replay.`);
   return total;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   recheckSecurity().catch(error => { console.error(error.message); process.exitCode = 1; });
 }

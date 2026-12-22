@@ -32,7 +32,8 @@ An agent (Claude through the Claude Code CLI, or Codex through the Codex CLI) or
 deterministic tactic policy proposes proof
 steps. Lean compiles every step and reports the new goals, failed branches roll
 back to the exact parent plan, and a proof is accepted only after two fresh
-compilations and a kernel dependency audit. Every attempt, goal state and
+compilations and a [separate kernel replay](formal/docs/kernel-replay.md) that never
+runs it. Every attempt, goal state and
 receipt is saved, so you can see how each proof was found and check it yourself.
 
 On a frozen 24-problem miniF2F holdout, the Codex agent solved **17/24** and the
@@ -57,6 +58,14 @@ the fixed version does not, and comes with a
 
 [Cite Formal Verify Anything](CITATION.cff)
 
+## Security fix in 0.3.1
+
+Versions up to 0.3.0 could report a false theorem as VERIFIED. A crafted proof or model
+could run code while Lean checked it and print its own approval. In 0.3.1 a separate
+process replays every proof and model through the kernel, and only its answer counts.
+Update, then check older results again with `node formal/src/cli.mjs verify`. Details:
+[Kernel replay](formal/docs/kernel-replay.md).
+
 ## Quick start
 
 Prerequisites: Node.js 22 or later, Git, and [elan](https://github.com/leanprover/elan).
@@ -72,7 +81,8 @@ node formal/src/cli.mjs doctor
 node formal/src/cli.mjs solve benchmarks/tier1.json --id conjunction_commutation
 ```
 
-The `formal/` runtime is plain JavaScript with no npm dependencies.
+The `formal/` runtime is plain JavaScript with no npm dependencies. On Linux, also
+install `bubblewrap`: Lean runs in a sandbox and does not start without one.
 
 ## Use it with your agent
 
@@ -112,7 +122,7 @@ The server gives your agent eleven tools:
 | `fva_read_model` | Reads a model back with its hash. |
 | `fva_check` | Elaborates a partial proof and returns the open goals, or the errors by proof line. |
 | `fva_solve` | Runs the built-in bounded search on easy goals. |
-| `fva_verify` | The final gate: two fresh compilations and a kernel axiom audit. Writes a receipt and can export it into your project. A counterexample receipt is marked as evidence about the model only. |
+| `fva_verify` | The final gate: two fresh compilations, then a separate process that replays the proof through the kernel and decides. Writes a receipt and can export it into your project. A counterexample receipt is marked as evidence about the model only. |
 | `fva_cite_source` | Records that a real file holds a quote on given lines, and links model definitions to the source they model. |
 | `fva_search_prior_art` | Searches advisories, changelogs or commit logs and records what was covered. |
 | `fva_record_finding` | The filing gate. A finding cites sealed evidence IDs per claim; the gate decides whether it is a vulnerability, a hardening note, or not established, and whether it is ready to report. |
@@ -147,8 +157,8 @@ the steps, only proofs that pass Lean and the kernel audit are accepted.
 5. Shares compiler-call, proposal-step, depth, heartbeat, model-token, and wall-time
    budgets across the entire recursion tree.
 6. Emits a solved proof only after two fresh standalone compiler invocations
-   succeed, its original declaration is unchanged, and a dependency audit accepts
-   its kernel theorem declaration.
+   succeed and a third process, which never runs the proof, replays its exported
+   terms through the kernel and finds the original statement and allowed axioms.
 
 If final verification rejects a locally closed proof, search resumes with the
 remaining shared budget and compiler feedback. It can repair an earlier sibling
@@ -163,8 +173,9 @@ The final gate rejects `sorry`, `admit`, new `axiom` declarations, lexical escap
 arbitrary elaborator commands, and compiler-trust shortcuts. It checks the
 transitive proof dependencies and permits only Lean's usual foundational axioms:
 `propext`, `Classical.choice`, and `Quot.sound`.
-Only the exact unused-variable linter warning is permitted under the v2 policy;
-it remains visible in the receipt. Other warnings remain rejections.
+`verify` accepts linter notes and deprecation warnings and lists them in the
+receipt; `sorry` and unknown warnings are rejections. The search and the recorded
+benchmarks permit only the exact unused-variable linter warning.
 
 ## Results
 
@@ -308,15 +319,17 @@ local hypotheses and their dependencies; it does not guess which mathematical
 premises are dispensable.
 
 Lean, pinned Mathlib artifacts, the observation bridge, and the configured local
-proposer command belong to the trusted computing environment. Tactic admission
-and kernel checks are not an operating-system sandbox for hostile Lean plugins
-or hostile local commands. Process-group timeout handling is tested on Linux and
+proposer command belong to the trusted computing environment. Lean runs proofs and
+models in an operating-system sandbox on macOS and Linux, and does not start
+without one unless you set `FVA_ALLOW_UNSANDBOXED=1`. The proposer command is not
+sandboxed. See [Kernel replay](formal/docs/kernel-replay.md) for the exact limits. Process-group timeout handling is tested on Linux and
 macOS; Windows process-family cleanup has not been validated.
 
 ## Layout and licenses
 
 - [formal/](formal/): the JavaScript orchestration, proposers and CLI.
-- [FormalVerify/Bridge.lean](FormalVerify/Bridge.lean): Lean goal observations and the kernel audit.
+- [FormalVerify/Bridge.lean](FormalVerify/Bridge.lean): Lean goal observations and the in-process audit.
+- [FormalVerify/Export.lean](FormalVerify/Export.lean) and [FormalVerify/Checker.lean](FormalVerify/Checker.lean): the proof export and the separate checker that decides.
 - [benchmarks/](benchmarks/): the v1 and v2 suites, protocols, results and full run traces.
 - [examples/security/](examples/security/): the atomic-token model and its proof tasks.
 - [examples/n8n-concurrency/](examples/n8n-concurrency/): the n8n ConcurrencyQueue model, its proofs and proof tasks.

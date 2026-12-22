@@ -7,12 +7,15 @@ on:
       - 'FormalVerify*'
       - 'FormalVerify/**'
       - 'benchmarks/**'
-      - 'examples/security/**'
-      - 'examples/n8n-concurrency/**'
+      - 'examples/**'
+      - 'skills/**'
+      - 'site/**'
+      - '.claude-plugin/**'
+      - 'mcp.json'
       - 'lean-toolchain'
       - 'lake*'
       - '.github/workflows/formal.yml'
-  # Every pull request runs the full check, because main requires it to pass.
+  # Every pull request runs these jobs, because main requires them to pass.
   pull_request:
 permissions:
   contents: read
@@ -20,27 +23,61 @@ concurrency:
   group: formal-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  loopback:
+    # This runner supports unprivileged user namespaces. Leave host policy intact.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '24'
+      - name: Verify loopback isolation with network namespaces
+        shell: bash
+        run: |
+          unshare -rn true
+          python3 -c 'import socket'
+          node --test --test-reporter=tap --test-name-pattern='^loopback-only runs' formal/test/evidence.test.mjs | tee "$RUNNER_TEMP/loopback.tap"
+          # The runner also exits zero when no test matches or the match is skipped.
+          grep -E '^ *ok [0-9]+ - loopback-only runs' "$RUNNER_TEMP/loopback.tap" | grep -v '# SKIP'
+  verify:
+    # Lean runs inside Bubblewrap, which needs unprivileged user namespaces. This
+    # runner supports them. Leave host policy intact.
+    runs-on: ubuntu-22.04
+    env:
+      ELAN_VERSION: v4.5.0
+      ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Install the sandbox Lean runs in and check it as this user
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all --die-with-parent --new-session --cap-drop ALL -- /usr/bin/true
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.elan
             ~/.cache/mathlib
             .lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          key: lean-${{ runner.os }}-elan-${{ env.ELAN_VERSION }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
       - name: Install pinned prover toolchain
         shell: bash
         run: |
           if [ ! -x "$HOME/.elan/bin/elan" ]; then
-            curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-            sh /tmp/elan-init.sh -y --default-toolchain none
+            cd "$RUNNER_TEMP"
+            curl --fail --retry 3 -sSL "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/elan-x86_64-unknown-linux-gnu.tar.gz" -o elan.tgz
+            echo "$ELAN_SHA256  elan.tgz" | sha256sum -c -
+            tar -xzf elan.tgz elan-init
+            ./elan-init -y --default-toolchain none
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build the Lean bridge

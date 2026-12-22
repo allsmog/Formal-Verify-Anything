@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { sha256, validateProblem } from '../src/guard.mjs';
 import { compileLean, assessFinal } from '../src/compiler.mjs';
+import { isMain } from '../src/main.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const names = [
@@ -30,10 +31,10 @@ export async function recheckN8nConcurrency() {
   }
   if (await readFile(file, 'utf8') !== original || await readFile(modelFile, 'utf8') !== model)
     throw new Error('An n8n example source changed during verification');
-  console.log(`Rechecked ${names.length} n8n ConcurrencyQueue proofs with the independent kernel audit.`);
+  console.log(`Rechecked ${names.length} n8n ConcurrencyQueue proofs from the repository's own source with the kernel audit.`);
   return names.length;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   recheckN8nConcurrency().catch(error => { console.error(error.message); process.exitCode = 1; });
 }

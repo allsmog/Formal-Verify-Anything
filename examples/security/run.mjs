@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { solveTheorem } from '../../formal/src/engine.mjs';
 import { assessFinal } from '../../formal/src/compiler.mjs';
 import { sha256, validateProblem, validateStandalone } from '../../formal/src/guard.mjs';
+import { isMain } from '../../formal/src/main.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 const exampleRoot = path.join(projectRoot, 'examples/security');
@@ -145,7 +146,7 @@ export async function runGuidedDemo(outputDir) {
   return report;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   try {
     if (args.length === 1 && ['--help', '-h'].includes(args[0])) {

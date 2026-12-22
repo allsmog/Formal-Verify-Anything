@@ -36,11 +36,12 @@ async function withReceipt(fn, receipt = { status: 'VERIFIED', role: 'counterexa
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
-test('a finding that answers every question and was reproduced is FILEABLE', () => withReceipt(async dir => {
+test('a complete version-1 record is still held, because nothing checked its evidence', () => withReceipt(async dir => {
   const result = await gateFinding(fileable(), { baseDir: dir });
-  assert.equal(result.status, 'FILEABLE');
+  assert.equal(result.status, 'HELD');
+  assert.equal(result.classification, 'UNSEALED_EVIDENCE');
   assert.equal(result.evidence, 'reproduced');
-  assert.deepEqual(result.reasons, []);
+  assert.doesNotMatch(result.wording, /You may call/);
 }));
 
 test('each failed check holds the finding with its own classification', () => withReceipt(async dir => {
@@ -73,7 +74,7 @@ test('a paid-plan feature or an ordinary admin action is noted, not held', () =>
     { setting: 'plan feature X', value: 'on', controlledBy: 'license' },
     { setting: 'the owner changes a role', value: 'done', controlledBy: 'normal-use' }] };
   const result = await gateFinding(finding, { baseDir: dir });
-  assert.equal(result.status, 'FILEABLE');
+  assert.equal(result.classification, 'UNSEALED_EVIDENCE');
   assert.equal(result.notes.length, 2);
   finding.configuration.preconditions.push({ setting: 'UNSAFE_MODE', value: 'true', controlledBy: 'operator' });
   assert.equal((await gateFinding(finding, { baseDir: dir })).classification, 'CONFIG_DEPENDENT');
@@ -86,7 +87,7 @@ test('the most fundamental reason wins and every reason is listed', () => withRe
   finding.claim.source = { kind: 'prover' };
   const result = await gateFinding(finding, { baseDir: dir });
   assert.equal(result.classification, 'OUT_OF_THREAT_MODEL');
-  assert.deepEqual(result.reasons.map(r => r.classification), ['OUT_OF_THREAT_MODEL', 'HARDENING', 'NEEDS_REPRODUCTION']);
+  assert.deepEqual(result.reasons.map(r => r.classification), ['OUT_OF_THREAT_MODEL', 'HARDENING', 'NEEDS_REPRODUCTION', 'UNSEALED_EVIDENCE']);
   assert.equal(result.evidence, 'model-only');
   assert.match(result.wording, /Do not call this confirmed/);
 }));
@@ -122,10 +123,12 @@ test('recordFinding writes the gated record next to the receipts', () => withRec
   await assert.rejects(recordFinding({ finding, exportDir: 'relative' }), /absolute/);
 }));
 
-test('the gate command exits 0 for FILEABLE, 1 for HELD and 2 for a malformed record', () => withReceipt(async dir => {
+test('the gate command exits 1 for every version-1 record and 2 for a malformed one', () => withReceipt(async dir => {
   const file = path.join(dir, 'finding.json');
   await writeFile(file, JSON.stringify(fileable()));
-  assert.equal((await runProcess(process.execPath, [cli, 'gate', file])).exitCode, 0);
+  const complete = await runProcess(process.execPath, [cli, 'gate', file]);
+  assert.equal(complete.exitCode, 1);
+  assert.equal(JSON.parse(complete.stdout).classification, 'UNSEALED_EVIDENCE');
   const held = fileable(); held.threatModel.exceedsBaseline = false;
   await writeFile(file, JSON.stringify(held));
   const result = await runProcess(process.execPath, [cli, 'gate', file]);
@@ -134,7 +137,8 @@ test('the gate command exits 0 for FILEABLE, 1 for HELD and 2 for a malformed re
   await mkdir(path.join(dir, 'findings'));
   const stored = path.join(dir, 'findings', 'F-1.json');
   await writeFile(stored, JSON.stringify(fileable()));
-  assert.equal((await runProcess(process.execPath, [cli, 'gate', stored])).exitCode, 0, 'a record in findings/ resolves receipts against its parent');
+  assert.equal(JSON.parse((await runProcess(process.execPath, [cli, 'gate', stored])).stdout).classification, 'UNSEALED_EVIDENCE',
+    'a record in findings/ resolves receipts against its parent');
   await writeFile(file, JSON.stringify({ id: 'x' }));
   assert.equal((await runProcess(process.execPath, [cli, 'gate', file])).exitCode, 2);
 }));

@@ -18,7 +18,12 @@ the final gate, escaping the input guards, or causing the dependency audit to
 accept a declaration it should reject. Bugs that make the recorded evidence
 disagree with what actually ran are also in scope.
 
-Out of scope: the runner is not an operating-system sandbox. Lean, the pinned
-Mathlib artifacts, the observation bridge, and any proposer command you
-configure are trusted. Hostile Lean plugins, compromised imports, or a hostile
-local proposer command can affect the host, and that is documented behavior.
+Also in scope: a proof or model that gets around the sandbox, or that makes the
+separate checker accept a proof it should refuse. Proofs and models are treated as
+hostile.
+
+Out of scope: Lean's kernel, the pinned Mathlib artifacts, FVA's own files and any
+proposer command you configure are trusted. Someone who can change those files or
+read the ledger key can forge a result. `FVA_ALLOW_UNSANDBOXED=1` turns the sandbox
+off, and that is documented behavior. The limits are listed in
+[Kernel replay](formal/docs/kernel-replay.md#limits).

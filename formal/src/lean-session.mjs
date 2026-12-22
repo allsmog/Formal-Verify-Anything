@@ -5,6 +5,7 @@ import path from 'node:path';
 import { OutputExcerpt } from './support.mjs';
 import { parseLeanOutput } from './compiler.mjs';
 import { killOwnedGroup } from './process-group.mjs';
+import { leanCommand } from './sandbox.mjs';
 
 const BACKEND = 'lean-persistent-v1';
 const PROTOCOL = 1;
@@ -33,16 +34,17 @@ export function createLeanSession({ projectRoot, lake = 'lake', maxOutputBytes =
   workerCommand } = {}) {
   if (typeof projectRoot !== 'string' || !projectRoot) throw new TypeError('projectRoot is required');
   if (!positive(maxOutputBytes)) throw new TypeError('maxOutputBytes must be a positive safe integer');
-  const command = workerCommand ?? [lake, 'env', 'lean', '-j1', '-M2048', '--run', 'FormalVerify/Worker.lean'];
-  if (!Array.isArray(command) || !command.length || command.some(x => typeof x !== 'string' || !x))
+  const command = workerCommand ?? null;
+  if (command !== null && (!Array.isArray(command) || !command.length || command.some(x => typeof x !== 'string' || !x)))
     throw new TypeError('workerCommand must be a nonempty argv array');
-  return new LeanSession(path.resolve(projectRoot), command, maxOutputBytes);
+  return new LeanSession(path.resolve(projectRoot), command, maxOutputBytes, lake);
 }
 
 class LeanSession {
-  constructor(projectRoot, command, maxOutputBytes) {
+  constructor(projectRoot, command, maxOutputBytes, lake) {
     this.projectRoot = projectRoot;
-    this.command = [...command];
+    this.command = command && [...command];
+    this.lake = lake;
     this.maxOutputBytes = maxOutputBytes;
     this.worker = null;
     this.generation = 0;
@@ -96,9 +98,15 @@ class LeanSession {
     this.killOwned(worker);
   }
 
-  startWorker(stamp, limit) {
-    const child = spawn(this.command[0], this.command.slice(1), {
-      cwd: this.projectRoot, shell: false, detached: process.platform !== 'win32',
+  /** Proposals run code in this process, so it can read the project and write nowhere. */
+  launch() {
+    if (this.command) return { command: this.command[0], args: this.command.slice(1) };
+    return leanCommand(this.projectRoot, ['-j1', '-M2048', '--run', 'FormalVerify/Worker.lean'], { lake: this.lake });
+  }
+
+  startWorker(stamp, limit, launch) {
+    const child = spawn(launch.command, launch.args, {
+      cwd: this.projectRoot, shell: false, ...(launch.env ? { env: launch.env } : {}), detached: process.platform !== 'win32',
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     const worker = {
@@ -225,7 +233,12 @@ class LeanSession {
         if (this.worker && (this.worker.failure || this.worker.fingerprint !== stamp.fingerprint))
           await this.stopWorker(this.worker);
         checkActive();
-        worker = this.worker ?? this.startWorker(stamp, maxOutputBytes);
+        if (!this.worker) {
+          const launch = await this.launch();
+          checkActive();
+          this.startWorker(stamp, maxOutputBytes, launch);
+        }
+        worker = this.worker;
         metadata.generation = worker.generation;
         metadata.restarts = worker.generation - 1;
         metadata.leanVersion = worker.leanVersion;

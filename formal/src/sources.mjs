@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { GuardError } from './guard.mjs';
+import { fileURLToPath } from 'node:url';
+import { GuardError, stripLeanComments } from './guard.mjs';
 import { makeEvidence } from './evidence.mjs';
 import { MODEL_DIRECTORY } from './models.mjs';
 
@@ -23,10 +24,34 @@ const PRODUCER = { tool: 'fva', toolVersion: 2 };
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 const normalize = text => text.replace(/\s+/gu, ' ').trim();
 
-/** The directories citations may come from: the current project plus FVA_SOURCE_ROOTS. */
+// The folders that the connected MCP client says are open. Some clients start a
+// plugin's server in the plugin's own folder, so the current directory is not the project.
+let clientRoots = [];
+
+/** Take the answer to `roots/list`. Entries that are not absolute file URLs are ignored. */
+export function setClientRoots(roots) {
+  clientRoots = (Array.isArray(roots) ? roots : []).flatMap(item => {
+    try { const url = new URL(item.uri); return url.protocol === 'file:' ? [fileURLToPath(url)] : []; }
+    catch { return []; }
+  });
+  return clientRoots;
+}
+
+/** The directories citations may come from: the client's open folders, the current directory and FVA_SOURCE_ROOTS. */
 export function sourceRoots(extra = []) {
   const fromEnv = (process.env.FVA_SOURCE_ROOTS ?? '').split(path.delimiter).filter(Boolean);
-  return [...new Set([process.cwd(), ...fromEnv, ...extra].map(root => path.resolve(root)))];
+  return [...new Set([...clientRoots, process.cwd(), ...fromEnv, ...extra].map(root => path.resolve(root)))];
+}
+
+/** The same, for the file that the path really names, so a link cannot lead out of the roots. */
+async function resolveReal(file, roots) {
+  const found = resolveInside(file, roots);
+  const real = await realpath(found.absolute).catch(() => null);
+  if (real === null) return { ...found, real: null };
+  const realRoots = await Promise.all(roots.map(root => realpath(root).catch(() => root)));
+  if (!realRoots.some(root => real === root || real.startsWith(root === path.sep ? root : root + path.sep)))
+    throw new GuardError(`${file} is a link to a place outside the source roots`);
+  return { ...found, real };
 }
 
 function resolveInside(file, roots) {
@@ -54,7 +79,7 @@ export async function citeSource({ path: file, lineStart, lineEnd, quote, source
   if (!SOURCE_KINDS.includes(sourceKind)) throw new GuardError(`sourceKind must be one of: ${SOURCE_KINDS.join(', ')}`);
   if (typeof quote !== 'string' || normalize(quote).length < 8 || quote.length > 2000)
     throw new GuardError('quote must be 8 to 2000 characters of the cited text');
-  const { absolute, relative } = resolveInside(file, roots);
+  const { absolute, relative } = await resolveReal(file, roots);
   const info = await stat(absolute).catch(() => null);
   if (!info?.isFile()) throw new GuardError(`${file} is not a readable file`);
   if (info.size > MAX_FILE_BYTES) throw new GuardError(`${file} is larger than ${MAX_FILE_BYTES} bytes`);
@@ -77,7 +102,7 @@ export async function citeSource({ path: file, lineStart, lineEnd, quote, source
     const modelText = await readFile(modelPath, 'utf8').catch(() => null);
     if (modelText === null) throw new GuardError(`model ${model} does not exist; write it with fva_write_model first`);
     const escaped = definition.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-    if (!new RegExp(`^\\s*(?:@\\[[^\\]]*\\]\\s*)?(?:def|abbrev|structure|inductive|class|instance)\\s+${escaped}(?![A-Za-z0-9_'])`, 'mu').test(modelText))
+    if (!new RegExp(`^\\s*(?:@\\[[^\\]]*\\]\\s*)?(?:def|abbrev|structure|inductive|class|instance)\\s+${escaped}(?![A-Za-z0-9_'])`, 'mu').test(stripLeanComments(modelText)))
       throw new GuardError(`model ${model} does not define ${definition}`);
     Object.assign(payload, { model, definition, modelSha256: sha256(modelText) });
     predicateType = 'fva.model-fidelity';
@@ -90,13 +115,18 @@ export async function citeSource({ path: file, lineStart, lineEnd, quote, source
 }
 
 async function* walk(directory, budget) {
-  const entries = await readdir(directory, { withFileTypes: true }).catch(() => []);
+  const entries = await readdir(directory, { withFileTypes: true }).catch(() => null);
+  if (entries === null) { budget.unread.push(directory); return; }
   entries.sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
     if (budget.files >= MAX_SEARCH_FILES) { budget.truncated = true; return; }
     const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) { if (entry.name !== 'node_modules' && entry.name !== '.git') yield* walk(full, budget); }
-    else if (entry.isFile()) { budget.files++; yield full; }
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === '.git') budget.excluded.push(full);
+      else yield* walk(full, budget);
+    } else if (entry.isFile()) { budget.files++; yield full; }
+    // A link is not followed, so what it names was not searched.
+    else if (entry.isSymbolicLink()) budget.unread.push(full);
   }
 }
 
@@ -106,15 +136,16 @@ export async function searchPriorArt({ corpus, terms }, { roots = sourceRoots() 
   if (!Array.isArray(terms) || !terms.length || terms.length > 20 || terms.some(t => typeof t !== 'string' || t.trim().length < 3))
     throw new GuardError('terms must list 1 to 20 search terms of at least 3 characters');
   const needles = terms.map(t => t.trim().toLowerCase());
-  const budget = { files: 0, truncated: false };
+  const budget = { files: 0, truncated: false, unread: [], excluded: [] };
   const digests = [];
   const hits = [];
-  let skipped = 0, bytesScanned = 0, hitsTruncated = false;
+  let skipped = 0, binaries = 0, bytesScanned = 0, hitsTruncated = false;
   const scanFile = async (file, root) => {
     const info = await stat(file).catch(() => null);
     if (!info?.isFile() || info.size > MAX_FILE_BYTES) { skipped++; return; }
-    const bytes = await readFile(file);
-    if (bytes.includes(0)) { skipped++; return; }
+    const bytes = await readFile(file).catch(() => null);
+    if (bytes === null) { skipped++; return; }
+    if (bytes.includes(0)) { binaries++; return; }
     bytesScanned += bytes.length;
     const relative = path.relative(root, file);
     digests.push(`${relative}\0${sha256(bytes)}`);
@@ -128,7 +159,7 @@ export async function searchPriorArt({ corpus, terms }, { roots = sourceRoots() 
   };
   const searched = [];
   for (const item of corpus) {
-    const { absolute, relative, root } = resolveInside(item, roots);
+    const { absolute, relative, root } = await resolveReal(item, roots);
     const info = await stat(absolute).catch(() => null);
     if (!info) throw new GuardError(`${item} does not exist`);
     searched.push(relative);
@@ -136,9 +167,14 @@ export async function searchPriorArt({ corpus, terms }, { roots = sourceRoots() 
     else { budget.files++; await scanFile(absolute, root); }
   }
   digests.sort();
+  skipped += budget.unread.length;
+  const named = list => list.map(file => path.relative(roots[0], file)).slice(0, 20);
   return makeEvidence({ predicateType: 'fva.prior-art', producer: PRODUCER, confidence: 'derived',
     payload: { corpus: searched, terms, corpusSha256: sha256(digests.join('\n')), hits },
-    coverage: { complete: !budget.truncated, filesScanned: digests.length, filesSkipped: skipped, bytesScanned, hitsTruncated,
+    // Binary files hold no text to search. A file that was too large or unreadable, or a cut hit list, leaves a gap.
+    coverage: { complete: !budget.truncated && !hitsTruncated && skipped === 0 && digests.length > 0,
+      filesScanned: digests.length, filesSkipped: skipped, binaryFiles: binaries, bytesScanned, hitsTruncated,
+      ...(budget.unread.length ? { notSearched: named(budget.unread) } : {}), ...(budget.excluded.length ? { excluded: named(budget.excluded) } : {}),
       scope: `${digests.length} files under ${searched.join(', ')}` },
     limitations: ['A substring search. No hit means no listed file contains these terms; it does not prove the issue is unreported.'] });
 }

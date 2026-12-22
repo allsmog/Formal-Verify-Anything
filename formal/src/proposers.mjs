@@ -36,8 +36,11 @@ export function commandProposer(argv, { timeoutMs = 30000, maxOutputBytes = 6553
       input: JSON.stringify(context) + '\n',
     });
     if (result.exitCode !== 0 || result.timedOut || result.launchError || result.truncated)
-      throw new Error('External proposer failed or exceeded its resource budget');
-    const response = JSON.parse(result.stdout);
+      throw new Error(`External proposer ${result.launchError ? `did not start: ${result.launchError}` : result.timedOut ? 'ran out of time'
+        : result.truncated ? 'printed too much' : `exited with ${result.exitCode ?? result.signal}`}${result.stderr.trim() ? `: ${result.stderr.trim().slice(-500)}` : ''}`);
+    let response;
+    try { response = JSON.parse(result.stdout); }
+    catch (error) { throw new Error(`External proposer did not print one JSON object: ${error.message}`); }
     if (!Array.isArray(response.proposals) || !Number.isSafeInteger(response.modelTokens) || response.modelTokens < 0)
       throw new Error('Proposer must return proposals and measured modelTokens');
     return response;

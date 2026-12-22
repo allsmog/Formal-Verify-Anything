@@ -42,7 +42,7 @@ test('the ledger appends once, reads back, and detects edits, forgeries and gaps
   await ledger.append(b);
   assert.equal((await ledger.get(a.evidenceId)).ok, true);
   assert.deepEqual((await ledger.verify()).problems, []);
-  await assert.rejects(openLedger(path.join(root, 'elsewhere')), /ledger key is missing/);
+  await assert.rejects(openLedger(path.join(root, 'elsewhere')), /No evidence is recorded/);
 
   // Editing a stored record is detected.
   const file = path.join(root, '.fva/ledger/records', `${a.evidenceId}.json`);
@@ -133,18 +133,20 @@ test('the witness records a matched run, an unmatched run and a timeout honestly
   assert.equal((await replay(ok)).targetChanged, true);
 }));
 
-test('loopback-only runs reach 127.0.0.1 and nothing else', { skip: !canUnshare && 'unshare or python3 is not available' }, () => scratch(async dir => {
+test('loopback-only runs reach 127.0.0.1 and nothing else', { skip: process.platform !== 'darwin' && !canUnshare && 'unshare or python3 is not available' }, () => scratch(async dir => {
   const target = path.join(dir, 'probe.mjs');
   await writeFile(target, `import net from 'node:net';
+import dgram from 'node:dgram';
 const srv = net.createServer(s => s.end('hi')).listen(0, '127.0.0.1', () => {
   const c = net.connect(srv.address().port, '127.0.0.1');
   c.on('data', d => { console.log('loopback=' + d); srv.close();
     const e = net.connect(443, '1.1.1.1'); e.setTimeout(3000);
     e.on('connect', () => { console.log('external=open'); e.destroy(); });
-    e.on('error', err => console.log('external=' + err.code));
+    e.on('error', err => { console.log('external=' + err.code);
+      const u = dgram.createSocket('udp4'); u.send('x', 53, '1.1.1.1', bad => { console.log('udp=' + (bad?.code ?? 'sent')); u.close(); }); });
     e.on('timeout', () => { console.log('external=timeout'); e.destroy(); }); });
 });\n`);
-  const record = await witness({ argv: [process.execPath, target], cwd: dir, expect: 'loopback=hi\\nexternal=(ENETUNREACH|timeout)',
+  const record = await witness({ argv: [process.execPath, target], cwd: dir, expect: 'loopback=hi\\nexternal=(ENETUNREACH\\nudp=ENETUNREACH|EPERM\\nudp=EPERM)',
     decision: 'value', target, network: 'loopback-only', timeoutMs: 15000 });
   assert.equal(record.environment.isolation, 'loopback-only');
   assert.equal(record.payload.matched, true, record.payload.stdoutHead + record.payload.stderrHead);

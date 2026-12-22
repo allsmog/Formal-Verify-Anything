@@ -245,7 +245,7 @@ test('fresh final validation rejects a false exploratory closure, sends feedback
     }),
   });
   checkSolved(result);
-  assert.equal(result.engineVersion, 'fva-search-v2');
+  assert.equal(result.engineVersion, 'fva-search-v3');
   assert.equal(result.validationPolicy, FINAL_VALIDATION_POLICY);
   assert.deepEqual(result.finalCandidates.map(c => c.status), ['REJECTED', 'ACCEPTED']);
   assert.equal(result.finalCandidates[0].reason, 'type_mismatch');
