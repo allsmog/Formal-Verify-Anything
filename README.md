@@ -2,7 +2,7 @@
 
 # Formal Verify Anything
 
-### Agent-driven proof search for Lean 4 and Mathlib.
+### Find bugs in your code with proofs, not just tests.
 
 **AI agents propose. Lean checks. The kernel decides.**
 
@@ -17,16 +17,44 @@
 
 **[Website](https://allsmog.github.io/Formal-Verify-Anything/) · [Guides](https://allsmog.github.io/Formal-Verify-Anything/guides/) · [Showcase](https://allsmog.github.io/Formal-Verify-Anything/showcase/) · [Discussions](https://github.com/allsmog/Formal-Verify-Anything/discussions)**
 
-[Quick start](#quick-start) · [Use it with your agent](#use-it-with-your-agent) · [How it works](#how-it-works) · [Results](#results) · [Security examples](#security-examples)
+[n8n example](#n8n-example) · [Quick start](#quick-start) · [Use it with your agent](#use-it-with-your-agent) · [How it works](#how-it-works) · [Results](#results) · [Security examples](#security-examples)
 
-<img src="assets/social-preview.png" alt="Formal Verify Anything: an AI agent proposes proof steps into a proof tree, failed branches are pruned, and accepted proofs pass the Lean kernel" width="1000" />
+<img src="assets/n8n-agent-run.gif" alt="Replay of a recorded run: an agent models n8n's concurrency queue in Lean, proves that it can exceed its limit, proves a one-line fix, and sees the same bug in the real code" width="1000" />
 
 </div>
 
 ---
 
-State a theorem in Lean. Let an AI agent search for the proof. Keep only what the
-Lean kernel accepts.
+## n8n example
+
+A Claude Code agent with the FVA tools and skill was given four files from
+[n8n](https://github.com/n8n-io/n8n) and asked whether its concurrency queue
+keeps its limit. In **8 minutes and for $1.39** it:
+
+- found that removing a waiting job starts another one, even when no slot is free,
+- proved that this can happen for **every** limit, not just in one test,
+- proved that deleting one line fixes it without stalling the queue, and
+- ran the real method code and saw the same numbers as the model.
+
+[Read the full run](examples/agent-run-n8n-concurrency/README.md), with its
+report, proofs and tool calls. FVA was not the first to find this bug: someone
+had already reported it to n8n as
+[#44720](https://github.com/n8n-io/n8n/issues/44720) on November 20, 2026. The
+prompt did not mention the bug, and web search was off.
+
+**What is proved:** Lean checks proofs about a *model* of your code, not the code
+itself. A person still has to check that the model matches the source.
+
+More from n8n: [a defensive run](examples/agent-run-n8n-path-util/README.md)
+proves that its path-containment check is sound for every POSIX path and working
+directory, and [a hand-written version](examples/n8n-concurrency/README.md)
+models the same queue.
+
+## What it does
+
+FVA works in two ways. Your agent can use it to
+[check code](#use-it-with-your-agent), as above. It can also search for proofs of
+theorems that you state in Lean 4 and Mathlib.
 
 An agent (Claude through the Claude Code CLI, or Codex through the Codex CLI) or a
 deterministic tactic policy proposes proof
@@ -45,11 +73,7 @@ model-generated proposals with scoped goal context and compiler feedback; those
 proposals receive the same validation. Deterministic scores and fixture tests
 are never presented as measured model performance.
 
-Version 0.2 includes final-verification-aware repair, an optional persistent Lean
-exploration worker, a frozen 24-problem holdout comparison, and an audited
-atomic-token security model.
-
-It can also check code. The [SQL injection example](examples/security/sqli/README.md)
+For a worked example that you can adapt, the [SQL injection example](examples/security/sqli/README.md)
 models the query-building code of a small app, checks that model against the
 source line by line, proves that the vulnerable version admits an injection and
 the fixed version does not, and comes with a
@@ -87,6 +111,10 @@ only the final gate can call a proof verified. No extra model account is needed.
 /plugin marketplace add allsmog/Formal-Verify-Anything
 /plugin install formal-verify-anything --marketplace allsmog/Formal-Verify-Anything
 ```
+
+The plugin does not install Lean. Do the [Quick start](#quick-start) build once,
+then set `FVA_ROOT` to that checkout so the plugin can find it. `fva_doctor`
+reports anything that is missing.
 
 **Or from a checkout** (Claude Code, Codex, or any MCP client), after the
 [Quick start](#quick-start) build:
@@ -278,25 +306,6 @@ user models can be admitted explicitly with `--allow-model` after hash and
 definition-only checks. These proofs establish properties of the extracted Lean
 model; they do not verify the JavaScript runtime, database driver, or SQLite C
 parser.
-
-## n8n example
-
-**[An agent run](examples/agent-run-n8n-concurrency/README.md):** Claude Code with
-only the FVA tools and skill got the unfixed n8n queue code and a one-line
-question. In 8 minutes and for $1.39 it found the bug, proved it for every limit,
-proved the fix, and confirmed the bug against the real TypeScript. All five
-proofs pass an independent recheck.
-
-**[A defensive run](examples/agent-run-n8n-path-util/README.md):** an agent proved
-that n8n's path-containment check, which its file-access restrictions use, is
-sound for every path and working directory. It also proved that an allowed path
-of `/` blocks every file, and proved a one-line change exact for all inputs.
-
-[The hand-written n8n ConcurrencyQueue example](examples/n8n-concurrency/README.md) models the
-queue that caps concurrent production executions in the n8n workflow engine. The
-proofs show that the shipped `remove()` can run more executions than the limit.
-They also prove that a one-line fix keeps `running ≤ limit` in every reachable
-state, without stalling the queue.
 
 ## Scope and limits
 
