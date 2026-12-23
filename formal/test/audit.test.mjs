@@ -115,7 +115,7 @@ test('a theorem that says nothing about the model does not carry a finding', asy
   assert.equal(good.humanReview.length, 3);
   assert.match(good.humanReview.join('\n'), /mayRead 1 = true[\s\S]*run\.mjs[\s\S]*access\.mjs:1/);
   assert.doesNotMatch(good.wording, /you may write "confirmed"/);
-  for (const [extra, why] of [[{ statement: 'theorem x : True', modelConstants: [] }, /uses no definition/], [{ vacuous: true }, /contradict each other/],
+  for (const [extra, why] of [[{ statement: 'theorem x : True', modelConstants: [] }, /uses no definition/], [{ vacuous: true }, /contradict each other/], [{ independent: true }, /still holds when the model functions/],
     [{ overrides: ['flipped'] }, /redefines library notation/], [{ validationPolicy: 'lean-kernel-v3-separate-replay' }, /./]]) {
     const result = await w.gate({ 'counterexample-holds': [await w.proof(extra)] });
     assert.equal(result.tier, 'NOT-ESTABLISHED', JSON.stringify(extra));

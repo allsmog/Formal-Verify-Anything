@@ -41,6 +41,54 @@ Mathlib already includes. It takes the same problem object as `fva_check`, and o
 
 The search is never sealed in the ledger, and the filing gate cannot cite it.
 
+## Test a model against the code
+
+A proof is about the model. `test-model` checks that the model gives the same answers as
+the code on shared inputs. It is a CLI command and not an MCP tool, like `witness`, so your
+host approves the command that runs your code.
+
+```bash
+node formal/src/cli.mjs test-model clamp.json --target src/clamp.mjs -- node driver.mjs
+```
+
+```json
+{
+  "id": "clamp",
+  "imports": ["FormalVerify.Models.Clamp"],
+  "opens": ["FormalVerify.Models.Clamp"],
+  "tests": 1000,
+  "functions": [{
+    "name": "clamp",
+    "lean": "clamp",
+    "inputs": [{ "type": "Nat", "max": 20 }],
+    "planted": ["fun n => clamp (n + 1)"],
+    "relaxations": []
+  }]
+}
+```
+
+- `lean` is one line of Lean. Inputs can be `Nat`, `Int`, `Bool`, `String`, `List T` and
+  `Option T`. Build other values in the expression: `fun u a => handler ⟨u, a⟩`.
+- An input can set `max` (numbers), `pieces` (the strings that text is built from),
+  `maxLength`, and `values` (extra values to try). Boundary values come first, then random
+  values from `seed`.
+- `planted` lists wrong versions of the function. At least one is required. If the run does
+  not catch each of them, the inputs could not have noticed a wrong model.
+- `relaxations` states in words each way in which the comparison is looser than equality.
+
+The command reads one line for each input, `{"function": "clamp", "args": [7]}`, and prints
+one line for each: `{"value": 5}`, or `{"refused": true}` when the code throws or says no.
+A refusal equals `none` in the model.
+
+| Status | Meaning |
+| --- | --- |
+| `AGREED` | Every answer was the same, and each planted error was caught. Exit code 0. |
+| `DIFFERENT` | At least one answer differs. The report shows the shortest inputs, each run again alone. |
+| `WEAK` | The answers agree, but a planted error was not caught. |
+
+This is testing. Agreement covers only the inputs that were tried. The report goes to
+`.fva/comparisons/<id>.json`. It is never sealed, and the filing gate cannot cite it.
+
 ## Problems and proofs
 
 A problem is the same object as in a manifest:

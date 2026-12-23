@@ -91,6 +91,15 @@ Call `fva_write_model` with one model for each component.
 Models cannot contain theorems, `sorry`, axioms, `#` commands, macros or
 `set_option`. Proofs go in proof tasks, where the final gate audits them.
 
+Then test the model against the code: `<cli> test-model <comparison.json> --target
+<file> -- <command>` runs both on the same inputs. Do this before you prove anything,
+because a proof about a wrong model says nothing about the code. Write a small driver
+that calls the real function, and list at least one wrong version of each function
+that the run must catch. `DIFFERENT` means the model or the code is wrong: read the
+examples. `WEAK` means your inputs are too easy. `AGREED` is testing, not proof. The
+file format is in `formal/docs/mcp-server.md`. Skip this step if the task forbids
+running the code, and say so in the report.
+
 ### 3. State the properties
 
 Write each claim as a theorem about the model:
@@ -106,6 +115,11 @@ Write each claim as a theorem about the model:
 Check your hypotheses. A theorem whose hypotheses cannot all hold proves
 nothing. Prove one witness where it helps.
 
+State what the code does. `allow u = allow u` is true of every program. When
+`fva_solve` or `fva_verify` returns a `VACUOUS` or `SAYS NOTHING ABOUT THE MODEL`
+warning, fix the statement and prove it again. Do not report that theorem as a
+result. No warning does not show that a statement is useful.
+
 ### 4. Prove
 
 1. Call `fva_refute` on each property first. It can find the bug in one call and
@@ -115,7 +129,8 @@ nothing. Prove one witness where it helps.
    and an argument, and state the property about `run steps` for every `steps`.
    `NONE_FOUND` proves nothing. `COUNTEREXAMPLE` is a lead: prove it with
    `fva_verify` and role `counterexample`, then reproduce it on the real code.
-2. Try `fva_solve`. It often proves concrete computations.
+2. Try `fva_solve`. It unfolds your model and often proves concrete computations
+   and short claims about one function.
 3. Call `fva_check` with an empty proof to see the goal. Build the proof one
    tactic at a time and read the goals after each step.
 4. For safety, use `induction reach with` and then `cases step with`. Take the
