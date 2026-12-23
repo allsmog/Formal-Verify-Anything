@@ -36,6 +36,7 @@ Usage:
   node formal/src/cli.mjs witness --decision accept|reject|value|gain [--gain KIND]
       --expect PATTERN [--expect-exit N] [--expect-stderr] --target FILE [--net inherit|loopback-only] [--timeout-ms N]
       [--cwd DIR] [--claim FINDING#CLAIM] -- <command> [args...]
+  node formal/src/cli.mjs test-model <comparison.json> --target FILE [--cwd DIR] [--timeout-ms N] -- <command> [args...]
   node formal/src/cli.mjs ledger verify | ledger show <evidenceId> | ledger adopt
 
 solve defaults to deterministic-v2 and fresh Lean processes. Model proposers are
@@ -67,6 +68,12 @@ reach only this machine (Linux and macOS). A command that does not start is an
 error and is not recorded. Exit 0 when the
 run ended with --expect-exit (default 0) and its standard output matched --expect.
 --expect-stderr matches standard error instead.
+
+test-model runs a Lean model and the real code on the same boundary and random inputs
+and compares the answers. The command reads one JSON object a line, {"function", "args"},
+and prints {"value": x} or {"refused": true} for each. The comparison file also lists wrong
+versions of each function, and the run must catch them. It exits 0 only for AGREED.
+This is testing: nothing is sealed, and agreement covers only the inputs that were tried.
 
 ledger verify checks the length, every link, MAC and digest of the evidence ledger.
 ledger adopt seals the length of a ledger made by an older version. Check its
@@ -448,6 +455,27 @@ async function witnessCommand(args, fvaRoot) {
   return p.matched ? 0 : 1;
 }
 
+async function testModelCommand(args, fvaRoot) {
+  const split = args.indexOf('--');
+  if (split < 0) throw new CliError('test-model needs -- before the command');
+  const [file, ...flags] = args.slice(0, split);
+  if (!file || file.startsWith('--')) throw new CliError('test-model expects one comparison.json');
+  const options = {};
+  for (let i = 0; i < flags.length; i += 2) {
+    if (!['--target', '--cwd', '--timeout-ms'].includes(flags[i]) || flags[i + 1] === undefined) throw new CliError(`Unknown or incomplete test-model option: ${flags[i]}`);
+    options[flags[i]] = flags[i + 1];
+  }
+  let comparison;
+  try { comparison = JSON.parse(await readFile(path.resolve(file), 'utf8')); }
+  catch (error) { throw new CliError(`cannot read ${file}: ${error.message}`); }
+  const { conformance } = await runtimeModule('conformance');
+  const report = await conformance({ comparison, argv: args.slice(split + 1), cwd: path.resolve(options['--cwd'] ?? process.cwd()),
+    target: options['--target'] && path.resolve(options['--target']),
+    ...(options['--timeout-ms'] === undefined ? {} : { timeoutMs: Number(options['--timeout-ms']) }) }, { root: fvaRoot });
+  console.log(JSON.stringify(report, null, 2));
+  return report.status === 'AGREED' ? 0 : 1;
+}
+
 async function ledgerCommand(args, fvaRoot) {
   const { openLedger } = await runtimeModule('ledger');
   const known = (['verify', 'adopt'].includes(args[0]) && args.length === 1) || (args[0] === 'show' && args.length === 2);
@@ -511,7 +539,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
   // Every command answers --help. Words after `--` belong to the witnessed command.
   const own = argv.slice(0, argv.includes('--') ? argv.indexOf('--') : argv.length);
-  if (['setup', 'prepare', 'gate', 'witness', 'ledger', 'mcp', 'inspect-anneal', 'inspect-anneal-run'].includes(argv[0]) &&
+  if (['setup', 'prepare', 'gate', 'witness', 'test-model', 'ledger', 'mcp', 'inspect-anneal', 'inspect-anneal-run'].includes(argv[0]) &&
       (own.includes('--help') || own.includes('-h')) && !own.includes('--base') && !own.includes('--head')) {
     process.stdout.write(HELP);
     return 0;
@@ -564,6 +592,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
   const fvaRoot = PROJECT_ROOT;
   if (argv[0] === 'witness') return witnessCommand(argv.slice(1), fvaRoot);
+  if (argv[0] === 'test-model') return testModelCommand(argv.slice(1), fvaRoot);
   if (argv[0] === 'ledger') return ledgerCommand(argv.slice(1), fvaRoot);
   if (argv[0] === 'gate') {
     const replayFlag = argv.includes('--replay');

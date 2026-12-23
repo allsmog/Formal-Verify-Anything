@@ -11,6 +11,14 @@ report of the process that compiled the proof.
 The owning implementations are [`engine.mjs`](../src/engine.mjs),
 [`compiler.mjs`](../src/compiler.mjs), and [`guard.mjs`](../src/guard.mjs).
 
+## Goals about a model
+
+The fixed tactics cannot unfold a definition, so they fail on most goals about a model.
+When a problem imports a model, `fva_solve` first asks Lean which model definitions the
+statement reaches. It then tries `grind` with those definitions, and `decide`, before the
+fixed list. This policy is named `deterministic-model-v1`. All other goals, the CLI `solve`
+command and the recorded benchmarks keep `deterministic-v2` and its exact proposals.
+
 ## Recursive search and recovery
 
 Each open node is elaborated in its complete source context. The bridge reports

@@ -54,6 +54,21 @@ facts that the statement's text does not show, and the filing gate uses them:
   result has a `VACUOUS` warning. No warning does not show that the hypotheses can
   hold: prove an example that satisfies them.
 
+After the verdict, `fva_verify` asks two more questions about a statement that uses a
+model, in a Lean process of its own ([Statement.lean](../../FormalVerify/Statement.lean)):
+
+- Do the hypotheses contradict each other once the model's definitions are unfolded? The
+  result then has a `VACUOUS` warning.
+- Does the statement still hold when each model function and relation in it is replaced by
+  an unknown one? The result then has a `SAYS NOTHING ABOUT THE MODEL` warning. An example
+  is `allow u = allow u`.
+
+A warning rests on a proof that Lean found. No warning means only that a bounded attempt
+failed. These checks never change the verdict. The sealed proof record holds both answers,
+and the filing gate refuses a counterexample with either warning. If the process fails,
+`statementCheck` is `UNAVAILABLE`, the verdict stays as it was, and the gate has no answer
+to refuse on.
+
 ## Compiled imports
 
 Lean loads the compiled file (`.olean`) of an import and does not compare it with

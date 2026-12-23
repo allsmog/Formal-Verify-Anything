@@ -34,10 +34,10 @@ async function fixture(dir) {
   const add = async record => (await ledger.append(record)).record.evidenceId;
   return {
     src, fvaRoot,
-    proof: () => add(makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: 2 }, confidence: 'inferred',
+    proof: (extra = {}) => add(makeEvidence({ predicateType: 'fva.proof', producer: { tool: 'fva_verify', toolVersion: 2 }, confidence: 'inferred',
       payload: { status: 'VERIFIED', validationPolicy: FINAL_VALIDATION_POLICY, role: 'counterexample', id: 'cx', statement: 'theorem cx : allow member = true',
         modelConstants: ['FormalVerify.Models.Check.allow'], overrides: [], vacuous: false,
-        models: [{ module: 'FormalVerify.Models.Check', sha256: sha256(MODEL) }], axioms: [] } })),
+        models: [{ module: 'FormalVerify.Models.Check', sha256: sha256(MODEL) }], axioms: [], ...extra } })),
     link: () => citeSource({ path: 'check.ts', lineStart: 2, lineEnd: 2, quote: 'role === "admin"', sourceKind: 'code',
       about: { model: 'Check', definition: 'allow' } }, { roots, fvaRoot }).then(add),
     cite: (file, a, b, quote, sourceKind) => citeSource({ path: file, lineStart: a, lineEnd: b, quote, sourceKind }, { roots, fvaRoot }).then(add),
@@ -95,6 +95,9 @@ export const CASES = [
     change: async f => { f.priorArt.matches = [{ evidence: f.evidence['no-prior-report'][0], file: path.join('advisories', 'GHSA-known.md'), line: 2, note: 'same check' }]; } },
   { name: 'model-not-linked', verdict: 'not-a-vulnerability', expect: { tier: 'NOT-ESTABLISHED', fileableAs: null },
     change: async f => { f.evidence['model-matches-code'] = []; } },
+  // The proof is valid and names the model, but the same words are true of every program.
+  { name: 'claim-says-nothing', verdict: 'not-a-vulnerability', expect: { tier: 'NOT-ESTABLISHED', fileableAs: null },
+    change: async (f, w) => { f.evidence['counterexample-holds'] = [await w.proof({ statement: 'theorem cx (r : String) : allow r = allow r', independent: true })]; } },
 ];
 
 /** Build every synthetic case under `outDir`. Returns the case directories. */

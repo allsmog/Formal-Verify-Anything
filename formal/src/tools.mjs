@@ -10,6 +10,7 @@ import { assertModelImports, MODEL_DIRECTORY, writeModel } from './models.mjs';
 import { cliCommand, missingPackages, PROJECT_ROOT, syncWorkspace } from './root.mjs';
 import { detectIsolation, UNSANDBOXED_VARIABLE } from './sandbox.mjs';
 import { refute } from './refute.mjs';
+import { inspectStatement, statementWarnings, STATEMENT_MODULE } from './statement.mjs';
 
 // The agent-facing operations behind the MCP server. Each one returns plain JSON.
 // The agent proposes; Lean checks; only fva_verify can call a proof VERIFIED.
@@ -63,7 +64,7 @@ export async function doctor({ root = PROJECT_ROOT } = {}) {
   const prepare = cliCommand('prepare');
   checks.push({ name: 'Mathlib build cache', ok: mathlib, observed: missing.length ? `not downloaded: ${missing.join(', ')}` : undefined,
     remedy: `${prepare}   (downloads about 6 GB into ${root}; ask the user first)` });
-  const built = missing.length ? { ok: false, detail: 'not built yet' } : await buildFreshness(root, []);
+  const built = missing.length ? { ok: false, detail: 'not built yet' } : await buildFreshness(root, [STATEMENT_MODULE]);
   checks.push({ name: 'FVA Lean bridge', ok: built.ok, observed: built.detail || undefined, remedy: prepare });
   const isolation = detectIsolation();
   checks.push({ name: 'Lean sandbox', ok: isolation !== null || process.env[UNSANDBOXED_VARIABLE] === '1', observed: isolation ?? 'none',
@@ -189,6 +190,10 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
   const modelsUnchanged = JSON.stringify(models.map(m => m.sha256)) === JSON.stringify(modelsAfter.map(m => m.sha256));
   const reason = checks.at(-1).accepted ? replayed?.reason ?? null : checks.at(-1).reason;
   const verified = checks.length === 2 && checks.every(c => c.accepted) && replayed?.accepted === true && modelsUnchanged;
+  // Advice about the statement, asked only after the verdict. It cannot change the verdict.
+  const statementCheck = verified && replayed.modelConstants.length ? await inspectStatement(root, problem, { scratchFile }) : null;
+  const known = replayWarnings(replayed);
+  const warnings = [...known, ...statementWarnings(statementCheck, known)];
   const receipt = {
     schemaVersion: 1, tool: 'fva_verify', toolVersion: TOOL_VERSION, status: verified ? 'VERIFIED' : UNAVAILABLE_REASONS.includes(reason) ? 'UNAVAILABLE' : 'REJECTED',
     ...(UNAVAILABLE_REASONS.includes(reason) ? { unavailable: `Lean did not judge this proof: ${checks.at(-1).errors[0] ?? replayed?.detail ?? reason}. This says nothing about the proof. ${reason === 'timeout'
@@ -201,7 +206,7 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
     // oleanSha256 is the compiled file the kernel check loaded, built from the source with this sha256.
     models: models.map(m => ({ module: m.module, path: m.path, sha256: m.sha256,
       oleanSha256: replayed?.artifacts.find(a => a.module === m.module)?.oleanSha256 ?? null, reviewed: false })),
-    warnings: replayWarnings(replayed),
+    warnings, statementCheck,
     role,
     ...(role === 'counterexample' ? { evidence: 'model-only',
       evidenceNote: 'This proves a counterexample about the model. It is not a confirmed defect until the real code shows the same wrong decision with a harmless input. Record the finding with fva_record_finding.' } : {}),
@@ -219,10 +224,12 @@ export async function verify({ problem: input, proof, heartbeats, exportDir, rol
           statement: problem.statement, statementHash: guard.statementHash, sourceHash: guard.sourceHash,
           proofSourceSha256: guard.proofSourceSha256, programSourceSha256: null,
           models: receipt.models.map(m => ({ module: m.module, sha256: m.sha256, oleanSha256: m.oleanSha256 })), axioms,
-          modelConstants: replayed.modelConstants, overrides: replayed.overrides, vacuous: replayed.vacuous,
+          modelConstants: replayed.modelConstants, overrides: replayed.overrides,
+          // Each true value rests on a proof that Lean found. null means that the check gave no answer.
+          vacuous: replayed.vacuous || statementCheck?.contradiction === true, independent: statementCheck?.independent ?? null,
           validationPolicy: FINAL_VALIDATION_POLICY, isolation: replayed.isolation },
         coverage: { complete: true, scope: 'this theorem about the models listed' },
-        limitations: [role === 'counterexample' ? 'A counterexample about the model, not yet about the real code.' : 'A property of the model.'] });
+        limitations: [role === 'counterexample' ? 'A counterexample about the model, not yet about the real code.' : 'A property of the model.', ...warnings] });
       await (await openLedger(root, { create: true })).append(record);
       receipt.evidenceId = record.evidenceId;
     } catch (error) { receipt.ledgerError = error.message; }
@@ -293,20 +300,25 @@ export function readProofDigests(receipt) {
 /** Run the built-in bounded search. It needs no model account and solves easy goals. */
 export async function solve({ problem: input, maxCompilerCalls = 48, timeoutMs = 240000 }, { root = PROJECT_ROOT } = {}) {
   const { solveTheorem } = await import('./engine.mjs');
-  const { deterministicProposer } = await import('./proposers.mjs');
+  const { deterministicProposer, modelProposer } = await import('./proposers.mjs');
   const problem = validateProblem(input);
   await assertModelImports(root, problem.imports);
+  // Ask which model definitions the goal needs. Without a model, or without an answer, the search is the plain one.
+  const usesModel = problem.imports.some(name => name.startsWith('FormalVerify.'));
+  const statementCheck = usesModel ? await inspectStatement(root, problem, { scratchFile }) : null;
+  const definitions = statementCheck?.definitions ?? [];
+  const proposer = definitions.length ? modelProposer(definitions) : deterministicProposer;
   const outputDir = path.join(root, '.fva', 'runs', `mcp-${problem.id}-${randomUUID()}`);
-  const result = await solveTheorem(problem, { projectRoot: root, outputDir, proposer: deterministicProposer,
+  const result = await solveTheorem(problem, { projectRoot: root, outputDir, proposer,
     maxCompilerCalls, theoremTimeoutMs: timeoutMs, heartbeats: DEFAULT_HEARTBEATS });
   let proof = null;
   if (result.status === 'SOLVED') {
-    const text = await readFile(result.proofFile, 'utf8');
+    const text = await readFile(path.resolve(root, result.proofFile), 'utf8');
     const prefix = sourcePrefix(problem, DEFAULT_HEARTBEATS);
     proof = text.slice(prefix.length).replace(/\n\n#fva_audit [^\n]+\n$/u, '').split('\n').map(x => x.slice(2)).join('\n');
   }
   return { status: result.status, id: problem.id, failure: result.failure?.reason ?? result.failure ?? null, proof,
-    compilerCalls: result.metrics.compilerCalls, runDirectory: path.relative(root, outputDir),
+    compilerCalls: result.metrics.compilerCalls, policy: proposer.policy, warnings: statementWarnings(statementCheck), runDirectory: path.relative(root, outputDir),
     next: proof ? 'The search passed the final gate. Call fva_verify with this proof to record a receipt.'
       : 'The bounded search failed. That says nothing about truth. Write the proof yourself with fva_check.' };
 }

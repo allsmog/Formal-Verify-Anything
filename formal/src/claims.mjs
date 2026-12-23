@@ -62,6 +62,7 @@ const REQUIREMENTS = Object.freeze({
     // A theorem such as `True` is verified too. It must say something about the model, in the notation it shows.
     extra: r => !r.payload.modelConstants?.length ? 'its statement uses no definition of the model, so it says nothing about the code'
       : r.payload.vacuous ? 'its hypotheses contradict each other, so it holds for any conclusion'
+      : r.payload.independent ? 'it still holds when the model functions in it are replaced by any others, so it says nothing about the code'
       : r.payload.overrides?.length ? `the model redefines library notation that the statement uses (${r.payload.overrides.join(', ')})` : null },
   'model-matches-code': { predicates: ['fva.model-fidelity'], confidence: 'derived', positive: r => r.payload.matched === true },
   'wrong-decision-reproduced': { predicates: ['fva.reproduction'], confidence: 'observed',

@@ -25,6 +25,33 @@ export function deterministicProposer(context) {
   return { proposals, modelTokens: 0, policy: 'deterministic-v2' };
 }
 deterministicProposer.policy = 'deterministic-v2';
+deterministicProposer.fixed = true;
+
+const leanName = /^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$/;
+
+/**
+ * The same policy for a goal about a model, which no tactic above can unfold. It
+ * tries `grind` with the model's definitions, and `decide`, before the fixed list.
+ * Both work through binders, so one attempt at the start covers a chain of `intro`.
+ */
+export function modelProposer(definitions) {
+  const unfold = definitions.filter(name => leanName.test(name));
+  let started = false;
+  const propose = context => {
+    const { goal } = context;
+    const first = !started;
+    started = true;
+    const extra = [];
+    if (first || goal.targetHead !== 'forall') {
+      if (unfold.length) extra.push({ tactic: `grind [${unfold.join(', ')}]` });
+      if (!goal.hypotheses.length) extra.push({ tactic: 'decide' });
+    }
+    return { proposals: [...extra, ...deterministicProposer(context).proposals], modelTokens: 0, policy: propose.policy };
+  };
+  propose.policy = 'deterministic-model-v1';
+  propose.fixed = true;
+  return propose;
+}
 
 /** Optional trusted local JSON-lines proposer; command is an argv array, never a shell. */
 export function commandProposer(argv, { timeoutMs = 30000, maxOutputBytes = 65536 } = {}) {

@@ -173,13 +173,17 @@ The server gives your agent twelve tools:
 | `fva_read_model` | Reads a model back with its hash. |
 | `fva_refute` | Tests a statement on generated values and returns the ones that break it. This is testing, so finding nothing proves nothing. |
 | `fva_check` | Elaborates a partial proof and returns the open goals, or the errors by proof line. |
-| `fva_solve` | Runs the built-in bounded search on easy goals. |
+| `fva_solve` | Runs the built-in bounded search on easy goals. It can unfold the definitions of your model. |
 | `fva_verify` | The final gate: two fresh compilations, then a separate process that replays the proof through the kernel and decides. Writes a receipt and can export it into your project. A counterexample receipt is marked as evidence about the model only. |
 | `fva_cite_source` | Records that a real file holds a quote on given lines, and links model definitions to the source they model. |
 | `fva_search_prior_art` | Searches advisories, changelogs or commit logs and records what was covered. |
 | `fva_record_finding` | The filing gate. A finding cites sealed evidence IDs per claim; the gate decides whether it is a vulnerability, a hardening note, or not established, and whether it is ready to report. |
 | `fva_record_review` | A reviewer's verdict on one claim. A contradiction blocks it. |
 | `fva_ledger` | Verifies the evidence ledger or reads one record. |
+
+One more check runs from a shell, because it runs your code: `cli.mjs test-model` gives
+the Lean model and the real code the same inputs and compares the answers. See
+[Test a model against the code](formal/docs/mcp-server.md#test-a-model-against-the-code).
 
 The [skill](skills/formal-verify-anything/SKILL.md) teaches the workflow: model
 each method faithfully, state safety and counterexample theorems, prove them,

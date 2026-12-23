@@ -381,7 +381,7 @@ export async function solveTheorem(input, options = {}) {
           await writeFile(path.join(proposalDir, `${sequence}-result.json`), JSON.stringify(call, null, 2) + '\n');
         }
         yield* call.proposals.slice(0, stepBudget.remaining);
-        if (proposer === deterministicProposer || !call.proposals.length) return;
+        if (proposer.fixed === true || !call.proposals.length) return;
       }
     }
 

@@ -47,7 +47,7 @@ now a claim the gate checks against evidence:
 
 | Claim | Settled by | Notes |
 | --- | --- | --- |
-| `counterexample-holds` | an `fva_verify` record with `role: "counterexample"` | Its statement must use a definition of the model. A result with a `VACUOUS` or `REDEFINED NOTATION` warning does not count. |
+| `counterexample-holds` | an `fva_verify` record with `role: "counterexample"` | Its statement must use a definition of the model. A result with a `VACUOUS`, `SAYS NOTHING ABOUT THE MODEL` or `REDEFINED NOTATION` warning does not count. |
 | `model-matches-code` | an `fva_cite_source` record with `about: {model, definition}` for **every** model the counterexample imports, made for the same model version | The linked definition must be one that the counterexample uses. Re-cite after you change a model. |
 | `wrong-decision-reproduced` | a witness run whose output matched | Any `--decision`. The command must end with exit code 0, or the code given with `--expect-exit`. `--target` must be the source file that the model is linked to, unchanged. A command that only prints its input, or that already contains the expected text, does not count. |
 | `claim-is-the-vendors` | a citation with `sourceKind` `vendor-advisory`, `vendor-docs`, `code-comment` or `test` | Set `claimSource: "prover"` if you wrote the property yourself; the finding is then hardening. |

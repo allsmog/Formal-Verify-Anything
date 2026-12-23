@@ -276,7 +276,7 @@ export function validateProblem(input, options = {}) {
 
 const EXPORT_IMPORT = 'import FormalVerify.Export\n';
 
-function sourceHeader(problem, heartbeats, { exporting = false } = {}) {
+export function sourceHeader(problem, heartbeats, { exporting = false } = {}) {
   if (!Number.isSafeInteger(heartbeats) || heartbeats < 1) throw new GuardError('Positive heartbeat budget required');
   return [...problem.imports.map(x => `import ${x}`), 'import FormalVerify.Bridge',
     ...(exporting ? [EXPORT_IMPORT.trimEnd()] : []), '', ...problem.opens.map(x => `open ${x}`), `set_option maxHeartbeats ${heartbeats}`, '', ''].join('\n');
