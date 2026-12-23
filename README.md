@@ -100,7 +100,7 @@ Update, then check older results again with `node formal/src/cli.mjs verify`. De
 
 ### Review a change offline
 
-Run this preview from the repository root with Node.js 22 or later.
+Change review is still a preview. Run it from the repository root with Node.js 22 or later.
 
 ```sh
 node bin/fva.mjs demo queue
